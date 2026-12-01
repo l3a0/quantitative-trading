@@ -30,8 +30,8 @@ Each round has four steps.
    verifiers: one per lens in a full round, one in a diff round.
 2. **Decide and apply.** Apply every confirmed or changed finding on the
    post's branch, and drop the rest with a reason. Sync the unpublished draft
-   as soon as the round's commits are pushed, and run the tests behind the
-   sync, as `sync-substack`'s `## Sync first, and test behind it` orders.
+   as soon as the round's commits are pushed, and watch CI behind the sync,
+   as `sync-substack`'s `## Sync first, and test behind it` orders.
 3. **Post the round's comment** on the tracking issue.
 4. **Repeat** from the new commit, or stop.
 
@@ -417,7 +417,8 @@ sync, so it goes in that skill's `images` argument.
 Then watch CI in the background behind the sync, as `sync-substack`'s
 `## Sync first, and test behind it` orders. Run locally only the tests a
 commit added or changed, and, for a change to a number or a pinned figure,
-the post's archive pins, which CI skips. This lists the post's test files.
+the post's archive-reading tests, which CI skips. The command below lists
+the post's test files, which hold those tests.
 A failure means read the failed job's log, fix the cause, push and sync
 again.
 

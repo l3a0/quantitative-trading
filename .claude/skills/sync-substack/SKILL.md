@@ -47,10 +47,10 @@ An edit to an unpublished post goes in this order.
    the comparison with the live draft first among them.
 3. **Reply to the owner.**
 4. **Watch CI in the background.** CI runs `ruff` and the suite on the
-   pull request, so neither runs on the laptop, except the archive pins,
-   which skip in CI because they read the owner's archive. Run locally only
-   the tests the edit added or changed, and the archive pins of a post whose
-   numbers or figures the edit touched. Report only a failure. A failure
+   pull request, so neither runs on the laptop, except the tests that read
+   the owner's archive, which skip in CI because it has none. Run locally
+   only the tests the edit added or changed, and the archive-reading tests
+   of a post whose numbers or figures the edit touched. Report only a failure. A failure
    means read the failed job's log, fix the cause, push and sync again, and
    say so.
 
