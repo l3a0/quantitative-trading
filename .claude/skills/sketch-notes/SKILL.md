@@ -142,7 +142,7 @@ before any test exists.
    `CLAUDE.md`, which resolves every embedded GIF to a file that exists.
 6. **Commit, push, open the pull request and sync, before any test run.**
    Commit the GIFs and the post first, so the owner sees them sooner, and run
-   the tests in the background after, as `sync-substack`'s
+   the tests step 5 added in the background after, and watch CI, as `sync-substack`'s
    `## Sync first, and test behind it` orders. A new branch opens its pull
    request at once and sends the owner its link. Its body writes `Part of #NN` for the
    post's pre-publish tracking issue. Then the `sync-substack` skill uploads
