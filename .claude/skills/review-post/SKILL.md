@@ -115,9 +115,9 @@ reads none of the conversation and needs the answers in its prompt.
    one, in the form of the others: their body, the `documentation` label and
    the milestone of the write-up issue the post came from, as `CLAUDE.md`'s
    `## Pull requests` asks, and `band:3`, as the moment for a filed issue in
-   `update-build-board` says.
+   `/l3a0:update-build-board` says.
 3. **Mark the card.** Add `working:build` to the tracking issue, as the
-   moment for a build session starting on a card in `update-build-board`
+   moment for a build session starting on a card in `/l3a0:update-build-board`
    says. The loop pushes to an open pull request for as many rounds as it
    takes, and the label is the only thing on the board saying the branch is still
    moving.
@@ -463,7 +463,7 @@ diff, which also holds the tests, docstrings and modules the fixes touched.
 So run the lenses that section names on the diff, and mutate
 every test the loop added. Post the review as a comment on the pull request,
 whose first line the board reads, and watch the checks until they settle. Then hand it over, and take `working:build` off the tracking issue, as
-the moment for a hand-over in `update-build-board` says.
+the moment for a hand-over in `/l3a0:update-build-board` says.
 
 When the owner declines or reverts a change in the pull request, the session
 acting on it posts one comment on the tracking issue that opens

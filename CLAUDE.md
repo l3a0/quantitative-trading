@@ -495,9 +495,9 @@ A decompose loop is the planning passes the plugin's `/l3a0:decompose-problem` s
 1. **When the loop starts,** before the first pass, it marks the issue as being planned.
 2. **When the loop exits,** it posts the verdict comment and clears that mark, whether the loop ended ready to build or on a question only the owner can answer.
 
-The moments "A decompose loop starts" and "A decompose loop exits", under `/l3a0:update-build-board`'s `## What a session sets, and when`, give the label, the verdict line's exact form and the commands. A loop that splits its issue also dispatches the board, because the sub-issues and "blocked by" links it adds start no run.
+The moments "A decompose loop starts" and "A decompose loop exits", under `/l3a0:update-build-board`'s `## What a session sets, and when`, give the label, the verdict line's exact form and the commands.
 
-The board skills and `/l3a0:ask-team` need the `l3a0` plugin at 0.5.0 or later, which is what this repo was checked against, at `37555c5`. `/l3a0:loop-cost` needs 0.6.13 or later, and `/l3a0:decompose-problem` needs 0.6.84 or later. A session whose skill list lacks one of these stops at the step that needs it and reports that, rather than skipping the step.
+The board skills and `/l3a0:ask-team` need the `l3a0` plugin at 0.5.0 or later, which is what this repo was checked against, at `37555c5`. `/l3a0:loop-cost` needs 0.6.13 or later, and `/l3a0:decompose-problem` needs 0.6.88 or later, the first release with both of its scripts. This repo's settings do not turn the plugin on, so it comes from an install for the user. `claude plugin marketplace add l3a0/claude-plugins` and then `claude plugin install l3a0@l3a0` make one, and `claude plugin marketplace update l3a0` and then `claude plugin update l3a0@l3a0` move an old one forward. A session whose skill list lacks one of these skills stops at the step that needs it and reports that, rather than skipping the step.
 
 The plugin's skill serves several repositories, so it splits what differs by the board each one runs. Three facts decide which parts hold here.
 
