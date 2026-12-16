@@ -115,9 +115,9 @@ reads none of the conversation and needs the answers in its prompt.
    one, in the form of the others: their body, the `documentation` label and
    the milestone of the write-up issue the post came from, as `CLAUDE.md`'s
    `## Pull requests` asks, and `band:3`, as the moment for a filed issue in
-   `update-build-board` says.
+   `/l3a0:update-build-board` says.
 3. **Mark the card.** Add `working:build` to the tracking issue, as the
-   moment for a build session starting on a card in `update-build-board`
+   moment for a build session starting on a card in `/l3a0:update-build-board`
    says. The loop pushes to an open pull request for as many rounds as it
    takes, and the label is the only thing on the board saying the branch is still
    moving.
@@ -445,8 +445,8 @@ moves no card. The comment holds six things, in this order.
    list and does not raise a dropped item again unless the text under it
    changed.
 5. **The count of significant findings,** and whether the loop goes on.
-6. **What the round cost**, priced per `loop-cost` from its agents'
-   transcripts.
+6. **What the round cost**, priced per the `l3a0` plugin's
+   `/l3a0:loop-cost` skill from its agents' transcripts.
 
 Link the comment for the owner in chat as soon as it is posted.
 
@@ -463,7 +463,7 @@ diff, which also holds the tests, docstrings and modules the fixes touched.
 So run the lenses that section names on the diff, and mutate
 every test the loop added. Post the review as a comment on the pull request,
 whose first line the board reads, and watch the checks until they settle. Then hand it over, and take `working:build` off the tracking issue, as
-the moment for a hand-over in `update-build-board` says.
+the moment for a hand-over in `/l3a0:update-build-board` says.
 
 When the owner declines or reverts a change in the pull request, the session
 acting on it posts one comment on the tracking issue that opens
@@ -472,7 +472,7 @@ Step 5 of `## Before round 1` reads it as fixed in any later run.
 
 ## What it cost
 
-Price the loop per `loop-cost`, counting every agent it ran: each round's
+Price the loop per `/l3a0:loop-cost`, counting every agent it ran: each round's
 lenses, verifiers and sketch sub-agents, the team's role and verifier runs,
 and the pull request's review as a
 loop of its own. The main thread's applying, measuring and syncing count only
