@@ -445,8 +445,8 @@ moves no card. The comment holds six things, in this order.
    list and does not raise a dropped item again unless the text under it
    changed.
 5. **The count of significant findings,** and whether the loop goes on.
-6. **What the round cost**, priced per `loop-cost` from its agents'
-   transcripts.
+6. **What the round cost**, priced per the `l3a0` plugin's
+   `/l3a0:loop-cost` skill from its agents' transcripts.
 
 Link the comment for the owner in chat as soon as it is posted.
 
@@ -472,7 +472,7 @@ Step 5 of `## Before round 1` reads it as fixed in any later run.
 
 ## What it cost
 
-Price the loop per `loop-cost`, counting every agent it ran: each round's
+Price the loop per `/l3a0:loop-cost`, counting every agent it ran: each round's
 lenses, verifiers and sketch sub-agents, the team's role and verifier runs,
 and the pull request's review as a
 loop of its own. The main thread's applying, measuring and syncing count only

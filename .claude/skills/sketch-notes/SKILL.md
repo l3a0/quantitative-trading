@@ -161,7 +161,7 @@ before any test exists.
 
    Verify each finding before acting on it. Post the review on the pull
    request under `## Review`, and the cost on the tracking issue with the
-   `loop-cost` skill.
+   `/l3a0:loop-cost` skill.
 
 ## What a sketch's tests hold
 
