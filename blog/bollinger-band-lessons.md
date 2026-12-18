@@ -1,16 +1,16 @@
-# Chan’s Bollinger band on gold and oil reproduces to six digits, and its threshold makes the divisor matter
+# Mean reversion using Bollinger band on GLD and USO
 
-*Example 3.2 trades the same gold and oil spread as Example 3.1, but holds at most one unit and enters only beyond a fixed threshold. On Chan’s own file both of its printed figures reproduce, and the fixed threshold is what lets the divisor of a standard deviation move them.*
+*Reproduces to six digits, and its threshold makes the divisor matter*
 
 ## Why trade the same spread with a band
 
-The [post on Example 3.1](https://github.com/l3a0/quantitative-trading/blob/main/blog/price-spread-ratio-lessons.md) traded the gold ETF GLD against the oil ETF USO on a price spread, USO − h·GLD. The hedge ratio h is refitted every day by a regression over the last 20 days. The spread is the price of one unit of a portfolio that holds one share of USO and −h shares of GLD. The z-score is how many 20-day standard deviations the spread sits from its 20-day average.
+The [post on Example 3.1](https://github.com/l3a0/quantitative-trading/blob/main/blog/price-spread-ratio-lessons.md) traded the gold ETF GLD against the oil ETF USO on a price spread, `USO − h·GLD`. The **hedge ratio** `h` is refitted every day by a regression over the last 20 days. The **spread** is the price of one unit of a portfolio that holds one share of USO and `−h` shares of GLD. The **z-score** is how many 20-day standard deviations the spread sits from its 20-day average.
 
-That post’s rule, called the linear rule here, holds a number of units equal to minus the spread’s z-score. So it buys more as the spread falls further below its average and sells more as the spread rises further above it. From the first day the z-score exists, it is in the market every day, and its size changes every day.
+That post’s rule, called the **linear rule** here, holds a number of units equal to minus the spread’s z-score. So it buys more as the spread falls further below its average and sells more as the spread rises further above it. From the first day the z-score exists, it is in the market every day, and its size changes every day.
 
-Ernest Chan’s second book, *Algorithmic Trading*, offers the Bollinger band, a rule for practical trading on the same z-score (Chan, 2013, Kindle edition, p. 112). The rule is named for a band drawn a set number of standard deviations either side of the spread’s moving average, and this post calls the rule itself the band. It opens a position only when the spread moves beyond an edge of that drawn band, the entry threshold. It closes the position when the spread crosses a second threshold, which Example 3.2 sets at the average. At any time it holds “either zero or one unit (long or short) invested”, which Chan says makes it “very easy to allocate capital to this strategy or to manage its risk”.
+Ernest Chan’s second book, *Algorithmic Trading*, offers the **Bollinger band**, a rule for practical trading on the same z-score (Chan, 2013, Kindle edition, p. 112). The rule is named for a band drawn a set number of standard deviations either side of the spread’s moving average, and this post calls the rule itself the band. It opens a position only when the spread moves beyond an edge of that drawn band, the entry threshold. It closes the position when the spread crosses a second threshold, which Example 3.2 sets at the average. At any time it holds “either zero or one unit (long or short) invested”, which Chan says makes it “very easy to allocate capital to this strategy or to manage its risk” [needs more explaining how it is “very easy”].
 
-His Example 3.2 trades the GLD and USO spread with that band and reports an APR of 17.8 percent and a Sharpe ratio of 0.96, “quite an improvement from the linear mean reversal strategy” (Chan, 2013, p. 114). The APR is the compounded annual return. The Sharpe ratio divides the average daily return by its standard deviation and scales it to a year, so it measures return per unit of risk.
+His Example 3.2 trades the GLD and USO spread with that band and reports an **APR** of 17.8 percent and a **Sharpe ratio** of 0.96, “quite an improvement from the linear mean reversal strategy” (Chan, 2013, p. 114). The APR is the compounded annual return. The Sharpe ratio divides the average daily return by its standard deviation and scales it to a year, so it measures return per unit of risk.
 
 ### What the reproduction found
 
@@ -24,15 +24,15 @@ The five lessons below say what the reproduction does teach. The code is open so
 
 The band keeps everything from Example 3.1 except how many units it holds.
 
-1. **The spread and its z-score.** These are Example 3.1’s, unchanged.
+1. **The spread and its z-score.** These are Example 3.1’s, unchanged. [reference their values here]
 2. **The entries.** Buy one unit when the z-score falls below −1. Sell one unit short when it rises above 1.
 3. **The exits.** Close a long when the z-score rises above 0, which is where the spread crosses back through its average. Close a short when the z-score falls below 0.
 4. **The days between.** A day with no entry and no exit carries yesterday’s units forward. Chan’s script does this with a helper called `fillMissingData`. Since an entry sets the units to one, long or short, and an exit sets them to zero, the units are only ever −1, 0 or 1.
-5. **The return.** Each day’s profit on yesterday’s positions, divided by the gross dollars those positions held, as in Example 3.1. No cost is charged.
+5. **The return.** Each day’s profit on yesterday’s positions, divided by the gross dollars those positions held, as in Example 3.1. No cost is charged. [what does this mean? tx cost?]
 
 Each comparison is strict, so a z-score of exactly −1 enters nothing and one of exactly 0 exits nothing. No day on Chan’s file has a z-score of exactly −1, 0 or 1, so the band’s APR and Sharpe ratio cannot tell a strict comparison from an inclusive one.
 
-At these thresholds a unit can also turn to the other side in a single day. While a long is held, a z-score that jumps from below 0 to above 1 clears the long’s exit at 0 and the short’s entry at 1 on the same close. A held short turns long the same way, when the z-score jumps from above 0 to below −1.
+At these thresholds a unit can also turn to the other side in a single day. [call out that it is traded only once a day at close no matter how many times the threshold is crossed throughout the day]. While a long is held, a z-score that jumps from below 0 to above 1 clears the long’s exit at 0 and the short’s entry at 1 on the same close. A held short turns long the same way, when the z-score jumps from above 0 to below −1.
 
 ![An animated whiteboard sketch titled “Sixteen days of the band”, drawn slowly stroke by stroke and held for twelve seconds when finished. It is drawn to one scale from the run, one dot for each traded day. A red dashed line labelled “+1”, a grey line labelled “0” and a red dashed line labelled “−1” cross the board. Sixteen black dots for the z-score appear, with the dates “2006-07-27 to 2006-08-17” at the top right. The first dot sits just below 0. The next nine sit near −1, seven of them below it and two just above it. The eleventh rises to just below 0, and the twelfth jumps above +1. The one after stays just above +1, then the last three step down, to just above 0, to between 0 and −1, and to far below −1. Under the dots, a strip labelled “units held” starts as a thin grey line marked “flat” and turns into a thick green bar marked “long” at the second dot. The label “enters below −1” appears, ending just past that dot, then a grey bracket under the two dots just above −1, with “back inside the band, still long” beneath it. A brown ring circles the twelfth dot, the first above +1, and “one close: exit at 0 and short above +1” appears beside it. There the green bar ends and a thick red bar marked “short” runs for three days, then a thin grey line marked “flat” for one day and a green bar marked “long” on the last day.](../docs/figures/bollinger_sketch_one_close.gif)
 
@@ -42,7 +42,7 @@ At these thresholds a unit can also turn to the other side in a single day. Whil
 
 The data is [one file](https://github.com/l3a0/quantitative-trading/blob/main/data/README.md), the same one Example 3.1 reads. It is Chan’s own MATLAB file `inputData_ETF.mat`, saved on 2012-04-10, which this repository split into one CSV per ETF. It holds 67 ETFs over 1,500 trading days, from 2006-04-26 to 2012-04-09, and the script reads two of them.
 
-Like Example 3.1, the script throws away its first 20 days, the window the first hedge ratio is fitted on, so it trades the 1,480 days from 2006-05-24. The 20-day standard deviation first exists on 2006-06-21, the band enters its first position that day, and the position earns its first return on 2006-06-22, the same day as Example 3.1’s.
+Like Example 3.1, the script throws away its first 20 days, the window the first hedge ratio is fitted on, so its returns run over the 1,480 days from 2006-05-24. The z-score’s 20-day standard deviation is taken of the spread, so it needs 20 spreads and first exists on 2006-06-21. The band enters its first position that day, and the position earns its first return on 2006-06-22, the same day as Example 3.1’s. So the first 20 of the 1,480 days, from 2006-05-24 to 2006-06-21, earn nothing, and they count as days of zero return in the APR and the Sharpe ratio.
 
 This repository transcribed the script from a public copy of Chan’s code, `ericnberwick/EpchanPreview` at commit `e4bc46f`. A second public copy holds the same `bollinger.m` and `fillMissingData.m`, byte for byte.
 
