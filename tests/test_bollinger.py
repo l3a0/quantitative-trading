@@ -723,11 +723,29 @@ class TestThePostQuotesThePins:
         days = result.bollinger.signal.days
         first_z = int(np.flatnonzero(np.isfinite(result.zscore))[0])
         first_return = int(np.flatnonzero(result.bollinger.daily)[0])
-        assert f"so it trades the {len(days):,} days from {days[0].date()}." in self.text
+        assert result.bollinger.units[first_z] != 0
+        assert f"so its returns run over the {len(days):,} days from {days[0].date()}." in self.text
         assert (
-            f"The {LOOKBACK}-day standard deviation first exists on {days[first_z].date()}, "
-            "the band enters its first position that day, and the position earns its first "
-            f"return on {days[first_return].date()}"
+            f"The z-score’s {LOOKBACK}-day standard deviation is taken of the spread, so it needs "
+            f"{first_z + 1} spreads and first exists on {days[first_z].date()}. The band enters "
+            "its first position that day, and the position earns its first return on "
+            f"{days[first_return].date()}"
+        ) in self.text
+        assert (
+            f"So the first {first_return} of the {len(days):,} days, from {days[0].date()} to "
+            f"{days[first_return - 1].date()}, earn nothing"
+        ) in self.text
+
+    def test_the_size_the_cap_bounds(self, result: ExampleThreeTwo) -> None:
+        band, linear = result.bollinger, result.linear
+
+        def peak(run) -> float:
+            return float(np.nanmax(np.abs(run.positions).sum(axis=1)))
+
+        assert (
+            f"On Chan’s file the z-score reaches {np.nanmax(np.abs(result.zscore)):.2f} in size, "
+            f"and the linear rule’s gross position peaks at \\${peak(linear):.0f} against the "
+            f"band’s \\${peak(band):.0f}, for a unit of one USO share."
         ) in self.text
 
     def test_lesson_2_s_comparison(self, result: ExampleThreeTwo) -> None:
@@ -849,8 +867,10 @@ class TestThePostQuotesThePins:
     def test_lesson_4_s_counts(self, result: ExampleThreeTwo) -> None:
         units = result.bollinger.units
         assert (
-            f"Over the {len(units):,} traded days it is short on {int((units == -1).sum())}, "
-            f"flat on {int((units == 0).sum())} and long on {int((units == 1).sum())}."
+            f"Over the {len(units):,} days its returns run over, it is short on "
+            f"{int((units == -1).sum())}, flat on {int((units == 0).sum())} and long on "
+            f"{int((units == 1).sum())}. The {int((units == 0).sum())} flat days include the "
+            f"{int(np.isnan(result.zscore).sum())} before the z-score first exists."
         ) in self.text
         negative = result.bollinger.signal.hedge < 0
         assert f"the hedge ratio below zero on {int(negative.sum())} days of the same" in self.text
