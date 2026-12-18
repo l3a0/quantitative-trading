@@ -378,7 +378,7 @@ def _one_close(stretch: Stretch) -> Scene:
             ),
             _stroke("turn", _ring(ring_x, ring_y, TURN_RING), color=ACCENT, frames=4),
             Label(
-                "one close: exit at 0 and short above +1",
+                "one close: long exits, short enters",
                 ring_x - TURN_RING - 0.17,
                 ring_y + 0.2,
                 names="turn",
