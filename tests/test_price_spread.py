@@ -722,7 +722,8 @@ class TestThePostQuotesThePins:
         signal = result.ratio.signal
         after = signal.value[signal.days > "2008-12-31"].max()
         assert (
-            f"USO’s price was {signal.value[0]:.2f} times GLD’s on the first of the 1,480 days and "
+            f"USO’s price was {signal.value[0]:.2f} times GLD’s on the first of the "
+            f"{len(signal.days):,} days and "
             f"{signal.value[-1]:.2f} times it on the last, and the ratio’s highest after 2008 "
             f"was {after:.2f}."
         ) in self.text
