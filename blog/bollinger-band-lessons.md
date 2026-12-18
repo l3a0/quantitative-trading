@@ -1,6 +1,6 @@
 # Mean reversion using Bollinger band on GLD and USO
 
-*Reproduces to six digits, and its threshold makes the divisor matter*
+*Reproduces to six digits, and its threshold makes the divisor matter.*
 
 ## Why trade the same spread with a band
 
