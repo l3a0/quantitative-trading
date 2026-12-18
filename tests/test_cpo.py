@@ -921,7 +921,17 @@ POST = (
 )
 
 #: The counts the post spells out in words.
-WORDS = {1: "one", 2: "two", 3: "three", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
+WORDS = {
+    1: "one",
+    2: "two",
+    3: "three",
+    5: "five",
+    6: "six",
+    7: "seven",
+    8: "eight",
+    9: "nine",
+    10: "ten",
+}
 ORDINALS = {1: "first", 2: "second", 3: "third"}
 
 _METRIC_ROWS = {
