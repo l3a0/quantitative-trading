@@ -13,7 +13,7 @@ Example 7.1 tests the method on a strategy that trades gold. Chan reports that h
 This repository ran the example on one-minute bars and checked Chan’s printed figures against each other. Four findings came of it.
 
 1. **Neither of Chan’s two sets of figures reproduces.** Holding the parameters fixed earns a Sharpe ratio of 5.700 on the test years before trading costs, against his 1.947.
-2. **His claim that re-choosing beats holding on every metric fails, with a stand-in for the book’s model and the stand-in’s seed fixed in advance.** A seed is a number that sets the model’s random choices. With that seed, re-choosing the parameters daily wins on one metric of the four he prints, and loses on the other three. Refit with each of ten seeds after the result was seen, the model makes re-choosing win on all four for two of them, and the claim fails for the other eight.
+2. **His claim that re-choosing beats holding on every metric fails, with a stand-in for the book’s model and the stand-in’s seed fixed in advance.** A seed is a number that sets the model’s random choices. With that seed, re-choosing the parameters daily wins on one metric of the four he prints, and loses on the other three. Refit with each of ten seeds after the result was seen, the model makes re-choosing win on all four for one of them, and the claim fails for the other nine.
 3. **His own printed figures cannot all be right.** His annual returns do not compound to his cumulative ones.
 4. **The parameters chosen on the training years make 46.7 round trips a day on the test days, and a cost of 1 basis point a round trip turns that into a loss.** A round trip is one entry and the exit that closes it, and a basis point is a hundredth of a percent. At 1 basis point a round trip, a cost written down before the run, both versions of the strategy lose most of their capital over the test years.
 
@@ -67,9 +67,9 @@ A method’s claim can be tested even where its published figures cannot be repr
 \begin{array}{l|r|r}
 \text{Re-chosen arm} & \text{Computed} & \text{Book} \\ \hline
 \text{Cumulative return} & 312\% & 83\% \\
-\text{Annual return} & 62.34\% & 19.77\% \\
-\text{Sharpe ratio} & 5.274 & 2.325 \\
-\text{Calmar ratio} & 18.637 & 1.454
+\text{Annual return} & 62.43\% & 19.77\% \\
+\text{Sharpe ratio} & 5.282 & 2.325 \\
+\text{Calmar ratio} & 18.665 & 1.454
 \end{array}
 ```
 
@@ -78,8 +78,8 @@ Each computed figure is before trading costs and quoted at the precision Chan pr
 Three things follow from the tables.
 
 1. **The fixed arm’s computed figures overshoot Chan’s on every metric.** The gaps between computed and printed figures are +267 and +48.83 percentage points on the two returns, and +3.753 and +14.265 on the two ratios. As multiples of Chan’s figures, that is about 4.7 times on cumulative return, 3.8 times on annual return, 2.9 times on the Sharpe ratio and 15.5 times on the Calmar ratio.
-2. **The claim fails with the seed fixed in advance.** Re-choosing beats holding on the Calmar ratio, 18.637 against 15.249. It loses on the Sharpe ratio, on cumulative return and on annual return. The model’s seed picks which tenth of its training data it holds back to judge its own fit. The seed also picks the sample of that data that sets the bins, the ranges the model sorts each feature’s values into. So each seed fits a different model. The run fixed seed 0 before it started. A check added after the result was seen, which plays no part in any verdict, refit the model with each of seeds 0 to 9. Across the ten, re-choosing beats the fixed arm on the Calmar ratio for six seeds, on the Sharpe ratio for three and on each return for two. With two of those ten seeds, re-choosing wins on all four metrics. The re-chosen arm’s Sharpe ratio runs from 5.166 to 6.353 across all ten seeds, a range the fixed arm’s 5.700 lies inside.
-3. **The two arms differ less than their names suggest.** With the seed fixed in advance, on 557 of the 736 test days the model picked the same cell the fixed arm holds. Over the test it used 44 different cells and switched 254 times. These counts were added after the result was seen, so they describe the run and play no part in any verdict.
+2. **The claim fails with the seed fixed in advance.** Re-choosing beats holding on the Calmar ratio, 18.665 against 15.249. It loses on the Sharpe ratio, on cumulative return and on annual return. The model’s seed picks which tenth of its training data it holds back to judge its own fit. The seed also picks the sample of that data that sets the bins, the ranges the model sorts each feature’s values into. So each seed fits a different model. The run fixed seed 0 before it started. A check added after the result was seen, which plays no part in any verdict, refit the model with each of seeds 0 to 9. Across the ten, re-choosing beats the fixed arm on the Calmar ratio for six seeds, on the Sharpe ratio for three and on each return for one. With one of those ten seeds, re-choosing wins on all four metrics. The re-chosen arm’s Sharpe ratio runs from 5.166 to 6.281 across all ten seeds, a range the fixed arm’s 5.700 lies inside.
+3. **The two arms differ less than their names suggest.** With the seed fixed in advance, on 557 of the 736 test days the model picked the same cell the fixed arm holds. Over the test it used 44 different cells and switched 252 times. These counts were added after the result was seen, so they describe the run and play no part in any verdict.
 
 The model is a stand-in, so the claim fails here only for this model with the seed fixed in advance. That limit heads the list of what this replication cannot say.
 
@@ -98,7 +98,7 @@ The other common definition of an annual return is arithmetic: 252 times the ave
 
 *Read either way, Chan’s 17.29% a year cannot reach his printed 73% in three years.*
 
-This run misses his annual figure under both definitions too. Computed arithmetically, its annual return is 51.21% for the fixed arm and 48.92% for the re-chosen one, lower than the compounded figures and still far above his.
+This run misses his annual figure under both definitions too. Computed arithmetically, its annual return is 51.21% for the fixed arm and 48.98% for the re-chosen one, lower than the compounded figures and still far above his.
 
 [The buy-on-gap post’s Lesson 3](https://github.com/l3a0/quantitative-trading/blob/main/blog/buy-on-gap-lessons.md#lesson-3-one-phrase-names-two-formulas) found that in Chan’s other book, *Algorithmic Trading*, one phrase names two formulas, and that only the script published with that example says which one produced a figure. Here neither formula fits, so knowing which one Chan used would not make his figures agree.
 
@@ -126,11 +126,13 @@ Both runs sit side by side below, one table for each arm. The corrected columns 
 \begin{array}{l|r|r}
 \text{Re-chosen arm} & \text{First run} & \text{Corrected} \\ \hline
 \text{Cumulative return} & 348\% & 312\% \\
-\text{Annual return} & 67.10\% & 62.34\% \\
-\text{Sharpe ratio} & 5.916 & 5.274 \\
-\text{Calmar ratio} & 16.604 & 18.637
+\text{Annual return} & 67.10\% & 62.43\% \\
+\text{Sharpe ratio} & 5.916 & 5.282 \\
+\text{Calmar ratio} & 16.604 & 18.665
 \end{array}
 ```
+
+The two columns of the re-chosen table also come from two versions of the model’s library, scikit-learn. The first run used 1.9.1, and the corrected column comes from 1.10.0. The library moved the corrected column too, but only in its last printed digits, and it moved no metric from a win to a loss. [Entry 16 of the replication log](https://github.com/l3a0/quantitative-trading/blob/main/docs/replication-log.md#entry-16-conditional-parameter-optimization-chans-quantitative-trading) sets the corrected column under both versions side by side.
 
 [The calendar-spreads post’s Lesson 2](https://github.com/l3a0/quantitative-trading/blob/main/blog/calendar-spreads-lessons.md#lesson-2-the-simulated-contracts-have-to-move-together-like-real-ones) also reports two runs, for a different reason. There, review showed that the reading was wrong, so the reading was corrected after the result was seen, and the correction moved a verdict. Here the reading stood and the code was wrong. No verdict moved: Chan’s figures and his claim fail in both runs, though the re-chosen arm’s win on the Sharpe ratio in the first run became a loss.
 
@@ -139,7 +141,7 @@ Both runs sit side by side below, one table for each arm. The corrected columns 
 A selection rule with no cost in it rewards whatever earns most before costs, and here that is trading often. When a strategy earns less on each round trip than a round trip costs, it loses money however good its Sharpe ratio looks before costs.
 
 1. **The chosen cell.** Maximising the compounded return on the training years picks `2_30_0.2`: the smallest weight, the shortest lookback and the lowest entry threshold on the grid. On the test days it trades 46.7 round trips a day, the second most of the 400 cells, a ranking added after the result was seen. Chan says only that the strategy may make multiple round trips a day (p. 141). The re-chosen arm trades 42.1, and its figures in this lesson come from the seed fixed in advance.
-2. **What a basis point does.** At a cost of 1 basis point a round trip, the cost the readings name, the fixed arm’s Sharpe ratio becomes −7.614 and its cumulative return −85.8%. The re-chosen arm’s become −6.122 and −81.4%. Both arms lose most of their capital over three years.
+2. **What a basis point does.** At a cost of 1 basis point a round trip, the cost the readings name, the fixed arm’s Sharpe ratio becomes −7.614 and its cumulative return −85.8%. The re-chosen arm’s become −6.125 and −81.4%. Both arms lose most of their capital over three years.
 3. **Why.** Before costs, the fixed arm earns 0.435 basis points a round trip: its test-day returns added up and divided by the number of round trips it made. The re-chosen arm earns 0.462. A cost of 1 basis point is larger than either, so each round trip costs more than it earns on average. This return per round trip was measured after the result was seen. [The survivorship and transaction costs post’s Lesson 1](https://github.com/l3a0/quantitative-trading/blob/main/blog/survivorship-and-transaction-costs.md#lesson-1-on-the-sp-500-a-days-cost-is-larger-than-a-days-profit) shows the same arithmetic on a daily reversal strategy.
 
 ### Where Chan’s 1.947 sits on the grid
@@ -158,7 +160,7 @@ The figure below draws those 400 cells.
 
 Every result above is exploratory, for the reason the opening gives. Five questions are beyond it.
 
-1. **Whether Conditional Parameter Optimization works.** The model here is not PredictNow’s. Its features lack the book’s unnamed eighth indicator, and they are read at the day’s last bar rather than summarised over the day. The technical-indicator library `ta` also returns 0 rather than a missing value for its average true range and average directional index before their windows fill, so the earliest rows carry zeros the model cannot tell from real values. A better model could win where this one did not. Even this model’s verdict depends on its seed. Of ten seeds tried after the result was seen, two make re-choosing win on all four metrics.
+1. **Whether Conditional Parameter Optimization works.** The model here is not PredictNow’s. Its features lack the book’s unnamed eighth indicator, and they are read at the day’s last bar rather than summarised over the day. The technical-indicator library `ta` also returns 0 rather than a missing value for its average true range and average directional index before their windows fill, so the earliest rows carry zeros the model cannot tell from real values. A better model could win where this one did not. Even this model’s verdict depends on its seed. Of ten seeds tried after the result was seen, one makes re-choosing win on all four metrics.
 2. **What would reproduce Chan’s numbers.** Lesson 4 places his Sharpe ratio among cells that trade far less, and shows the chosen cell losing once trading costs something. Searching costs, delays and bar lengths until one matched is the search that writing the readings down first rules out, so it was not run.
 3. **Whether the strategy pays.** At 1 basis point a round trip both arms lose heavily. What a round trip in GLD actually costs, with its spread and its fees, is not measured here.
 4. **Whether a copy of the repository can check the run’s figures.** The bars are licensed, so the checks on the run’s figures run only where the owner’s archive is. The hashes say exactly which bytes were read, and nothing here can show those bytes to anyone else.
@@ -173,7 +175,7 @@ One habit from each lesson.
 3. **Fix the code to the reading, and publish both runs.** A run that breaks its own reading is fixed by making it follow the reading. Rewording the reading to fit the result is how a backtest drifts toward the answer it wants.
 4. **Put the cost into the selection, or price it straight after.** A rule that maximises return before costs favours cells that trade often, and here it chose one of the two busiest on the grid, a ranking made after the result was seen. Divide each arm’s return by its round trips and set the result beside a realistic cost before reading any Sharpe ratio.
 
-On these bars, with a stand-in for the book’s model and the stand-in’s seed fixed in advance, re-choosing the parameters daily wins on one metric of four, so Chan’s claim that it wins on all four fails. Refit with seeds 0 to 9 after the result was seen, the model makes re-choosing win on all four metrics for two of them, and the claim fails for the other eight. This run’s fixed arm overshoots Chan’s figures by a multiple, and the strategy under both arms loses money at a basis point a round trip. All of it is exploratory.
+On these bars, with a stand-in for the book’s model and the stand-in’s seed fixed in advance, re-choosing the parameters daily wins on one metric of four, so Chan’s claim that it wins on all four fails. Refit with seeds 0 to 9 after the result was seen, the model makes re-choosing win on all four metrics for one of them, and the claim fails for the other nine. This run’s fixed arm overshoots Chan’s figures by a multiple, and the strategy under both arms loses money at a basis point a round trip. All of it is exploratory.
 
 ## References
 

@@ -59,12 +59,12 @@ from tests.conftest import archive_skip_reason
 
 #: The seeds the model was refit with after the result was seen, the ones the
 #: claim holds for, and the range of the re-chosen Sharpe ratio across all ten.
-#: ``test_the_claim_holds_for_2_of_10_seeds`` pins them, and the post quotes them.
+#: ``test_the_claim_holds_for_1_of_10_seeds`` pins them, and the post quotes them.
 SEEDS_TRIED = 10
-SEEDS_THE_CLAIM_HOLDS_FOR = (2, 7)
-SEED_SHARPE_RANGE = (5.166, 6.353)
+SEEDS_THE_CLAIM_HOLDS_FOR = (2,)
+SEED_SHARPE_RANGE = (5.166, 6.281)
 #: How many of the ten seeds make re-choosing beat holding on each metric.
-SEED_WINS = {"cumulative": 2, "annual": 2, "sharpe": 3, "calmar": 6}
+SEED_WINS = {"cumulative": 1, "annual": 1, "sharpe": 3, "calmar": 6}
 
 # --- literal readings of the rules, the references the fast code is held to ---
 
@@ -504,9 +504,10 @@ class TestExample71OnTheArchive:
     `3611a8f7…0de7a`, downloaded 2026-07-17, and `gdx_intraday_1min.csv.gz`,
     sha256 `c47f5890…711c`, downloaded 2026-10-03, both Alpha Vantage at
     `adjusted=false`. The specification is the 19 readings declared on issue 23
-    before any return was computed, with scikit-learn 1.9.1 and `ta` 0.11.0 as
+    before any return was computed, with scikit-learn 1.10.0 and `ta` 0.11.0 as
     `uv.lock` fixes them. A lock update that moves either can move the
-    re-chosen arm's figures in rows 5 to 9.
+    re-chosen arm's figures in rows 5 to 9. The update from scikit-learn 1.9.1
+    to 1.10.0 did, and Entry 16 sets the figures from both versions side by side.
 
     The first run kept the bars after 12:59 on NYSE's 34 early closes, a 13:00 bar
     that usually trades heavily and extended-hours bars after it, which broke
@@ -549,10 +550,10 @@ class TestExample71OnTheArchive:
 
     def test_row_6_the_conditional_figures_beside_chan_s(self, result):
         got = metrics(result.conditional_returns)
-        assert got["cumulative"] == pytest.approx(3.116680929400907, abs=1e-9)
-        assert got["annual"] == pytest.approx(0.6233629131053431, abs=1e-9)
-        assert got["sharpe"] == pytest.approx(5.274377985680034, abs=1e-9)
-        assert got["calmar"] == pytest.approx(18.63739123362268, abs=1e-8)
+        assert got["cumulative"] == pytest.approx(3.1234803177375374, abs=1e-9)
+        assert got["annual"] == pytest.approx(0.624280453686052, abs=1e-9)
+        assert got["sharpe"] == pytest.approx(5.281649716737157, abs=1e-9)
+        assert got["calmar"] == pytest.approx(18.664823989752062, abs=1e-8)
 
     def test_row_6_how_often_the_conditional_arm_keeps_the_unconditional_cell(self, result):
         """Added after the result was seen, and not among reading 16's rows. It decides nothing."""
@@ -560,14 +561,14 @@ class TestExample71OnTheArchive:
         unconditional = cells().index(result.unconditional)
         assert int((chosen == unconditional).sum()) == 557
         assert len(set(chosen.tolist())) == 44
-        assert int((np.diff(chosen) != 0).sum()) == 254
+        assert int((np.diff(chosen) != 0).sum()) == 252
 
     def test_row_7_the_arithmetic_annual_returns(self, result):
         assert metrics(result.unconditional_returns)["arithmetic_annual"] == pytest.approx(
             0.5120905561032464, abs=1e-9
         )
         assert metrics(result.conditional_returns)["arithmetic_annual"] == pytest.approx(
-            0.4892191781531026, abs=1e-9
+            0.48978338894446055, abs=1e-9
         )
 
     def test_row_8_one_basis_point_a_round_trip_turns_both_arms_to_losses(self, result):
@@ -575,12 +576,12 @@ class TestExample71OnTheArchive:
         conditional = metrics(costed(result.conditional_returns, result.conditional_trips))
         assert unconditional["sharpe"] == pytest.approx(-7.614270686532979, abs=1e-9)
         assert unconditional["cumulative"] == pytest.approx(-0.8583878331403573, abs=1e-9)
-        assert conditional["sharpe"] == pytest.approx(-6.122139215884792, abs=1e-9)
-        assert conditional["cumulative"] == pytest.approx(-0.8139195761710087, abs=1e-9)
+        assert conditional["sharpe"] == pytest.approx(-6.124817828384046, abs=1e-9)
+        assert conditional["cumulative"] == pytest.approx(-0.8140787859828875, abs=1e-9)
 
     def test_row_9_round_trips_a_day(self, result):
         assert result.unconditional_trips.mean() == pytest.approx(46.692934782608695, abs=1e-9)
-        assert result.conditional_trips.mean() == pytest.approx(42.06385869565217, abs=1e-9)
+        assert result.conditional_trips.mean() == pytest.approx(42.09782608695652, abs=1e-9)
 
     def test_row_10_where_chan_s_sharpe_sits_among_the_400_cells(self, result):
         """Added after the result was seen. It locates the gap and decides nothing."""
@@ -629,7 +630,7 @@ class TestExample71OnTheArchive:
         unconditional = result.unconditional_returns.sum() / result.unconditional_trips.sum()
         conditional = result.conditional_returns.sum() / result.conditional_trips.sum()
         assert unconditional * 1e4 == pytest.approx(0.43520618072586204, abs=1e-9)
-        assert conditional * 1e4 == pytest.approx(0.461523503846464, abs=1e-9)
+        assert conditional * 1e4 == pytest.approx(0.46168295549254673, abs=1e-9)
         assert round(unconditional * 1e4, 3) == 0.435
         assert round(conditional * 1e4, 3) == 0.462
         assert max(unconditional, conditional) < cpo.COST_PER_ROUND_TRIP
@@ -643,13 +644,13 @@ class TestExample71OnTheArchive:
         busier = np.flatnonzero(result.cell_trips > result.cell_trips[chosen])
         assert [cells()[i].label for i in busier] == ["2.5_30_0.2"]
 
-    def test_the_claim_holds_for_2_of_10_seeds(self, result):
+    def test_the_claim_holds_for_1_of_10_seeds(self, result):
         """Added after the result was seen. How far row 5 rests on reading 14's seed.
 
         With over 10,000 rows the model's early stopping is on, so its seed
         picks the tenth of the train rows held out to judge it, and the sample
         its bins are cut from. Reading 14 declared seed 0, which row 5 pins.
-        Seeds 2 and 7 make re-choosing beat holding on all four metrics. It also
+        Seed 2 alone makes re-choosing beat holding on all four metrics. It also
         holds the range of the re-chosen Sharpe ratio across the ten seeds, the
         fixed arm's Sharpe ratio inside that range, how many seeds win on each
         metric, and that seed 0 gives exactly the run's own Sharpe ratio. This
@@ -920,7 +921,17 @@ POST = (
 )
 
 #: The counts the post spells out in words.
-WORDS = {2: "two", 3: "three", 5: "five", 6: "six", 7: "seven", 8: "eight", 10: "ten"}
+WORDS = {
+    1: "one",
+    2: "two",
+    3: "three",
+    5: "five",
+    6: "six",
+    7: "seven",
+    8: "eight",
+    9: "nine",
+    10: "ten",
+}
 ORDINALS = {1: "first", 2: "second", 3: "third"}
 
 _METRIC_ROWS = {
@@ -945,12 +956,16 @@ def _quotes(text: str, phrase: str) -> None:
     assert phrase in text, f"the post no longer says: {phrase}"
 
 
-def _table(text: str, head: str) -> dict[str, list[str]]:
-    """The first math table whose head row starts with ``head``, as cells by metric."""
+def _table(text: str, head: str, columns: str = "") -> dict[str, list[str]]:
+    """The first math table whose head row starts with ``head``, as cells by metric.
+
+    ``columns``, when given, must also appear in the head row, which picks out
+    Lesson 3's tables from Lesson 1's, whose first cells are the same.
+    """
     for block in text.split("```math")[1:]:
         table = block.split("```", 1)[0]
         lines = table.strip().splitlines()
-        if lines[1].startswith(f"\\text{{{head}}}"):
+        if lines[1].startswith(f"\\text{{{head}}}") and columns in lines[1]:
             rows = {}
             for line in lines[2:]:
                 if line.startswith("\\text{"):
@@ -979,7 +994,7 @@ class TestThePostQuotesWhatEveryCloneComputes:
     cost; the signal's weight; the feature count; the seed ``fit_model`` fixes
     and the tenth scikit-learn holds back; and the two download dates, held to
     the archive's manifest. The seeds sentences are held to this file's
-    ``SEED*`` constants, which ``test_the_claim_holds_for_2_of_10_seeds``
+    ``SEED*`` constants, which ``test_the_claim_holds_for_1_of_10_seeds``
     derives on the archive. Most second copies elsewhere in the post are not
     read. The seed counts are read in the opening list, in Lesson 1 and in the
     closing paragraph, and the 252 trading days in Lessons 1 and 2. The run's
@@ -987,6 +1002,19 @@ class TestThePostQuotesWhatEveryCloneComputes:
     """
 
     text = POST.read_text("utf-8")
+
+    def test_lesson_3_s_corrected_columns_repeat_lesson_1_s_computed_ones(self) -> None:
+        """The corrected run is the run Lesson 1 reports, so its cells must match.
+
+        Lesson 1's computed columns are held to the archive run, so this ties
+        Lesson 3's second copy to the same pins without the archive.
+        """
+        for head in ("Fixed arm", "Re-chosen arm"):
+            computed = _table(self.text, head)
+            corrected = _table(self.text, head, columns="\\text{Corrected}")
+            assert {name: cells_[1] for name, cells_ in corrected.items()} == {
+                name: cells_[0] for name, cells_ in computed.items()
+            }
 
     def test_the_book_columns_of_the_lesson_1_tables(self) -> None:
         """Chan's eight printed figures, at his precision, are the module's constants."""
@@ -1117,7 +1145,7 @@ class TestThePostQuotesWhatEveryCloneComputes:
         )
 
     def test_the_seeds_sentence_quotes_the_seed_pin(self) -> None:
-        """The figures ``test_the_claim_holds_for_2_of_10_seeds`` holds on the archive.
+        """The figures ``test_the_claim_holds_for_1_of_10_seeds`` holds on the archive.
 
         Without the archive it checks only that the post quotes these constants, and
         that pin is what ties them to the refit.
@@ -1127,6 +1155,11 @@ class TestThePostQuotesWhatEveryCloneComputes:
         _quotes(
             self.text,
             f"refit the model with each of seeds 0 to {SEEDS_TRIED - 1}.",
+        )
+        _quotes(
+            self.text,
+            f"Of {WORDS[SEEDS_TRIED]} seeds tried after the result was seen, {WORDS[held]} "
+            f"{'makes' if held == 1 else 'make'} re-choosing win on all four metrics.",
         )
         _quotes(
             self.text,
@@ -1173,7 +1206,7 @@ class TestThePostQuotesTheRun:
     shared run that ``TestExample71OnTheArchive`` pins, at the precision the
     post prints. A second copy of a figure elsewhere in the post, such as the
     5.700 in the opening list or the corrected columns of Lesson 3's tables,
-    is mostly not read. The verdict's 18.637 against 15.249, Lesson 3's "Calmar
+    is mostly not read. The verdict's 18.665 against 15.249, Lesson 3's "Calmar
     ratio alone", the 5.700 in Lesson 1's seeds sentence and the 2.9 beside the
     third party are read a second time, because they carry the verdict and the
     comparison. These run only where the

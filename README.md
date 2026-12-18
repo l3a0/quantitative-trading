@@ -255,8 +255,8 @@ where they were first built. The other forty-five were built here.
     the parameters the train years chose earns a test Sharpe ratio of 5.700
     against his 1.947, on a cell that trades 46.7 round trips a day.
     With the model's declared seed, re-choosing daily wins on the Calmar ratio
-    alone, so his claim that it improves every metric does not hold. Two of ten
-    seeds tried afterwards make it hold. At 1 basis point a round trip both
+    alone, so his claim that it improves every metric does not hold. One of ten
+    seeds tried afterwards makes it hold. At 1 basis point a round trip both
     arms lose money. Every reading the book left open was declared on the issue
     before any return was computed. The first run broke one of them, by keeping
     the bars after 12:59 on early-close days, and the entry reports both runs.
@@ -4318,8 +4318,8 @@ Entry 16 of the replication log. Every result in it is exploratory.
 
 1. Neither of Chan's columns reproduces, and re-choosing daily wins on the
    Calmar ratio alone, so his claim fails for a stand-in model with its
-   declared seed. Two of ten seeds tried afterwards make re-choosing win on all
-   four metrics, and the claim fails for the other eight. The re-chosen column is
+   declared seed. One of ten seeds tried afterwards makes re-choosing win on all
+   four metrics, and the claim fails for the other nine. The re-chosen column is
    reproduced only in kind, because his rests on PredictNow's model.
 2. The book's own annual returns do not compound to its cumulative ones, under
    either definition of annual return, which arithmetic alone shows.
@@ -4403,11 +4403,11 @@ and the last two run on every clone, and the other five sit in
    result was seen.
 5. Spearman's rank correlation between the 400 cells' round trips a day and
    their test Sharpe ratios, 0.95, added after the result was seen.
-6. That the claim holds for seeds 2 and 7 of 0 to 9, with the re-chosen Sharpe
-   ratio running from 5.166 to 6.353 across all ten seeds, a range the fixed
+6. That the claim holds for seed 2 alone of 0 to 9, with the re-chosen Sharpe
+   ratio running from 5.166 to 6.281 across all ten seeds, a range the fixed
    arm's 5.700 lies inside, and that re-choosing beats holding on the
    Calmar ratio for six of the ten seeds, the Sharpe ratio for three and each
-   return for two, added after the result was seen.
+   return for one, added after the result was seen.
 7. That `ta`'s average true range and average directional index read 0 rather
    than a missing value before their windows fill, in `TestTheWiring`.
 8. That the model reads 101 features a row, three parameters and seven
