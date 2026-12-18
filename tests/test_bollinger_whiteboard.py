@@ -95,7 +95,7 @@ ONE_CLOSE_LABELS = [
     "long",
     "enters below −1",
     "back inside the band, still long",
-    "one close: exit at 0 and short above +1",
+    "one close: long exits, short enters",
     "short",
     "flat",
     "long",
@@ -559,7 +559,7 @@ class TestTheTurnSketch:
             ("units held", INK),
             ("enters below −1", GOOD),
             ("back inside the band, still long", MUTED),
-            ("one close: exit at 0 and short above +1", ACCENT),
+            ("one close: long exits, short enters", ACCENT),
         ):
             assert _label(scene, text).color == ink, text
 
@@ -597,7 +597,7 @@ class TestTheTurnSketch:
         assert run.turn.zscore[turned - 1] < 0 < 1 < run.turn.zscore[turned]
         assert ring.x.mean() == pytest.approx(x[turned], abs=0.02)
         assert (ring.y.max() + ring.y.min()) / 2 == pytest.approx(y[turned])
-        note = _label(scene, "one close: exit at 0 and short above +1")
+        note = _label(scene, "one close: long exits, short enters")
         assert note.ha == "right" and note.x < ring.x.min() and note.y > ring.y.max() - 0.2
 
     def test_the_notes_sit_under_the_days_they_name(self, every, run) -> None:
