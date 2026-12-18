@@ -956,12 +956,16 @@ def _quotes(text: str, phrase: str) -> None:
     assert phrase in text, f"the post no longer says: {phrase}"
 
 
-def _table(text: str, head: str) -> dict[str, list[str]]:
-    """The first math table whose head row starts with ``head``, as cells by metric."""
+def _table(text: str, head: str, columns: str = "") -> dict[str, list[str]]:
+    """The first math table whose head row starts with ``head``, as cells by metric.
+
+    ``columns``, when given, must also appear in the head row, which picks out
+    Lesson 3's tables from Lesson 1's, whose first cells are the same.
+    """
     for block in text.split("```math")[1:]:
         table = block.split("```", 1)[0]
         lines = table.strip().splitlines()
-        if lines[1].startswith(f"\\text{{{head}}}"):
+        if lines[1].startswith(f"\\text{{{head}}}") and columns in lines[1]:
             rows = {}
             for line in lines[2:]:
                 if line.startswith("\\text{"):
@@ -998,6 +1002,19 @@ class TestThePostQuotesWhatEveryCloneComputes:
     """
 
     text = POST.read_text("utf-8")
+
+    def test_lesson_3_s_corrected_columns_repeat_lesson_1_s_computed_ones(self) -> None:
+        """The corrected run is the run Lesson 1 reports, so its cells must match.
+
+        Lesson 1's computed columns are held to the archive run, so this ties
+        Lesson 3's second copy to the same pins without the archive.
+        """
+        for head in ("Fixed arm", "Re-chosen arm"):
+            computed = _table(self.text, head)
+            corrected = _table(self.text, head, columns="\\text{Corrected}")
+            assert {name: cells_[1] for name, cells_ in corrected.items()} == {
+                name: cells_[0] for name, cells_ in computed.items()
+            }
 
     def test_the_book_columns_of_the_lesson_1_tables(self) -> None:
         """Chan's eight printed figures, at his precision, are the module's constants."""
@@ -1138,6 +1155,11 @@ class TestThePostQuotesWhatEveryCloneComputes:
         _quotes(
             self.text,
             f"refit the model with each of seeds 0 to {SEEDS_TRIED - 1}.",
+        )
+        _quotes(
+            self.text,
+            f"Of {WORDS[SEEDS_TRIED]} seeds tried after the result was seen, {WORDS[held]} "
+            f"{'makes' if held == 1 else 'make'} re-choosing win on all four metrics.",
         )
         _quotes(
             self.text,

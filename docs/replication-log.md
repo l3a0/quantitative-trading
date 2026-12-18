@@ -4627,7 +4627,7 @@ On 2026-12-18 the lock moved scikit-learn from 1.9.1 to 1.10.0, and the
 re-chosen arm's figures moved with it. The run reads the same two vintages and
 the same 19 readings, and the model keeps its defaults and seed 0. All 21
 defaults of `HistGradientBoostingRegressor` are the same in both versions, and
-the same fit on synthetic data gave identical predictions under both. The
+a fit on synthetic data, not kept here, gave identical predictions under both. The
 release notes name no change that should alter this fit, so what moved it
 inside scikit-learn is not known. The fixed arm does not use the model, and
 none of its figures moved. No verdict moved either, because re-choosing still
@@ -4643,13 +4643,13 @@ wins on the Calmar ratio alone with seed 0.
 | Row 8, the re-chosen arm's Sharpe ratio at 1 basis point a round trip | −6.122 | −6.125 |
 | The seeds of 0 to 9 for which the claim holds | 2 and 7 | 2 |
 | The re-chosen Sharpe ratio across the ten seeds | 5.166 to 6.353 | 5.166 to 6.281 |
-| Seeds for which re-choosing wins on each return | two | one |
+| Seeds for which re-choosing wins on each return | 2 | 1 |
 
 The re-chosen cumulative return of 3.12, its round trips of 42.1 a day, its
 0.462 basis points a round trip and its cumulative return of −0.814 at
 1 basis point keep their printed values. The first run's figures, from before
-the early-close fix, were computed under scikit-learn 1.9.1, and that code no
-longer exists to rerun.
+the early-close fix, were computed under scikit-learn 1.9.1, and the current code
+no longer produces them.
 
 ### The post's sketches
 
