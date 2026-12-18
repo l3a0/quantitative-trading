@@ -4415,7 +4415,7 @@ overshoot by more: cumulative return about 4.7 times, annual return about 3.8
 times and the Calmar ratio about 15.5 times. Re-choosing the parameters each day
 beats holding them on the Calmar ratio alone and loses on the other three, so
 the claim that it improves every metric fails with the declared seed. Refit
-with seeds 0 to 9 after the result was seen, the claim holds for seeds 2 and 7.
+with seeds 0 to 9 after the result was seen, the claim holds for seed 2 alone.
 At a cost of 1 basis point a
 round trip both arms lose money.
 
@@ -4525,9 +4525,9 @@ arithmetic, 17.29% a year can compound to at most 68.0% over three years and
 | 3 | `√252 · mean(r) / std(r)`, sample standard deviation, risk-free rate zero | 5.700 | +3.753 | the same |
 | 4 | row 2 over the magnitude of the deepest drawdown of compounded wealth | 15.249 | +14.265 | the same |
 | 5 | conditional against unconditional on rows 1 to 4 | better on the Calmar ratio, worse on the Sharpe ratio and both returns | n/a | `TestExample71OnTheArchive::test_row_5_chan_s_claim_does_not_hold` |
-| 6 | the conditional arm, specified as rows 1 to 4 | 3.12, 0.6234, 5.274 and 18.637. Added after the result was seen: it keeps the unconditional cell on 557 of the 736 days, uses 44 cells and switches 254 times | n/a | `TestExample71OnTheArchive::test_row_6_the_conditional_figures_beside_chan_s` and the row after it |
-| 7 | `252 · mean(r)` | 0.5121 unconditional and 0.4892 conditional | n/a | `TestExample71OnTheArchive::test_row_7_the_arithmetic_annual_returns` |
-| 8 | each day's return less 1 basis point per round trip | Sharpe ratios of −7.614 and −6.122, and cumulative returns of −0.858 and −0.814 | n/a | `TestExample71OnTheArchive::test_row_8_one_basis_point_a_round_trip_turns_both_arms_to_losses` |
+| 6 | the conditional arm, specified as rows 1 to 4 | 3.12, 0.6243, 5.282 and 18.665. Added after the result was seen: it keeps the unconditional cell on 557 of the 736 days, uses 44 cells and switches 252 times | n/a | `TestExample71OnTheArchive::test_row_6_the_conditional_figures_beside_chan_s` and the row after it |
+| 7 | `252 · mean(r)` | 0.5121 unconditional and 0.4898 conditional | n/a | `TestExample71OnTheArchive::test_row_7_the_arithmetic_annual_returns` |
+| 8 | each day's return less 1 basis point per round trip | Sharpe ratios of −7.614 and −6.125, and cumulative returns of −0.858 and −0.814 | n/a | `TestExample71OnTheArchive::test_row_8_one_basis_point_a_round_trip_turns_both_arms_to_losses` |
 | 9 | the mean count of round trips on a test day | 46.7 unconditional and 42.1 conditional | n/a | `TestExample71OnTheArchive::test_row_9_round_trips_a_day` |
 | 10 | each cell's test Sharpe ratio, all 400. Added after the result was seen | 0.807 to 5.891, median 3.506, the highest at `2.5_30_0.2`. 39 cells sit below 1.947, and the nearest is `3_60_2.5`, at 1.931 and 1.19 round trips a day | n/a | `TestExample71OnTheArchive::test_row_10_where_chan_s_sharpe_sits_among_the_400_cells` |
 | 11 | every day both ETFs have a regular-session bar | 3,680 days from 2006-05-22 to 2020-12-31, the test starting 2018-01-31 | n/a | `TestExample71OnTheArchive::test_row_11_the_span_and_the_split` |
@@ -4545,7 +4545,7 @@ minutes, entry threshold.
 | 2 | did not reproduce | 0.6612 against 0.1729. |
 | 3 | did not reproduce | 5.700 against 1.947. |
 | 4 | did not reproduce | 15.249 against 0.984. |
-| 5 | did not reproduce | The claim needs all four. Re-choosing wins on Calmar, 18.637 against 15.249, and loses on Sharpe, 5.274 against 5.700, on cumulative return, 3.12 against 3.40, and on annual return. Seed 0 is reading 14's. Seeds 2 and 7, tried afterwards, make the claim hold, which `test_the_claim_holds_for_2_of_10_seeds` pins and which decides nothing. |
+| 5 | did not reproduce | The claim needs all four. Re-choosing wins on Calmar, 18.665 against 15.249, and loses on Sharpe, 5.282 against 5.700, on cumulative return, 3.12 against 3.40, and on annual return. Seed 0 is reading 14's. Seed 2 alone, of the seeds tried afterwards, makes the claim hold, which `test_the_claim_holds_for_1_of_10_seeds` pins and which decides nothing. |
 | 6 | none, not a replication | The issue declared before the run that this column rests on a model this repo cannot have, so its figures are set beside Chan's rather than judged against them. The model keeps the unconditional cell on 557 of the 736 days, so the arms differ less than their names suggest. |
 | 7 | none, not a replication | The arithmetic figures are lower than the compounded ones and still about three times Chan's. Neither definition rescues row 2. |
 | 8 | none, not a replication | A cost of 1 basis point a round trip, the figure reading 16 declared, turns both arms into heavy losses. |
@@ -4586,7 +4586,7 @@ features are read at the day's last bar rather than summarised over it. `ta`'s
 ATR and ADX also return 0 rather than nothing before their window fills, so the
 earliest rows carry zeros the model cannot tell from real values. A better
 model could win where this one did not. Even this model's verdict depends on
-its seed. Of seeds 0 to 9, tried after the result was seen, 2 and 7 make
+its seed. Of seeds 0 to 9, tried after the result was seen, seed 2 makes
 re-choosing win on all four metrics. The test is of Chan's printed claim on
 this strategy, not of the method.
 
@@ -4613,13 +4613,43 @@ they are named here.
    `2.5_30_0.2` trading more.
 4. `test_turnover_and_sharpe_ratio_rise_together_across_the_400_cells`,
    Spearman's rank correlation of 0.95.
-5. `test_the_claim_holds_for_2_of_10_seeds`, the claim holding for seeds 2 and
-   7 of 0 to 9, with the re-chosen Sharpe ratio running from 5.166 to 6.353
+5. `test_the_claim_holds_for_1_of_10_seeds`, the claim holding for seed 2
+   alone of 0 to 9, with the re-chosen Sharpe ratio running from 5.166 to 6.281
    across all ten seeds, a range the fixed arm's 5.700 lies inside,
    and re-choosing beating holding on the Calmar ratio for six seeds, the
-   Sharpe ratio for three and each return for two.
+   Sharpe ratio for three and each return for one.
 
 The last four were added after the result was seen and decide nothing.
+
+### The re-chosen arm's figures moved with scikit-learn 1.10.0
+
+On 2026-12-18 the lock moved scikit-learn from 1.9.1 to 1.10.0, and the
+re-chosen arm's figures moved with it. The run reads the same two vintages and
+the same 19 readings, and the model keeps its defaults and seed 0. All 21
+defaults of `HistGradientBoostingRegressor` are the same in both versions, and
+the same fit on synthetic data gave identical predictions under both. The
+release notes name no change that should alter this fit, so what moved it
+inside scikit-learn is not known. The fixed arm does not use the model, and
+none of its figures moved. No verdict moved either, because re-choosing still
+wins on the Calmar ratio alone with seed 0.
+
+**Table:** Entry 16, the figures that moved with scikit-learn
+
+| Figure | scikit-learn 1.9.1 | scikit-learn 1.10.0 |
+| --- | --- | --- |
+| Row 6, the re-chosen arm's annual return, Sharpe ratio and Calmar ratio | 0.6234, 5.274 and 18.637 | 0.6243, 5.282 and 18.665 |
+| Row 6, the times the re-chosen arm switches cells | 254 | 252 |
+| Row 7, the re-chosen arm's arithmetic annual return | 0.4892 | 0.4898 |
+| Row 8, the re-chosen arm's Sharpe ratio at 1 basis point a round trip | −6.122 | −6.125 |
+| The seeds of 0 to 9 for which the claim holds | 2 and 7 | 2 |
+| The re-chosen Sharpe ratio across the ten seeds | 5.166 to 6.353 | 5.166 to 6.281 |
+| Seeds for which re-choosing wins on each return | two | one |
+
+The re-chosen cumulative return of 3.12, its round trips of 42.1 a day, its
+0.462 basis points a round trip and its cumulative return of −0.814 at
+1 basis point keep their printed values. The first run's figures, from before
+the early-close fix, were computed under scikit-learn 1.9.1, and that code no
+longer exists to rerun.
 
 ### The post's sketches
 
