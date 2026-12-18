@@ -140,7 +140,7 @@ class Lever:
       traded day.
     - ``spread_sd`` and ``leftover_sd``: the standard deviations, in dollars,
       of the spread and of ``e`` over the same days, with MATLAB's n − 1.
-    - ``days``: how many traded days those figures cover.
+    - ``days``: how many days those figures cover, the days the returns run over.
     """
 
     before: Window
@@ -521,7 +521,7 @@ def _lever(lever: Lever) -> Scene:
                 frames=4,
             ),
             Label(
-                f"over all {lever.days:,} traded days",
+                f"over all {lever.days:,} days",
                 RULE_X,
                 RULE_Y - 0.28,
                 names="rule",

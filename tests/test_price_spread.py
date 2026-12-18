@@ -667,10 +667,11 @@ class TestThePostQuotesThePins:
             f"Chan’s file holds {count} ETFs over {len(closes):,} trading days, from "
             f"{closes.index[0].date()} to {closes.index[-1].date()}"
         ) in self.text
-        assert f"The traded days run from {days[0].date()}." in self.text
+        assert f"The {len(days):,} days run from {days[0].date()}." in self.text
         assert (
             f"throws away its first {LOOKBACK} days, the window the first hedge ratio is "
-            f"fitted on, so all three trade the same {len(days):,} days"
+            f"fitted on, so the returns of all three run over the same {len(days):,} days. None of "
+            f"the three holds a position before {days[LOOKBACK - 1].date()}"
         ) in self.text
 
     def test_lesson_1_s_table(self, result: ExampleThreeOne) -> None:
@@ -695,8 +696,12 @@ class TestThePostQuotesThePins:
                 f"return on {days[first_return].date()}"
             ) in self.text, each.signal.name
             assert (
-                f"so that first return comes {first_return} trading days after the traded "
-                "days begin"
+                f"so that first return comes {first_return} trading days after the "
+                f"{len(days):,} days begin"
+            ) in self.text
+            assert (
+                f"so the first {first_return} of those days earn nothing, and they count as days "
+                "of zero return in the APR and the Sharpe ratio."
             ) in self.text
 
     def test_the_book_s_figure_against_its_script_s(self, result: ExampleThreeOne) -> None:
@@ -717,7 +722,7 @@ class TestThePostQuotesThePins:
         signal = result.ratio.signal
         after = signal.value[signal.days > "2008-12-31"].max()
         assert (
-            f"USO’s price was {signal.value[0]:.2f} times GLD’s on the first traded day and "
+            f"USO’s price was {signal.value[0]:.2f} times GLD’s on the first of the 1,480 days and "
             f"{signal.value[-1]:.2f} times it on the last, and the ratio’s highest after 2008 "
             f"was {after:.2f}."
         ) in self.text
@@ -758,9 +763,7 @@ class TestThePostQuotesThePins:
     def test_lesson_4_s_hedge_ratio(self, result: ExampleThreeOne) -> None:
         hedge = result.price_spread.signal.hedge
         assert f"runs from {_prose(hedge.min(), 3)} to {_prose(hedge.max(), 3)}." in self.text
-        assert (
-            f"below zero on {int((hedge < 0).sum())} of the {len(hedge):,} traded days"
-        ) in self.text
+        assert (f"below zero on {int((hedge < 0).sum())} of the {len(hedge):,} days.") in self.text
 
     def test_lesson_4_s_intercept(self, sources, result: ExampleThreeOne) -> None:
         _, closes = sources
