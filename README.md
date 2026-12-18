@@ -4680,7 +4680,7 @@ for the whiteboard sketch's. Seven had no pin before it.
    standard deviations of 45.37 for the spread and 2.27 for the leftover, a
    quarter of a percent of the variance, and the leftover traded alone at
    −0.005130 and 0.082065.
-4. The ratio's 1.03 on the first traded day, 0.24 on the last, 1.30 at its
+4. The ratio's 1.03 on the first of the 1,480 days, 0.24 on the last, 1.30 at its
    highest and 0.44 at its highest after 2008.
 5. Two of the three readings tried after the ratio missed: keeping the first
    20 days, −0.140674 and −0.744310, and Chan's Python port, −0.140674 and

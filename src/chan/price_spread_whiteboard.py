@@ -25,7 +25,7 @@ nothing.
    window's ``e`` as a tick from its line to its last day's point, which a
    ring marks. It closes
    on the whole run's figures, the correlation of ``c`` with the spread and the
-   two standard deviations, labelled as figures over every traded day rather
+   two standard deviations, labelled as figures over all the days the returns run over rather
    than placed beside one window's points.
 
 One window alone would show ``c`` sitting far below the cloud, which reads as
@@ -136,11 +136,11 @@ class Lever:
 
     - ``before`` and ``after``: the two windows, ``after`` ending on the day of
       the spread's lowest value.
-    - ``correlation``: the correlation of ``c`` with the spread over every
-      traded day.
+    - ``correlation``: the correlation of ``c`` with the spread over all
+      the days the returns run over.
     - ``spread_sd`` and ``leftover_sd``: the standard deviations, in dollars,
       of the spread and of ``e`` over the same days, with MATLAB's n − 1.
-    - ``days``: how many traded days those figures cover.
+    - ``days``: how many days those figures cover, the days the returns run over.
     """
 
     before: Window
@@ -521,7 +521,7 @@ def _lever(lever: Lever) -> Scene:
                 frames=4,
             ),
             Label(
-                f"over all {lever.days:,} traded days",
+                f"over all {lever.days:,} days",
                 RULE_X,
                 RULE_Y - 0.28,
                 names="rule",

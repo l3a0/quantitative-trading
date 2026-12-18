@@ -113,7 +113,7 @@ LABELS = [
     "≈ 1.20 × 91.5",
     "h rose 1.20",
     "e −3.21, a week before −2.71",
-    "over all 1,480 traded days",
+    "over all 1,480 days",
     "correlation of c and the spread 0.9987",
     "SD of the spread 45.37 dollars, of e 2.27",
 ]
@@ -549,7 +549,7 @@ class TestOtherFigures:
             "≈ 1.10 × 92.0",
             "h fell 1.10",
             "e 2.50, a week before −1.25",
-            "over all 300 traded days",
+            "over all 300 days",
             "correlation of c and the spread 0.5000",
             "SD of the spread 10.00 dollars, of e 3.00",
         ]
@@ -822,7 +822,7 @@ class TestThePost:
         (caption,) = [p for p in paragraphs if p.startswith("*Two real 20-day windows")]
         before, after = lever.before.end, lever.after.end
         assert f"ending {before.day} and {after.day} {after:%B} {after.year}" in caption
-        assert f"all {lever.days:,} traded days" in caption
+        assert f"all {lever.days:,} days" in caption
         assert "the second on the day the spread is lowest in the whole run" in caption
 
     def test_its_caption_takes_the_turn_and_the_distance_from_the_run(self, lever) -> None:
@@ -857,7 +857,7 @@ class TestThePost:
             f"window’s last day moved only from {sketch._signed(before.leftover, 2)} to "
             f"{sketch._signed(after.leftover, 2)}, so c makes up nearly all of the spread’s fall. "
             f"Every figure comes from the run, and the three lines under the frame are figures "
-            f"over all {lever.days:,} traded days, not over these two windows. The frame on the "
+            f"over all {lever.days:,} days, not over these two windows. The frame on the "
             f"right draws each dollar of USO about {round(taller())} times taller than the left "
             f"side does.*"
         )
