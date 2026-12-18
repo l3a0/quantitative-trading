@@ -76,7 +76,7 @@ The chart below redraws the band. The top panel is the z-score it trades on, wit
 
 ![Three charts stacked on one shared date axis from May 2006 to April 2012. The top chart is the 20-day z-score of the price spread USO minus h times GLD. It swings back and forth across dashed red lines at −1 and 1 and a solid line at 0, reaching beyond both dashed lines many times a year. The middle chart is the units held, a step line that moves between short −1, flat 0 and long 1. Its heading says the band is short on 547 days, flat on 334 and long on 599, and that its units change on 162 days where the linear rule’s change on 1,460. The bottom chart is the compounded cumulative return of three runs, unlevered and before costs. The band, a solid green line, rises unevenly and ends well above the linear rule, a solid brown line. A dashed green line for the band with the moving standard deviation divided by n runs close to the solid green line throughout. The legend sets each run’s APR and Sharpe ratio: 0.178249 and 0.964673 for the band, 0.108335 and 0.589651 for the linear rule, and 0.183306 and 0.984872 for the band with the deviation divided by n, which the legend calls a diagnostic. The title calls the redraw exploratory, and the note names Chan’s file and says the 20-day lookback was chosen with hindsight.](../docs/figures/bollinger_band.png)
 
-*The z-score the band trades on, the units it holds, and its cumulative return beside the linear rule’s, redrawn on Chan’s file over the 1,480 traded days. The dashed green line in the bottom panel is the band’s run with the moving standard deviation divided by n rather than n − 1, a change Lesson 3 explains.*
+*The z-score the band trades on, the units it holds, and its cumulative return beside the linear rule’s, redrawn on Chan’s file over the 1,480 days its returns run over. The dashed green line in the bottom panel is the band’s run with the moving standard deviation divided by n rather than n − 1, a change Lesson 3 explains.*
 
 ## Lesson 2: the same spread, a different rule, better figures
 
@@ -126,7 +126,7 @@ Swapping the moving average as well, for Chan’s `smartMovingAvg`, which also s
 
 ## Lesson 4: one unit at most, and fewer trades
 
-The band holds one unit or none, as Chan says on p. 112. Over the 1,480 traded days it is short on 547, flat on 334 and long on 599.
+The band holds one unit or none, as Chan says on p. 112. Over the 1,480 days its returns run over, it is short on 547, flat on 334 and long on 599. The 334 flat days include the 19 before the z-score first exists.
 
 The Example 3.1 post reports the hedge ratio below zero on 334 days of the same 1,480. On those days −h is positive, so one unit is long both ETFs. The count of 334 matches the band’s flat count, which could suggest the band sits out exactly those days. It does not. The band is flat with the hedge ratio below zero on only 62 days.
 
