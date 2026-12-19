@@ -57,6 +57,7 @@ from chan.bollinger import (
     bollinger_band,
     example_three_two,
     main,
+    one_close_later,
     run,
 )
 from chan.matlab_helpers import (
@@ -436,6 +437,52 @@ class TestTheDivisor:
         assert np.isfinite(value).all(), SPEC
         gap = np.nanmax(np.abs(smart_moving_avg(value, LOOKBACK) - moving_avg(value, LOOKBACK)))
         assert 0 < gap < 1e-13, SPEC
+
+
+class TestOneCloseLater:
+    """The same decisions traded at the next close, an exploratory check on the timing.
+
+    ``bollinger.m`` reads a close and trades at that same close. Trading each
+    decision's share counts one close later raises both figures on Chan's file, so
+    the same-close trade does not inflate this backtest. The check is exploratory:
+    it spends the same sample, and a day's delay is not the few minutes a live order
+    needs.
+    """
+
+    def test_trading_one_close_later_gives_0_187184_and_1_015744(
+        self, result: ExampleThreeTwo
+    ) -> None:
+        later = one_close_later(result.bollinger)
+        assert later.apr == pytest.approx(0.18718411, abs=5e-9), SPEC
+        assert later.sharpe == pytest.approx(1.01574417, abs=5e-9), SPEC
+        assert (f"{later.apr:f}", f"{later.sharpe:f}") == ("0.187184", "1.015744"), SPEC
+
+    def test_trading_one_close_later_raises_the_apr_and_the_sharpe_ratio(
+        self, result: ExampleThreeTwo
+    ) -> None:
+        band = result.bollinger
+        later = one_close_later(band)
+        gaps = (later.apr - band.apr, later.sharpe - band.sharpe)
+        assert (f"{gaps[0]:+f}", f"{gaps[1]:+f}") == ("+0.008935", "+0.051071"), SPEC
+
+    def test_each_row_holds_the_shares_decided_at_the_close_before(
+        self, result: ExampleThreeTwo
+    ) -> None:
+        band = result.bollinger
+        later = one_close_later(band)
+        prices = band.signal.prices
+        assert np.isnan(later.positions[0]).all()
+        np.testing.assert_allclose(
+            later.positions[1:] / prices[1:], band.positions[:-1] / prices[:-1], equal_nan=True
+        )
+        np.testing.assert_array_equal(later.units[1:], band.units[:-1])
+        assert later.units[0] == 0
+
+    def test_a_decision_earns_its_first_return_one_row_later(self, result: ExampleThreeTwo) -> None:
+        band = result.bollinger
+        later = one_close_later(band)
+        first = int(np.flatnonzero(band.daily)[0])
+        assert int(np.flatnonzero(later.daily)[0]) == first + 1
 
 
 class TestWhatMovesNothing:
@@ -894,4 +941,12 @@ class TestThePostQuotesThePins:
         assert (
             "The run starts flat and ends holding a unit, so it has "
             f"{words[entries - exits]} more entry than exit."
+        ) in self.text
+
+    def test_the_one_close_later_figures(self, result: ExampleThreeTwo) -> None:
+        band = result.bollinger
+        later = one_close_later(band)
+        assert (
+            f"The APR rises from {band.apr:.6f} to {later.apr:.6f} and the Sharpe ratio from "
+            f"{band.sharpe:.6f} to {later.sharpe:.6f}"
         ) in self.text

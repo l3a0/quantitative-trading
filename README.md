@@ -1054,7 +1054,8 @@ says that nothing here asserts is listed below.
 It pins both figures `bollinger.m` prints at six decimals and again at eight,
 the book's rounding beside them, and the claim that the band improves on the
 linear rule. It also pins the run with the deviation divided by n, which moves
-both figures here, and holds the band's edges on synthetic arrays, since no
+both figures here, and the run that trades each decision one close later,
+which raises both. It holds the band's edges on synthetic arrays, since no
 real day sits exactly on one. The blog post about it is the exception, and
 what it says that nothing here asserts is listed below.
 

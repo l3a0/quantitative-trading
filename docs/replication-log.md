@@ -6601,6 +6601,7 @@ in a comment on the next line, and location 1559 rounds both.
 | 5 | the first day with units, and the first day a return is earned | 2006-06-21 and 2006-06-22 | `TestTheFigures::test_the_first_position_is_held_into_2006_06_22` |
 | 6 | the run with `lag` padding 0 rather than NaN | the same returns, exactly | `TestWhatMovesNothing` |
 | 7 | the units on synthetic arrays: a z-score of exactly −1 or 1, exactly 0, NaN, and a long turning short or a short turning long in one day | enters nothing, exits nothing, holds yesterday's units, and turns in one day | `TestBandUnits` |
+| 8 | rows 1 and 2 with each close's share counts bought at the next close instead of that close, an exploratory check on the timing | 0.187184 and 1.015744, moved by +0.008935 and +0.051071 | `TestOneCloseLater` |
 
 ### The verdicts
 

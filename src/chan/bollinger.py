@@ -177,6 +177,24 @@ def bollinger_band(
     return Run(signal, units, positions, daily_returns(positions, signal.prices)), z
 
 
+def one_close_later(run_: Run) -> Run:
+    """``run_``'s decisions traded one close later, an exploratory check on the timing.
+
+    ``bollinger.m`` reads a close and trades at that same close, which a live order
+    can only come near. Here the share counts each row decides at its close are
+    bought at the next row's close instead, and held at that close's prices, so a
+    decision earns its first return one row later than in ``run_``. Chan's script
+    does not do this and the book reports no such figure.
+    """
+    signal = run_.signal
+    with np.errstate(invalid="ignore", divide="ignore"):
+        shares = run_.positions / signal.prices
+    later = np.full_like(shares, np.nan)
+    later[1:] = shares[:-1] * signal.prices[1:]
+    units = np.concatenate([[0.0], run_.units[:-1]])
+    return Run(signal, units, later, daily_returns(later, signal.prices))
+
+
 def example_three_two(closes: pd.DataFrame, lookback: int = LOOKBACK) -> ExampleThreeTwo:
     """Run ``bollinger.m`` on a frame holding GLD and USO, and ``PriceSpread.m`` beside it."""
     x = closes[X_SYMBOL].to_numpy(dtype=float)
