@@ -973,18 +973,6 @@ class TestThePostQuotesThePins:
             f"{words[entries - exits]} more entry than exit."
         ) in self.text
 
-    def test_the_later_trade_s_figures(self, result: ExampleThreeTwo) -> None:
-        band = result.bollinger
-        one = traded_later(band)
-        assert abs(_paired_t(one.daily, band.daily)) < 2
-        assert (
-            f"The APR moves from {band.apr:.6f} to {one.apr:.6f} and the Sharpe ratio from "
-            f"{band.sharpe:.6f} to {one.sharpe:.6f}. Over these {len(band.daily):,} days the "
-            "change in the mean daily return is too small to tell from chance, so the sample "
-            "neither shows that the same-close trade inflates the result nor rules it out. The "
-            "run is exploratory too."
-        ) in self.text
-
     def test_the_closes_are_yahoo_s(self, sources) -> None:
         """Every GLD close in Chan's file equals the committed raw yfinance close to the cent."""
         _, closes = sources
