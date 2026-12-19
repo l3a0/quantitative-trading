@@ -383,8 +383,7 @@ where they were first built. The other forty-five were built here.
     improvement the book claims. Unlike item 21, the run depends on the
     moving deviation's divisor: n in place of the script's n − 1 gives
     0.183306 and 0.984872. Traded one close later the band's figures move
-    within noise, and two closes later its APR falls to 0.091706. Every
-    figure is exploratory.
+    by too little to tell from chance. Every figure is exploratory.
 27. The spot and roll returns of *Algorithmic Trading*'s Example 5.3, on
     Chan's own strips of BR, corn, CL, HG and TU. Eight of Table 5.1's ten
     cells reproduce, and HG's and TU's spot returns do not: HG's 0.050567

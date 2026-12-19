@@ -443,11 +443,11 @@ class TestTradedLater:
     """The same decisions traded one or two closes later, an exploratory check on the timing.
 
     ``bollinger.m`` reads a close and trades at that same close. Trading each
-    decision's share counts one close later moves both figures up, by an amount
-    inside the noise of the daily returns, so this sample shows no sign that the
-    same-close trade inflates the backtest. Two closes later both figures fall by
-    about half. The check is exploratory: it spends the same sample, two delays
-    were tried, and a day is not the few minutes a live order needs.
+    decision's share counts one or two closes later moves the mean daily return
+    by less than a paired t-statistic of 2 would mark as more than chance, so the
+    sample neither shows nor rules out a cost of the same-close trade. The check is
+    exploratory: it spends the same sample, two delays were tried, and a day is not
+    the few minutes a live order needs.
     """
 
     def test_one_close_later_gives_0_187184_and_1_015744(self, result: ExampleThreeTwo) -> None:
@@ -468,8 +468,7 @@ class TestTradedLater:
         self, result: ExampleThreeTwo
     ) -> None:
         """The mean of the daily differences over its standard error, n − 1, 1,480 rows."""
-        difference = traded_later(result.bollinger).daily - result.bollinger.daily
-        t = difference.mean() / (difference.std(ddof=1) / np.sqrt(len(difference)))
+        t = _paired_t(traded_later(result.bollinger).daily, result.bollinger.daily)
         assert t == pytest.approx(0.22101688, abs=5e-8), SPEC
         assert f"{t:.2f}" == "0.22"
 
@@ -477,6 +476,7 @@ class TestTradedLater:
         later = traded_later(result.bollinger, closes=2)
         assert later.apr == pytest.approx(0.09170573, abs=5e-9), SPEC
         assert later.sharpe == pytest.approx(0.56412244, abs=5e-9), SPEC
+        assert f"{_paired_t(later.daily, result.bollinger.daily):.2f}" == "-1.65", SPEC
         assert (f"{later.apr:f}", f"{later.sharpe:f}") == ("0.091706", "0.564122"), SPEC
 
     @pytest.mark.parametrize("closes", [1, 2])
@@ -728,6 +728,12 @@ class TestTheRefusals:
 POST = Path(__file__).resolve().parents[1] / "blog" / "bollinger-band-lessons.md"
 
 
+def _paired_t(later: np.ndarray, base: np.ndarray) -> float:
+    """The mean daily return difference over its standard error, with n − 1."""
+    difference = later - base
+    return float(difference.mean() / (difference.std(ddof=1) / np.sqrt(len(difference))))
+
+
 def _exit_rows(units: np.ndarray) -> set[int]:
     return set((np.flatnonzero((units[:-1] != 0) & (units[1:] == 0)) + 1).tolist())
 
@@ -965,15 +971,10 @@ class TestThePostQuotesThePins:
 
     def test_the_later_trade_s_figures(self, result: ExampleThreeTwo) -> None:
         band = result.bollinger
-        one, two = traded_later(band), traded_later(band, closes=2)
-        difference = one.daily - band.daily
-        t = difference.mean() / (difference.std(ddof=1) / np.sqrt(len(difference)))
+        one = traded_later(band)
+        assert abs(_paired_t(one.daily, band.daily)) < 2
         assert (
             f"The APR moves from {band.apr:.6f} to {one.apr:.6f} and the Sharpe ratio from "
-            f"{band.sharpe:.6f} to {one.sharpe:.6f}"
-        ) in self.text
-        assert f"a t-statistic of {t:.2f}" in self.text
-        assert (
-            f"Traded two closes later, its APR falls to {two.apr:.6f} and its Sharpe ratio to "
-            f"{two.sharpe:.6f}."
+            f"{band.sharpe:.6f} to {one.sharpe:.6f}. Over these {len(band.daily):,} days that "
+            "difference is too small to tell from chance"
         ) in self.text
