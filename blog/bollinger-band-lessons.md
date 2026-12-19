@@ -65,7 +65,7 @@ This repository transcribed the script from a public copy of Chan’s code, [eri
 \end{array}
 ```
 
-Both computed figures match the script’s comment to the last digit printed. The book’s figures are the script’s figures rounded, 0.178249 to 17.8 percent and 0.964673 to 0.96. That was not true of Example 3.1. Its script prints an APR of 0.108335, which is 10.8 percent at one decimal, and the book prints “about 10.9 percent” (Chan, 2013, p. 108). So for Example 3.2 the computation, the script and the book agree at every digit each one prints.
+Both computed figures match the script’s comment to the last digit printed. The book’s figures are the script’s figures rounded, 0.178249 to 17.8 percent and 0.964673 to 0.96. So the computation, the script and the book agree at every digit each one prints.
 
 ### The z-score, the units and the return, redrawn
 

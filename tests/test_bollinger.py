@@ -755,9 +755,7 @@ class TestThePostQuotesThePins:
     Of Example 3.1's figures, only those the band's run recomputes are read here: the
     linear rule's computed APR and Sharpe ratio, its deepest drawdown and longest spell
     below a high, its 1,460 changes of units and the hedge ratio's 334 days below zero.
-    Its script's APR as 10.8 percent and the book's about 10.9 percent are not, and
-    ``tests/test_price_spread.py`` holds them. The book's figures and Kindle locations
-    are not read here either.
+    The book's figures and Kindle locations are not read here.
     """
 
     text = POST.read_text("utf-8")
