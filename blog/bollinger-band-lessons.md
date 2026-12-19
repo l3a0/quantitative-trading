@@ -50,7 +50,7 @@ The data is [one file](https://github.com/l3a0/quantitative-trading/blob/main/da
 
 Like Example 3.1, the script throws away its first 20 days, the window the first hedge ratio is fitted on, so its returns run over the 1,480 days from 2006-05-24. The z-score’s 20-day standard deviation is taken of the spread, so it needs 20 spreads and first exists on 2006-06-21. The band enters its first position that day, and the position earns its first return on 2006-06-22, the same day as Example 3.1’s. So the first 20 of the 1,480 days, from 2006-05-24 to 2006-06-21, earn nothing, and they count as days of zero return in the APR and the Sharpe ratio.
 
-This repository transcribed the script from a public copy of Chan’s code, `ericnberwick/EpchanPreview` at commit `e4bc46f`. A second public copy holds the same `bollinger.m` and `fillMissingData.m`, byte for byte.
+This repository transcribed the script from a public copy of Chan’s code, [ericnberwick/EpchanPreview](https://github.com/ericnberwick/EpchanPreview) at commit `e4bc46f`. A second public copy holds the same `bollinger.m` and `fillMissingData.m`, byte for byte.
 
 ## Lesson 1: both figures match to six digits, and the book rounds them correctly
 
@@ -181,6 +181,6 @@ One habit for each lesson.
 
 1. Chan, E. P. (2013). *Algorithmic Trading: Winning Strategies and Their Rationale*. Wiley. Example 3.2 and the common pitfalls of backtesting, with pages 24, 32 to 33, 104, 108, 112, 114 and 136 to 138 cited. The page numbers are the Kindle edition’s, which differ from the print edition’s.
 2. López de Prado, M. (2018). *Advances in Financial Machine Learning*. Wiley. Section 11.2, which defines look-ahead bias and lists the seven sins of quantitative investing from Luo, Y., et al. (2014), “Seven Sins of Quantitative Investing”, Deutsche Bank.
-3. `bollinger.m` and `fillMissingData.m`, at commit `e4bc46f` of ericnberwick/EpchanPreview, a public copy of Chan’s code.
+3. `bollinger.m` and `fillMissingData.m`, at commit `e4bc46f` of [ericnberwick/EpchanPreview](https://github.com/ericnberwick/EpchanPreview), a public copy of Chan’s code.
 
 *Not investment advice. Code: [the band](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger.py), [the spread it trades](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/price_spread.py), [the chart](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger_figures.py) and [the whiteboard sketches](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger_whiteboard.py), with the checks behind [the band’s numbers](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger.py), [what the chart draws](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger_figures.py) and [what the sketches draw](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger_whiteboard.py), [the book notes](https://github.com/l3a0/quantitative-trading/blob/main/research/book-notes/algorithmic-trading.md) that record every sentence quoted from Chan with its location, and the [replication log](https://github.com/l3a0/quantitative-trading/blob/main/docs/replication-log.md#entry-26-bollinger-bands-on-gld-and-uso-chans-algorithmic-trading) that sets each of Chan’s figures beside the one reproduced here.*
