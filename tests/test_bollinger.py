@@ -443,9 +443,10 @@ class TestTradedLater:
     """The same decisions traded one or two closes later, an exploratory check on the timing.
 
     ``bollinger.m`` reads a close and trades at that same close. Trading each
-    decision's share counts one or two closes later moves the mean daily return
-    by less than a paired t-statistic of 2 would mark as more than chance, so the
-    sample neither shows nor rules out a cost of the same-close trade. The check is
+    decision's share counts one close later moves the mean daily return by less
+    than a paired t-statistic of 2 would mark as more than chance, so the sample
+    neither shows nor rules out a cost of the same-close trade. Two closes later
+    the fall is not distinguishable from chance either. The check is
     exploratory: it spends the same sample, two delays were tried, and a day is not
     the few minutes a live order needs.
     """
@@ -476,7 +477,9 @@ class TestTradedLater:
         later = traded_later(result.bollinger, closes=2)
         assert later.apr == pytest.approx(0.09170573, abs=5e-9), SPEC
         assert later.sharpe == pytest.approx(0.56412244, abs=5e-9), SPEC
-        assert f"{_paired_t(later.daily, result.bollinger.daily):.2f}" == "-1.65", SPEC
+        t = _paired_t(later.daily, result.bollinger.daily)
+        assert t == pytest.approx(-1.64622722, abs=5e-8), SPEC
+        assert f"{t:.2f}" == "-1.65", SPEC
         assert (f"{later.apr:f}", f"{later.sharpe:f}") == ("0.091706", "0.564122"), SPEC
 
     @pytest.mark.parametrize("closes", [1, 2])
@@ -975,6 +978,8 @@ class TestThePostQuotesThePins:
         assert abs(_paired_t(one.daily, band.daily)) < 2
         assert (
             f"The APR moves from {band.apr:.6f} to {one.apr:.6f} and the Sharpe ratio from "
-            f"{band.sharpe:.6f} to {one.sharpe:.6f}. Over these {len(band.daily):,} days that "
-            "difference is too small to tell from chance"
+            f"{band.sharpe:.6f} to {one.sharpe:.6f}. Over these {len(band.daily):,} days the "
+            "change in the mean daily return is too small to tell from chance, so the sample "
+            "neither shows that the same-close trade inflates the result nor rules it out. The "
+            "run is exploratory too."
         ) in self.text

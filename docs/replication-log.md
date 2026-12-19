@@ -6601,7 +6601,7 @@ in a comment on the next line, and location 1559 rounds both.
 | 5 | the first day with units, and the first day a return is earned | 2006-06-21 and 2006-06-22 | `TestTheFigures::test_the_first_position_is_held_into_2006_06_22` |
 | 6 | the run with `lag` padding 0 rather than NaN | the same returns, exactly | `TestWhatMovesNothing` |
 | 7 | the units on synthetic arrays: a z-score of exactly −1 or 1, exactly 0, NaN, and a long turning short or a short turning long in one day | enters nothing, exits nothing, holds yesterday's units, and turns in one day | `TestBandUnits` |
-| 8 | rows 1 and 2 with each close's share counts traded at the next close, and at the close after that, instead of at that close, an exploratory check on the timing | One close later 0.187184 and 1.015744, moved by +0.008935 and +0.051071, with a paired t-statistic of 0.22 on the mean daily return difference. Two closes later 0.091706 and 0.564122, with a paired t-statistic of −1.65. | `TestTradedLater` |
+| 8 | rows 1 and 2 with each close's share counts traded at the next close, and at the close after that, instead of at that close, an exploratory check on the timing | One close later 0.187184 and 1.015744, moved by +0.008935 and +0.051071, with a paired t-statistic of 0.22 on the mean daily return difference, against a null of no difference and treating days as independent. Two closes later 0.091706 and 0.564122, with a paired t-statistic of −1.65. | `TestTradedLater` |
 
 ### The verdicts
 
@@ -6616,7 +6616,7 @@ in a comment on the next line, and location 1559 rounds both.
 | 5 | none | none, not a replication | `movingStd` first fills on the 20th kept row, and the band enters there, so the run holds its first position into 2006-06-22, the same days as Entry 21's row 10. |
 | 6 | none | none, not a replication | Neither mirror holds `lag.m`. A NaN pad makes the first row's return NaN. A zero pad divides by a price of 0, so the first row's profit is NaN over zero gross dollars, and either NaN is set to 0. |
 | 7 | none | none, not a replication | No kept row of the real data has a z-score of exactly −1, 0 or 1, which `TestTheFigures::test_no_kept_row_sits_exactly_on_a_band` holds, so only synthetic arrays reach the edges of the band. |
-| 8 | none | none, not a replication | The book prints no such figure, and `bollinger.m` trades at the close it reads. Two delays were tried. Neither moves the mean daily return by more than chance would at the usual bar of a t-statistic of about 2, so the sample neither shows nor rules out a cost of the same-close trade. The Sharpe ratio's change is not tested separately. A day is not the few minutes a live order needs, which the file's daily closes cannot measure. |
+| 8 | none | none, not a replication | The book prints no such figure, and `bollinger.m` trades at the close it reads. Two delays were tried. One close later, the mean daily return moves by less than chance would at the usual bar of a t-statistic of about 2, so the sample neither shows nor rules out a cost of the same-close trade. At a 5 percent level and 80 percent power, 1,480 days detect a change of about 0.09 a year in the mean daily return, about half the band's own mean. Two closes later, the fall is not distinguishable from chance either. The Sharpe ratio's change is not tested separately. A day is not the few minutes a live order needs, which the file's daily closes cannot measure. |
 
 ### What the entry concludes
 

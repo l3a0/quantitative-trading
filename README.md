@@ -382,8 +382,9 @@ where they were first built. The other forty-five were built here.
     Both beat the linear rule's 0.108335 and 0.589651, which is the
     improvement the book claims. Unlike item 21, the run depends on the
     moving deviation's divisor: n in place of the script's n − 1 gives
-    0.183306 and 0.984872. Traded one close later the band's figures move
-    by too little to tell from chance. Every figure is exploratory.
+    0.183306 and 0.984872. Traded one close later, the band's mean daily
+    return moves by too little to tell from chance. Every figure is
+    exploratory.
 27. The spot and roll returns of *Algorithmic Trading*'s Example 5.3, on
     Chan's own strips of BR, corn, CL, HG and TU. Eight of Table 5.1's ten
     cells reproduce, and HG's and TU's spot returns do not: HG's 0.050567
