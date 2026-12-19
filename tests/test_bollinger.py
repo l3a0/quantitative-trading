@@ -39,6 +39,7 @@ rule he chose. It first ran here on 2026-10-05.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import numpy as np
@@ -1002,3 +1003,11 @@ class TestThePostQuotesThePins:
             f"All {len(both):,} of the file’s GLD closes equal Yahoo Finance’s close for the "
             "same day to the cent"
         ) in self.text
+
+    def test_the_count_of_questions_matches_the_list(self) -> None:
+        """The closing list's opening sentence names as many questions as it holds."""
+        section = self.text.split("## What this replication cannot say", 1)[1]
+        section = section.split("\n## ", 1)[0]
+        items = [line for line in section.splitlines() if re.match(r"\d+\. \*\*", line)]
+        words = {4: "Four", 5: "Five", 6: "Six"}
+        assert f"{words[len(items)]} questions are beyond it." in section
