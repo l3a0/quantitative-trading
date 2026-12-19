@@ -57,8 +57,8 @@ from chan.bollinger import (
     bollinger_band,
     example_three_two,
     main,
-    one_close_later,
     run,
+    traded_later,
 )
 from chan.matlab_helpers import (
     calculate_max_dd,
@@ -439,50 +439,70 @@ class TestTheDivisor:
         assert 0 < gap < 1e-13, SPEC
 
 
-class TestOneCloseLater:
-    """The same decisions traded at the next close, an exploratory check on the timing.
+class TestTradedLater:
+    """The same decisions traded one or two closes later, an exploratory check on the timing.
 
     ``bollinger.m`` reads a close and trades at that same close. Trading each
-    decision's share counts one close later raises both figures on Chan's file, so
-    the same-close trade does not inflate this backtest. The check is exploratory:
-    it spends the same sample, and a day's delay is not the few minutes a live order
-    needs.
+    decision's share counts one close later moves both figures up, by an amount
+    inside the noise of the daily returns, so this sample shows no sign that the
+    same-close trade inflates the backtest. Two closes later both figures fall by
+    about half. The check is exploratory: it spends the same sample, two delays
+    were tried, and a day is not the few minutes a live order needs.
     """
 
-    def test_trading_one_close_later_gives_0_187184_and_1_015744(
-        self, result: ExampleThreeTwo
-    ) -> None:
-        later = one_close_later(result.bollinger)
+    def test_one_close_later_gives_0_187184_and_1_015744(self, result: ExampleThreeTwo) -> None:
+        later = traded_later(result.bollinger)
         assert later.apr == pytest.approx(0.18718411, abs=5e-9), SPEC
         assert later.sharpe == pytest.approx(1.01574417, abs=5e-9), SPEC
         assert (f"{later.apr:f}", f"{later.sharpe:f}") == ("0.187184", "1.015744"), SPEC
 
-    def test_trading_one_close_later_raises_the_apr_and_the_sharpe_ratio(
+    def test_one_close_later_moves_the_apr_and_the_sharpe_ratio_up(
         self, result: ExampleThreeTwo
     ) -> None:
         band = result.bollinger
-        later = one_close_later(band)
+        later = traded_later(band)
         gaps = (later.apr - band.apr, later.sharpe - band.sharpe)
         assert (f"{gaps[0]:+f}", f"{gaps[1]:+f}") == ("+0.008935", "+0.051071"), SPEC
 
-    def test_each_row_holds_the_shares_decided_at_the_close_before(
+    def test_the_one_close_gain_has_a_paired_t_statistic_of_0_22(
         self, result: ExampleThreeTwo
     ) -> None:
+        """The mean of the daily differences over its standard error, n − 1, 1,480 rows."""
+        difference = traded_later(result.bollinger).daily - result.bollinger.daily
+        t = difference.mean() / (difference.std(ddof=1) / np.sqrt(len(difference)))
+        assert t == pytest.approx(0.22101688, abs=5e-8), SPEC
+        assert f"{t:.2f}" == "0.22"
+
+    def test_two_closes_later_gives_0_091706_and_0_564122(self, result: ExampleThreeTwo) -> None:
+        later = traded_later(result.bollinger, closes=2)
+        assert later.apr == pytest.approx(0.09170573, abs=5e-9), SPEC
+        assert later.sharpe == pytest.approx(0.56412244, abs=5e-9), SPEC
+        assert (f"{later.apr:f}", f"{later.sharpe:f}") == ("0.091706", "0.564122"), SPEC
+
+    @pytest.mark.parametrize("closes", [1, 2])
+    def test_each_row_holds_the_shares_decided_closes_before(
+        self, result: ExampleThreeTwo, closes: int
+    ) -> None:
         band = result.bollinger
-        later = one_close_later(band)
+        later = traded_later(band, closes)
         prices = band.signal.prices
-        assert np.isnan(later.positions[0]).all()
+        assert np.isnan(later.positions[:closes]).all()
         np.testing.assert_allclose(
-            later.positions[1:] / prices[1:], band.positions[:-1] / prices[:-1], equal_nan=True
+            later.positions[closes:] / prices[closes:],
+            band.positions[:-closes] / prices[:-closes],
+            equal_nan=True,
         )
-        np.testing.assert_array_equal(later.units[1:], band.units[:-1])
-        assert later.units[0] == 0
+        np.testing.assert_array_equal(later.units[closes:], band.units[:-closes])
+        assert (later.units[:closes] == 0).all()
 
     def test_a_decision_earns_its_first_return_one_row_later(self, result: ExampleThreeTwo) -> None:
         band = result.bollinger
-        later = one_close_later(band)
         first = int(np.flatnonzero(band.daily)[0])
-        assert int(np.flatnonzero(later.daily)[0]) == first + 1
+        assert int(np.flatnonzero(traded_later(band).daily)[0]) == first + 1
+
+    def test_no_delay_is_refused(self, result: ExampleThreeTwo) -> None:
+        with pytest.raises(ValueError, match="at least one close"):
+            traded_later(result.bollinger, closes=0)
 
 
 class TestWhatMovesNothing:
@@ -943,10 +963,17 @@ class TestThePostQuotesThePins:
             f"{words[entries - exits]} more entry than exit."
         ) in self.text
 
-    def test_the_one_close_later_figures(self, result: ExampleThreeTwo) -> None:
+    def test_the_later_trade_s_figures(self, result: ExampleThreeTwo) -> None:
         band = result.bollinger
-        later = one_close_later(band)
+        one, two = traded_later(band), traded_later(band, closes=2)
+        difference = one.daily - band.daily
+        t = difference.mean() / (difference.std(ddof=1) / np.sqrt(len(difference)))
         assert (
-            f"The APR rises from {band.apr:.6f} to {later.apr:.6f} and the Sharpe ratio from "
-            f"{band.sharpe:.6f} to {later.sharpe:.6f}"
+            f"The APR moves from {band.apr:.6f} to {one.apr:.6f} and the Sharpe ratio from "
+            f"{band.sharpe:.6f} to {one.sharpe:.6f}"
+        ) in self.text
+        assert f"a t-statistic of {t:.2f}" in self.text
+        assert (
+            f"Traded two closes later, its APR falls to {two.apr:.6f} and its Sharpe ratio to "
+            f"{two.sharpe:.6f}."
         ) in self.text

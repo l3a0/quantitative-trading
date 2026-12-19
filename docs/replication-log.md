@@ -613,7 +613,7 @@ Entry 14's rows 3 to 9, Entry 15's rows 3 to 14, Entry 16's rows 6 to 11,
 Entry 17's rows 10 and 11, Entry 18's rows 8 to 12, Entry 19's rows 9 to 11,
 Entry 20's rows 11 to 13, Entry 21's rows 9 to 11, Entry 22's rows 8 to 10,
 Entry 23's rows 15 to 20, Entry 24's rows 10 to 17, Entry 25's rows 5 to 7,
-Entry 26's rows 4 to 7, Entry 27's rows 15 to 18, Entry 28's rows 5 to 11,
+Entry 26's rows 4 to 8, Entry 27's rows 15 to 18, Entry 28's rows 5 to 11,
 Entry 29's rows 7 to 15, Entry 30's rows 6 to 8, Entry 31's rows 3 to 14,
 Entry 32's rows 5 to 7, Entry 33's rows 11 to 15, Entry 34's rows 10 to 12,
 Entry 35's rows 4 to 9, Entry 36's rows 7 to 14, Entry 37's rows 6 to 8,
@@ -6535,7 +6535,7 @@ script `bollinger.m` the example names. Shipped under
 location numbers are that book's, in
 [research/book-notes/algorithmic-trading.md](../research/book-notes/algorithmic-trading.md).
 
-Seven rows, all derivable from
+Eight rows, all derivable from
 [tests/test_bollinger.py](../tests/test_bollinger.py).
 
 **Both figures `bollinger.m` prints reproduce to six digits on Chan's own
@@ -6586,7 +6586,7 @@ in a comment on the next line, and location 1559 rounds both.
 | 1 | APR | 0.178249, and "17.8 percent" | `bollinger.m`, location 1559 |
 | 2 | Sharpe ratio | 0.964673, and "0.96" | `bollinger.m`, location 1559 |
 | 3 | The band improves on the linear rule | "quite an improvement", a claim | location 1559 |
-| 4 to 7 | the divisor, the first position, the `lag` padding and the band at its edges | none, the book prints no such figures | n/a |
+| 4 to 8 | the divisor, the first position, the `lag` padding, the band at its edges and the trade one close later | none, the book prints no such figures | n/a |
 
 ### What this repo computed
 
@@ -6601,7 +6601,7 @@ in a comment on the next line, and location 1559 rounds both.
 | 5 | the first day with units, and the first day a return is earned | 2006-06-21 and 2006-06-22 | `TestTheFigures::test_the_first_position_is_held_into_2006_06_22` |
 | 6 | the run with `lag` padding 0 rather than NaN | the same returns, exactly | `TestWhatMovesNothing` |
 | 7 | the units on synthetic arrays: a z-score of exactly −1 or 1, exactly 0, NaN, and a long turning short or a short turning long in one day | enters nothing, exits nothing, holds yesterday's units, and turns in one day | `TestBandUnits` |
-| 8 | rows 1 and 2 with each close's share counts bought at the next close instead of that close, an exploratory check on the timing | 0.187184 and 1.015744, moved by +0.008935 and +0.051071 | `TestOneCloseLater` |
+| 8 | rows 1 and 2 with each close's share counts traded at the next close instead of that close, an exploratory check on the timing, and at the close after that | 0.187184 and 1.015744, moved by +0.008935 and +0.051071, a paired t-statistic of 0.22 on the daily differences; two closes later 0.091706 and 0.564122 | `TestTradedLater` |
 
 ### The verdicts
 
@@ -6616,6 +6616,7 @@ in a comment on the next line, and location 1559 rounds both.
 | 5 | none | none, not a replication | `movingStd` first fills on the 20th kept row, and the band enters there, so the run holds its first position into 2006-06-22, the same days as Entry 21's row 10. |
 | 6 | none | none, not a replication | Neither mirror holds `lag.m`. A NaN pad makes the first row's return NaN. A zero pad divides by a price of 0, so the first row's profit is NaN over zero gross dollars, and either NaN is set to 0. |
 | 7 | none | none, not a replication | No kept row of the real data has a z-score of exactly −1, 0 or 1, which `TestTheFigures::test_no_kept_row_sits_exactly_on_a_band` holds, so only synthetic arrays reach the edges of the band. |
+| 8 | none | none, not a replication | The book prints no such figure, and `bollinger.m` trades at the close it reads. Two delays were tried. One close later the gain is inside the noise of the daily returns, and two closes later both figures fall by about half. A day is not the few minutes a live order needs, which the file's daily closes cannot measure. |
 
 ### What the entry concludes
 

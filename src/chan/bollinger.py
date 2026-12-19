@@ -177,21 +177,23 @@ def bollinger_band(
     return Run(signal, units, positions, daily_returns(positions, signal.prices)), z
 
 
-def one_close_later(run_: Run) -> Run:
-    """``run_``'s decisions traded one close later, an exploratory check on the timing.
+def traded_later(run_: Run, closes: int = 1) -> Run:
+    """``run_``'s decisions traded ``closes`` closes later, an exploratory check on the timing.
 
     ``bollinger.m`` reads a close and trades at that same close, which a live order
     can only come near. Here the share counts each row decides at its close are
-    bought at the next row's close instead, and held at that close's prices, so a
-    decision earns its first return one row later than in ``run_``. Chan's script
-    does not do this and the book reports no such figure.
+    traded ``closes`` rows later instead, and held at that close's prices, so a
+    decision earns its first return ``closes`` rows later than in ``run_``. Chan's
+    script does not do this and the book reports no such figure.
     """
+    if closes < 1:
+        raise ValueError("traded_later takes a delay of at least one close")
     signal = run_.signal
     with np.errstate(invalid="ignore", divide="ignore"):
         shares = run_.positions / signal.prices
     later = np.full_like(shares, np.nan)
-    later[1:] = shares[:-1] * signal.prices[1:]
-    units = np.concatenate([[0.0], run_.units[:-1]])
+    later[closes:] = shares[:-closes] * signal.prices[closes:]
+    units = np.concatenate([np.zeros(closes), run_.units[:-closes]])
     return Run(signal, units, later, daily_returns(later, signal.prices))
 
 
