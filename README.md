@@ -382,7 +382,9 @@ where they were first built. The other forty-five were built here.
     Both beat the linear rule's 0.108335 and 0.589651, which is the
     improvement the book claims. Unlike item 21, the run depends on the
     moving deviation's divisor: n in place of the script's n − 1 gives
-    0.183306 and 0.984872. Every figure is exploratory.
+    0.183306 and 0.984872. Traded one close later, the band's mean daily
+    return moves by too little to tell from chance. Every figure is
+    exploratory.
 27. The spot and roll returns of *Algorithmic Trading*'s Example 5.3, on
     Chan's own strips of BR, corn, CL, HG and TU. Eight of Table 5.1's ten
     cells reproduce, and HG's and TU's spot returns do not: HG's 0.050567
@@ -1054,7 +1056,8 @@ says that nothing here asserts is listed below.
 It pins both figures `bollinger.m` prints at six decimals and again at eight,
 the book's rounding beside them, and the claim that the band improves on the
 linear rule. It also pins the run with the deviation divided by n, which moves
-both figures here, and holds the band's edges on synthetic arrays, since no
+both figures here, and the runs that trade each decision one and two closes
+later. It holds the band's edges on synthetic arrays, since no
 real day sits exactly on one. The blog post about it is the exception, and
 what it says that nothing here asserts is listed below.
 
@@ -5367,13 +5370,27 @@ Five groups of what it says are not pinned here.
    "more round trip trades and generally higher profits" are at 1548. The 17.8 percent and 0.96, "quite an
    improvement from the linear mean reversal strategy", the thresholds of 1 and
    0, `fillMissingData` and Figure 3.3 are at 1559. "Near-optimal", "the
-   benefit of hindsight" and "about 10.9 percent" are at 1505. The book's
-   figures are pinned, and its words are not.
+   benefit of hindsight" and "about 10.9 percent" are at 1505. Look-ahead bias
+   as the first pitfall of backtesting, and "a day's high or low price to
+   determine the entry signal during the same day", are at 320. "A more
+   egregious error" is at 1429. The routing of an order at the close to the
+   listing exchange's auction, and the warning that consolidated closes flatter
+   a mean-reversion backtest, are at 446. Bloomberg as a source of the listing
+   exchange's prices is at 461, and "all consolidated opens and closes" is at
+   1855. Neither 446 nor 1855 has a measured end page, so the post cites the
+   two as pp. 32–33 and pp. 136–138, each from its start page to the page the
+   next highlight starts on. The book's figures are pinned, and its words are not.
 2. Facts outside the committed data. That a second public copy of Chan's code
    holds `bollinger.m` and `fillMissingData.m` byte for byte, which
    `src/chan/bollinger.py`'s docstring records, and that the file was converted
    to one file per ETF, which
-   [data/README.md](data/README.md) records.
+   [data/README.md](data/README.md) records. López de Prado's definition of
+   look-ahead bias and his list of seven sins, from section 11.2 of *Advances
+   in Financial Machine Learning*, which no committed note records. The dates
+   GLD and USO moved their listings to NYSE Arca come from their annual
+   reports to the SEC. That Yahoo does not say which close it reports, and
+   that the closing auction's trade is normally the last one the consolidated
+   record counts, rest on no committed data.
 3. Arithmetic no test asserts: that a z-score such as 0.99 moves beyond 1
    once multiplied by 1.0260, and that the factor cancels from the linear
    rule's return, which the Example 3.1 post shows. The factor itself is pinned

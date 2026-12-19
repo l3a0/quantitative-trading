@@ -448,7 +448,7 @@ class TestThePost:
     def test_the_turn_sketch_follows_its_own_paragraph_with_a_caption(self) -> None:
         """The paragraph on the turn opens on its own, split from the one on
         strict comparisons, and the GIF and its caption follow it, before the
-        subheading on the data."""
+        subheading on look-ahead bias."""
         paragraphs = _paragraphs()
         (index,) = [k for k, p in enumerate(paragraphs) if p.startswith(TURN_PARAGRAPH)]
         assert paragraphs[index - 1].startswith("Each comparison is strict")
@@ -457,7 +457,7 @@ class TestThePost:
         )
         caption = paragraphs[index + 2]
         assert caption.startswith("*Drawn to one scale from the run") and caption.endswith("*")
-        assert paragraphs[index + 3] == "### The prices, the days traded and the script"
+        assert paragraphs[index + 3] == "### Two cases of look-ahead bias"
 
     def test_the_footer_links_the_sketch_code_and_its_tests(self) -> None:
         footer = _paragraphs()[-1]

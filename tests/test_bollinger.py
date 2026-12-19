@@ -39,6 +39,7 @@ rule he chose. It first ran here on 2026-10-05.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import numpy as np
@@ -58,6 +59,7 @@ from chan.bollinger import (
     example_three_two,
     main,
     run,
+    traded_later,
 )
 from chan.matlab_helpers import (
     calculate_max_dd,
@@ -438,6 +440,75 @@ class TestTheDivisor:
         assert 0 < gap < 1e-13, SPEC
 
 
+class TestTradedLater:
+    """The same decisions traded one or two closes later, an exploratory check on the timing.
+
+    ``bollinger.m`` reads a close and trades at that same close. Trading each
+    decision's share counts one close later moves the mean daily return by less
+    than a paired t-statistic of 2 would mark as more than chance, so the sample
+    neither shows nor rules out a cost of the same-close trade. Two closes later
+    the fall is not distinguishable from chance either. The check is
+    exploratory: it spends the same sample, two delays were tried, and a day is not
+    the few minutes a live order needs.
+    """
+
+    def test_one_close_later_gives_0_187184_and_1_015744(self, result: ExampleThreeTwo) -> None:
+        later = traded_later(result.bollinger)
+        assert later.apr == pytest.approx(0.18718411, abs=5e-9), SPEC
+        assert later.sharpe == pytest.approx(1.01574417, abs=5e-9), SPEC
+        assert (f"{later.apr:f}", f"{later.sharpe:f}") == ("0.187184", "1.015744"), SPEC
+
+    def test_one_close_later_moves_the_apr_and_the_sharpe_ratio_up(
+        self, result: ExampleThreeTwo
+    ) -> None:
+        band = result.bollinger
+        later = traded_later(band)
+        gaps = (later.apr - band.apr, later.sharpe - band.sharpe)
+        assert (f"{gaps[0]:+f}", f"{gaps[1]:+f}") == ("+0.008935", "+0.051071"), SPEC
+
+    def test_the_one_close_gain_has_a_paired_t_statistic_of_0_22(
+        self, result: ExampleThreeTwo
+    ) -> None:
+        """The mean of the daily differences over its standard error, n − 1, 1,480 rows."""
+        t = _paired_t(traded_later(result.bollinger).daily, result.bollinger.daily)
+        assert t == pytest.approx(0.22101688, abs=5e-8), SPEC
+        assert f"{t:.2f}" == "0.22"
+
+    def test_two_closes_later_gives_0_091706_and_0_564122(self, result: ExampleThreeTwo) -> None:
+        later = traded_later(result.bollinger, closes=2)
+        assert later.apr == pytest.approx(0.09170573, abs=5e-9), SPEC
+        assert later.sharpe == pytest.approx(0.56412244, abs=5e-9), SPEC
+        t = _paired_t(later.daily, result.bollinger.daily)
+        assert t == pytest.approx(-1.64622722, abs=5e-8), SPEC
+        assert f"{t:.2f}" == "-1.65", SPEC
+        assert (f"{later.apr:f}", f"{later.sharpe:f}") == ("0.091706", "0.564122"), SPEC
+
+    @pytest.mark.parametrize("closes", [1, 2])
+    def test_each_row_holds_the_shares_decided_closes_before(
+        self, result: ExampleThreeTwo, closes: int
+    ) -> None:
+        band = result.bollinger
+        later = traded_later(band, closes)
+        prices = band.signal.prices
+        assert np.isnan(later.positions[:closes]).all()
+        np.testing.assert_allclose(
+            later.positions[closes:] / prices[closes:],
+            band.positions[:-closes] / prices[:-closes],
+            equal_nan=True,
+        )
+        np.testing.assert_array_equal(later.units[closes:], band.units[:-closes])
+        assert (later.units[:closes] == 0).all()
+
+    def test_a_decision_earns_its_first_return_one_row_later(self, result: ExampleThreeTwo) -> None:
+        band = result.bollinger
+        first = int(np.flatnonzero(band.daily)[0])
+        assert int(np.flatnonzero(traded_later(band).daily)[0]) == first + 1
+
+    def test_no_delay_is_refused(self, result: ExampleThreeTwo) -> None:
+        with pytest.raises(ValueError, match="at least one close"):
+            traded_later(result.bollinger, closes=0)
+
+
 class TestWhatMovesNothing:
     def test_lag_padding_with_0_or_nan_gives_the_same_returns(self, sources, result) -> None:
         """Neither mirror holds ``lag.m``. A NaN pad makes the first row's return NaN, and
@@ -659,6 +730,12 @@ class TestTheRefusals:
 
 
 POST = Path(__file__).resolve().parents[1] / "blog" / "bollinger-band-lessons.md"
+
+
+def _paired_t(later: np.ndarray, base: np.ndarray) -> float:
+    """The mean daily return difference over its standard error, with n − 1."""
+    difference = later - base
+    return float(difference.mean() / (difference.std(ddof=1) / np.sqrt(len(difference))))
 
 
 def _exit_rows(units: np.ndarray) -> set[int]:
@@ -895,3 +972,42 @@ class TestThePostQuotesThePins:
             "The run starts flat and ends holding a unit, so it has "
             f"{words[entries - exits]} more entry than exit."
         ) in self.text
+
+    def test_the_later_trade_s_figures(self, result: ExampleThreeTwo) -> None:
+        band = result.bollinger
+        one = traded_later(band)
+        assert abs(_paired_t(one.daily, band.daily)) < 2
+        assert (
+            f"The APR moves from {band.apr:.6f} to {one.apr:.6f} and the Sharpe ratio from "
+            f"{band.sharpe:.6f} to {one.sharpe:.6f}. Over these {len(band.daily):,} days the "
+            "change in the mean daily return is too small to tell from chance, so the sample "
+            "neither shows that the same-close trade inflates the result nor rules it out. The "
+            "run is exploratory too."
+        ) in self.text
+
+    def test_the_closes_are_yahoo_s(self, sources) -> None:
+        """Every GLD close in Chan's file equals the committed raw yfinance close to the cent."""
+        _, closes = sources
+        yahoo = pd.read_csv(
+            POST.parents[1] / "data" / "gld_20yr_prices_unadjusted.csv",
+            skiprows=3,
+            header=None,
+            index_col=0,
+            parse_dates=True,
+        )[1]
+        chan = closes["GLD"]
+        both = pd.concat([chan, yahoo.reindex(chan.index)], axis=1).dropna()
+        assert len(both) == len(chan) == 1500
+        assert (both.iloc[:, 0].round(2) == both.iloc[:, 1].round(2)).all()
+        assert (
+            f"All {len(both):,} of the file’s GLD closes equal Yahoo Finance’s close for the "
+            "same day to the cent"
+        ) in self.text
+
+    def test_the_count_of_questions_matches_the_list(self) -> None:
+        """The closing list's opening sentence names as many questions as it holds."""
+        section = self.text.split("## What this replication cannot say", 1)[1]
+        section = section.split("\n## ", 1)[0]
+        items = [line for line in section.splitlines() if re.match(r"\d+\. \*\*", line)]
+        words = {4: "Four", 5: "Five", 6: "Six"}
+        assert f"{words[len(items)]} questions are beyond it." in section
