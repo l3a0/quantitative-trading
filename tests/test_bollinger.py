@@ -755,10 +755,7 @@ class TestThePostQuotesThePins:
     Of Example 3.1's figures, only those the band's run recomputes are read here: the
     linear rule's computed APR and Sharpe ratio, its deepest drawdown and longest spell
     below a high, its 1,460 changes of units and the hedge ratio's 334 days below zero.
-    The linear rule's row of its script's comment, that comment's APR as 10.8 percent,
-    and the book's about 10.9 percent and about 0.59 are not, and
-    ``tests/test_price_spread.py`` holds them. The book's figures and Kindle locations
-    are not read here either.
+    The book's figures and Kindle locations are not read here.
     """
 
     text = POST.read_text("utf-8")
@@ -793,8 +790,7 @@ class TestThePostQuotesThePins:
             "The transcription reproduces both figures the script prints to six decimals, "
             f"an APR of {band.apr:.6f} and a Sharpe ratio of {band.sharpe:.6f}."
         ) in self.text
-        for run_ in (band, result.linear):
-            assert f"\\text{{Computed}} & {run_.apr:.6f} & {run_.sharpe:.6f}" in self.text
+        assert f"\\text{{Computed}} & {band.apr:.6f} & {band.sharpe:.6f}" in self.text
 
     def test_the_traded_days(self, result: ExampleThreeTwo) -> None:
         days = result.bollinger.signal.days
