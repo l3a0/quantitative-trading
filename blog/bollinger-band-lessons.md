@@ -161,12 +161,13 @@ So the result is exploratory. It shows that Chan’s figures follow from his fil
 
 ## What this replication cannot say
 
-Four questions are beyond it.
+Five questions are beyond it.
 
 1. **Whether the reversion is real.** The band trades the same spread as Example 3.1, and nothing here separates a real short-term reversion between gold and oil from a pattern that refitting the hedge ratio every day on the last 20 days creates by itself.
 2. **What costs would take.** Nothing here charges any, or measures how much the GLD leg is resized while a unit is held.
 3. **Whether 1, 0 and 20 were fair choices.** The 20-day lookback was set with hindsight on this sample, and the book does not say how the thresholds were chosen. Nothing here tries any of the three on other data.
 4. **What the timing costs a live order.** The backtest decides on a close and trades at it. A live order would decide a few minutes before the close, and measuring that gap needs prices from within the day, which the file does not hold.
+5. **Whether the file’s closes are the prices an order at the close would get.** An order to trade at the close fills in the closing auction of the exchange that lists the ETF. All 1,500 of the file’s GLD closes equal Yahoo Finance’s close for the same day to the cent, and Yahoo does not say which close it reports. Chan writes that the closes in his stock chapter are “all consolidated opens and closes” (Chan, 2013, p. 136), meaning the last trade on any exchange, so these are probably consolidated too. On most days that is the auction’s own price, because the auction’s trade is usually the last one the consolidated record counts. On the days a small trade elsewhere sets a different last price, Chan warns that a mean-reversion backtest looks better than it would trade (Chan, 2013, p. 32). The listing exchange also changed during the sample. GLD moved from the NYSE to NYSE Arca on December 13, 2007, and USO from the American Stock Exchange to NYSE Arca on November 25, 2008, as their [2020](https://www.sec.gov/Archives/edgar/data/1222333/000119312520301561/d74464d10k.htm) and [2008](https://www.sec.gov/Archives/edgar/data/0001327068/000114420409011688/v140550_10k.htm) annual reports say. Counting the days the two prices differ needs trade-by-trade records that mark each exchange’s closing trade, and those are sold, not free.
 
 ## What this means for a trader
 
@@ -180,7 +181,7 @@ One habit for each lesson.
 
 ## References
 
-1. Chan, E. P. (2013). *Algorithmic Trading: Winning Strategies and Their Rationale*. Wiley. Example 3.2 and the common pitfalls of backtesting, with pages 24, 104, 108, 112 and 114 cited. The page numbers are the Kindle edition’s, which differ from the print edition’s.
+1. Chan, E. P. (2013). *Algorithmic Trading: Winning Strategies and Their Rationale*. Wiley. Example 3.2 and the common pitfalls of backtesting, with pages 24, 32, 104, 108, 112, 114 and 136 cited. The page numbers are the Kindle edition’s, which differ from the print edition’s.
 2. López de Prado, M. (2018). *Advances in Financial Machine Learning*. Wiley. Section 11.2, which defines look-ahead bias and lists the seven sins of quantitative investing from Luo, Y., et al. (2014), “Seven Sins of Quantitative Investing”, Deutsche Bank.
 3. `bollinger.m` and `fillMissingData.m`, at commit `e4bc46f` of ericnberwick/EpchanPreview, a public copy of Chan’s code.
 

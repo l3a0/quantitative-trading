@@ -983,3 +983,22 @@ class TestThePostQuotesThePins:
             "neither shows that the same-close trade inflates the result nor rules it out. The "
             "run is exploratory too."
         ) in self.text
+
+    def test_the_closes_are_yahoo_s(self, sources) -> None:
+        """Every GLD close in Chan's file equals the committed raw yfinance close to the cent."""
+        _, closes = sources
+        yahoo = pd.read_csv(
+            POST.parents[1] / "data" / "gld_20yr_prices_unadjusted.csv",
+            skiprows=3,
+            header=None,
+            index_col=0,
+            parse_dates=True,
+        )[1]
+        chan = closes["GLD"]
+        both = pd.concat([chan, yahoo.reindex(chan.index)], axis=1).dropna()
+        assert len(both) == len(chan) == 1500
+        assert (both.iloc[:, 0].round(2) == both.iloc[:, 1].round(2)).all()
+        assert (
+            f"All {len(both):,} of the file’s GLD closes equal Yahoo Finance’s close for the "
+            "same day to the cent"
+        ) in self.text
