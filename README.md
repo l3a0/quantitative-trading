@@ -5373,9 +5373,13 @@ Five groups of what it says are not pinned here.
    benefit of hindsight" and "about 10.9 percent" are at 1505. Look-ahead bias
    as the first pitfall of backtesting, and "a day's high or low price to
    determine the entry signal during the same day", are at 320. "A more
-   egregious error" is at 1429. The warning that consolidated closes flatter a
-   mean-reversion backtest is at 446, and "all consolidated opens and closes"
-   is at 1855. The book's figures are pinned, and its words are not.
+   egregious error" is at 1429. The routing of an order at the close to the
+   listing exchange's auction, and the warning that consolidated closes flatter
+   a mean-reversion backtest, are at 446. Bloomberg as a source of the listing
+   exchange's prices is at 461, and "all consolidated opens and closes" is at
+   1855. Neither 446 nor 1855 has a measured end page, so the post cites the
+   two as pp. 32–33 and pp. 136–138, each from its start page to the page the
+   next highlight starts on. The book's figures are pinned, and its words are not.
 2. Facts outside the committed data. That a second public copy of Chan's code
    holds `bollinger.m` and `fillMissingData.m` byte for byte, which
    `src/chan/bollinger.py`'s docstring records, and that the file was converted
@@ -5383,10 +5387,10 @@ Five groups of what it says are not pinned here.
    [data/README.md](data/README.md) records. López de Prado's definition of
    look-ahead bias and his list of seven sins, from section 11.2 of *Advances
    in Financial Machine Learning*, which no committed note records. The dates
-   GLD and USO moved their listings to NYSE Arca, from their annual reports
-   to the SEC. That Yahoo does not say which close it reports, and that the
-   closing auction's trade is usually the last one the consolidated record
-   counts, which rest on no committed data.
+   GLD and USO moved their listings to NYSE Arca come from their annual
+   reports to the SEC. That Yahoo does not say which close it reports, and
+   that the closing auction's trade is normally the last one the consolidated
+   record counts, rest on no committed data.
 3. Arithmetic no test asserts: that a z-score such as 0.99 moves beyond 1
    once multiplied by 1.0260, and that the factor cancels from the linear
    rule's return, which the Example 3.1 post shows. The factor itself is pinned
