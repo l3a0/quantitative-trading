@@ -14,8 +14,10 @@ post places right after the text it draws.
    three dots sit back inside the band, two just above −1, which a bracket
    and a note name, and one just below 0. It turns red and short on the one close
    that a ring marks, where the z-score jumps from below 0 to above 1. It
-   goes flat and then long again at the end. It sits after the paragraph
-   opening "At these thresholds", in "The rule and the file".
+   goes flat on the next-to-last day, where the z-score falls below 0, and
+   long again on the last, where it falls below −1, and a note beside each
+   dot says so. It sits after the paragraph opening "At these thresholds",
+   in "The rule and the file".
 2. One close, two divisors: the 11 traded days from 2007-05-24 to
    2007-06-08, each day's z-score twice, black on the left with the n − 1
    divisor ``bollinger.m`` uses and brown on the right with n, which is the
@@ -285,6 +287,13 @@ TURN_STRIP, TURN_NOTES = 1.0, 1.45
 ENTRY_NOTE_PAST = 0.35
 #: The ring round the turning day's dot.
 TURN_RING = 0.15
+#: How far the exit's note ends left of its dot, and the re-entry's. The
+#: exit's note sits halfway between the levels at 0 and −1, where its dot is,
+#: and the re-entry's at its dot's height. The exit's note is a point smaller
+#: than the others, because at 12 it touches a line or a dot in one font.
+EXIT_NOTE_GAP = 0.25
+EXIT_NOTE_SIZE = 11
+REENTRY_NOTE_GAP = 0.25
 
 
 def turn_x(stretch: Stretch) -> np.ndarray:
@@ -299,12 +308,16 @@ def turn_y(z):
 
 @dataclass(frozen=True)
 class TurnDays:
-    """The rows of the first scene's three notes: the long's entry, the first
-    stretch of days back inside the band while long, and the turn."""
+    """The rows of the first scene's five notes: the long's entry, the first
+    stretch of days back inside the band while long, the turn, the short's
+    exit, and the long entered again the next day. ``reentry`` is None when
+    the stretch ends on the exit."""
 
     entry: int
     inside: tuple[int, ...]
     turn: int
+    exit: int
+    reentry: int | None
 
 
 def turn_days(stretch: Stretch) -> TurnDays:
@@ -332,7 +345,18 @@ def turn_days(stretch: Stretch) -> TurnDays:
         if t != first[-1] + 1:
             break
         first.append(t)
-    return TurnDays(entry=entry, inside=tuple(first), turn=turn)
+    exits = [t for t in range(turn + 1, len(units)) if units[t - 1] == -1 and units[t] == 0]
+    if not exits or not -ENTRY_ZSCORE < z[exits[0]] < EXIT_ZSCORE:
+        raise ValueError(
+            "Sixteen days of the band draws the short exited below 0 and still above −1"
+        )
+    exit = exits[0]
+    reentry = exit + 1 if exit + 1 < len(units) else None
+    if reentry is not None and not (units[reentry] == 1 and z[reentry] < -ENTRY_ZSCORE):
+        raise ValueError(
+            "Sixteen days of the band draws a long entered below −1 the day after the exit"
+        )
+    return TurnDays(entry=entry, inside=tuple(first), turn=turn, exit=exit, reentry=reentry)
 
 
 def _one_close(stretch: Stretch) -> Scene:
@@ -386,8 +410,31 @@ def _one_close(stretch: Stretch) -> Scene:
                 size=12,
                 ha="right",
             ),
-        ]
+        ],
+        marks.exit: [
+            Label(
+                "exits below 0",
+                float(x[marks.exit]) - EXIT_NOTE_GAP,
+                float(turn_y((EXIT_ZSCORE - ENTRY_ZSCORE) / 2)),
+                names=f"units-{marks.exit}",
+                color=MUTED,
+                size=EXIT_NOTE_SIZE,
+                ha="right",
+            )
+        ],
     }
+    if marks.reentry is not None:
+        after[marks.reentry] = [
+            Label(
+                "enters below −1",
+                float(x[marks.reentry]) - REENTRY_NOTE_GAP,
+                float(y[marks.reentry]),
+                names=f"units-{marks.reentry}",
+                color=GOOD,
+                size=12,
+                ha="right",
+            )
+        ]
     steps: list[Stroke | Label] = [
         *_level("short-entry", ENTRY_ZSCORE, "+1", LOST, left, right, turn_y),
         *_level("exit", EXIT_ZSCORE, "0", MUTED, left, right, turn_y),

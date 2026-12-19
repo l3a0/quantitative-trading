@@ -98,7 +98,9 @@ ONE_CLOSE_LABELS = [
     "one close: long exits, short enters",
     "short",
     "flat",
+    "exits below 0",
     "long",
+    "enters below −1",
 ]
 TWO_DIVISORS_LABELS = [
     "+1",
@@ -192,8 +194,13 @@ def _stroke(scene, gid):
 
 
 def _label(scene, text):
-    (found,) = [s for s in scene.steps if isinstance(s, Label) and s.text == text]
+    (found,) = _labels(scene, text)
     return found
+
+
+def _labels(scene, text):
+    """Every copy of a label, in drawing order."""
+    return [s for s in scene.steps if isinstance(s, Label) and s.text == text]
 
 
 def _labels_of(scene, gid):
@@ -557,11 +564,14 @@ class TestTheTurnSketch:
             ("0", MUTED),
             ("−1", LOST),
             ("units held", INK),
-            ("enters below −1", GOOD),
             ("back inside the band, still long", MUTED),
             ("one close: long exits, short enters", ACCENT),
+            ("exits below 0", MUTED),
         ):
             assert _label(scene, text).color == ink, text
+        entries = _labels(scene, "enters below −1")
+        assert len(entries) == 2
+        assert all(entry.color == GOOD for entry in entries)
 
     def test_every_dot_sits_at_its_z_score_on_one_scale(self, every, run) -> None:
         """Evenly spaced days across, and each height one affine function of
@@ -606,7 +616,7 @@ class TestTheTurnSketch:
         scene = every[0]
         x = turn_x(run.turn)
         z = run.turn.zscore
-        entry = _label(scene, "enters below −1")
+        entry = _labels(scene, "enters below −1")[0]
         assert entry.x == pytest.approx(x[1] + sketches.ENTRY_NOTE_PAST)
         assert z[1] < -1 < z[0]
         inside = _label(scene, "back inside the band, still long")
@@ -620,6 +630,31 @@ class TestTheTurnSketch:
         assert x[5] < bracket.x.min() < x[6] and x[7] < bracket.x.max() < x[8]
         assert bracket.y.max() < float(turn_y(-1))
 
+    def test_the_last_two_notes_sit_beside_the_short_exit_and_the_long_entry(
+        self, every, run
+    ) -> None:
+        """The short goes flat on the second-to-last day, whose z-score is
+        between −1 and 0, and the long enters on the last, below −1. Each note
+        ends just left of its day's dot and appears right after that day's
+        stretch of the strip."""
+        scene = every[0]
+        x, y = turn_x(run.turn), turn_y(run.turn.zscore)
+        z, units = run.turn.zscore, run.turn.units
+        assert units[13] == -1 and units[14] == 0 and units[15] == 1
+        assert -1 < z[14] < 0 and z[15] < -1
+        exit = _label(scene, "exits below 0")
+        assert exit.ha == "right" and exit.names == "units-14"
+        assert exit.x == pytest.approx(x[14] - sketches.EXIT_NOTE_GAP)
+        assert exit.y == pytest.approx((float(turn_y(0)) + float(turn_y(-1))) / 2)
+        assert exit.size == sketches.EXIT_NOTE_SIZE
+        reentry = _labels(scene, "enters below −1")[1]
+        assert reentry.ha == "right" and reentry.names == "units-15"
+        assert reentry.x == pytest.approx(x[15] - sketches.REENTRY_NOTE_GAP)
+        assert reentry.y == pytest.approx(y[15])
+        steps = list(scene.steps)
+        assert steps.index(exit) == steps.index(_stroke(scene, "units-14")) + 2
+        assert steps.index(reentry) == steps.index(_stroke(scene, "units-15")) + 2
+
     def test_its_title_counts_the_days_it_draws(self, run) -> None:
         shorter = replace(
             run.turn,
@@ -632,6 +667,7 @@ class TestTheTurnSketch:
         scene = scenes(replace(run, turn=shorter))[0]
         assert scene.title == "Fifteen days of the band"
         assert "2006-07-27 to 2006-08-16" in scene.labels
+        assert scene.labels[-2:] == ["flat", "exits below 0"]
         assert _stroke(scene, "zscore").points == 15
 
     def test_it_refuses_a_count_its_title_cannot_spell(self, run) -> None:
@@ -661,7 +697,12 @@ class TestTheTurnSketch:
         assert "turns into a thick green bar marked “long” at the second dot" in alt
         assert "A brown ring circles the twelfth dot, the first above +1" in alt
         assert "a thick red bar marked “short” runs for three days" in alt
-        assert "“flat” for one day and a green bar marked “long” on the last day" in alt
+        assert "A thin grey line marked “flat” follows for one day" in alt
+        assert "“exits below 0” appears left of that day’s dot, between 0 and −1" in alt
+        assert -1 < z[14] < 0
+        assert "a green bar marked “long” on the last day" in alt
+        assert "“enters below −1” appears left of the last dot, far below −1" in alt
+        assert z[15] < -1.5
         assert runs(units) == [
             (0, 0, 0.0),
             (1, 10, 1.0),
@@ -679,6 +720,11 @@ class TestTheTurnSketch:
             (lambda u, z: (u, np.where((z > -1) & (z < 0) & (u == 1), -1.1, z)), "inside the band"),
             (lambda u, z: (u, np.where(np.arange(16) == 10, 0.1, z)), "exit at 0 and the entry"),
             (lambda u, z: (np.where(np.arange(16) < 11, 1.0, u), z), "entered below −1"),
+            (lambda u, z: (np.where(np.arange(16) == 14, -1.0, u), z), "short exited below 0"),
+            (lambda u, z: (u, np.where(np.arange(16) == 14, 0.1, z)), "short exited below 0"),
+            (lambda u, z: (u, np.where(np.arange(16) == 14, -1.1, z)), "short exited below 0"),
+            (lambda u, z: (np.where(np.arange(16) == 15, 0.0, u), z), "the day after the exit"),
+            (lambda u, z: (u, np.where(np.arange(16) == 15, -0.9, z)), "the day after the exit"),
         ],
         ids=[
             "no turn",
@@ -687,6 +733,11 @@ class TestTheTurnSketch:
             "never inside",
             "day before the turn above 0",
             "long held from the first day",
+            "short never exited",
+            "exit above 0",
+            "exit below −1",
+            "flat on the last day",
+            "re-entry inside",
         ],
     )
     def test_it_refuses_days_that_would_make_its_words_false(self, run, edit, words) -> None:
