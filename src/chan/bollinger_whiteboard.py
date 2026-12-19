@@ -290,7 +290,8 @@ TURN_RING = 0.15
 #: How far the exit's note ends left of its dot, and the re-entry's. The
 #: exit's note sits halfway between the levels at 0 and −1, where its dot is,
 #: and the re-entry's at its dot's height. The exit's note is a point smaller
-#: than the others, because at 12 it touches a line or a dot in one font.
+#: than the others, because at 12 it comes within 10 pixels of the dot to its
+#: left in the fallback font.
 EXIT_NOTE_GAP = 0.25
 EXIT_NOTE_SIZE = 11
 REENTRY_NOTE_GAP = 0.25

@@ -645,12 +645,15 @@ class TestTheTurnSketch:
         exit = _label(scene, "exits below 0")
         assert exit.ha == "right" and exit.names == "units-14"
         assert exit.x == pytest.approx(x[14] - sketches.EXIT_NOTE_GAP)
+        assert x[13] < exit.x < x[14]
         assert exit.y == pytest.approx((float(turn_y(0)) + float(turn_y(-1))) / 2)
         assert exit.size == sketches.EXIT_NOTE_SIZE
         reentry = _labels(scene, "enters below −1")[1]
         assert reentry.ha == "right" and reentry.names == "units-15"
         assert reentry.x == pytest.approx(x[15] - sketches.REENTRY_NOTE_GAP)
         assert reentry.y == pytest.approx(y[15])
+        assert x[14] < reentry.x < x[15]
+        assert reentry.size == 12
         steps = list(scene.steps)
         assert steps.index(exit) == steps.index(_stroke(scene, "units-14")) + 2
         assert steps.index(reentry) == steps.index(_stroke(scene, "units-15")) + 2
@@ -725,6 +728,13 @@ class TestTheTurnSketch:
             (lambda u, z: (u, np.where(np.arange(16) == 14, -1.1, z)), "short exited below 0"),
             (lambda u, z: (np.where(np.arange(16) == 15, 0.0, u), z), "the day after the exit"),
             (lambda u, z: (u, np.where(np.arange(16) == 15, -0.9, z)), "the day after the exit"),
+            # The post's comparisons are strict, so a z-score of exactly 0
+            # exits nothing and one of exactly −1 enters nothing.
+            (lambda u, z: (u, np.where(np.arange(16) == 14, 0.0, z)), "short exited below 0"),
+            (lambda u, z: (u, np.where(np.arange(16) == 14, -1.0, z)), "short exited below 0"),
+            (lambda u, z: (u, np.where(np.arange(16) == 15, -1.0, z)), "the day after the exit"),
+            (lambda u, z: (np.where(np.arange(16) == 13, 1.0, u), z), "short exited below 0"),
+            (lambda u, z: (np.where(np.arange(16) == 15, -1.0, u), z), "the day after the exit"),
         ],
         ids=[
             "no turn",
@@ -738,6 +748,11 @@ class TestTheTurnSketch:
             "exit below −1",
             "flat on the last day",
             "re-entry inside",
+            "exit at exactly 0",
+            "exit at exactly −1",
+            "re-entry at exactly −1",
+            "a long exits after the turn",
+            "short held on the last day",
         ],
     )
     def test_it_refuses_days_that_would_make_its_words_false(self, run, edit, words) -> None:
