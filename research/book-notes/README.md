@@ -363,17 +363,17 @@ highlight here to those pages.
 2. [quantitative-trading-kindle-pages.csv](quantitative-trading-kindle-pages.csv)
    holds all 235 highlights of the revised *Quantitative Trading*.
 
-Each row gives a highlight's Kindle location, the page it starts on and the
-page it ends on. The start pages come from the Kindle Cloud Reader's
-annotations panel, read on 2026-10-27, which labels every highlight with the
-page it starts on. An end page is filled in only where it was measured, by
-searching the reader for the highlight's closing words, or where a later
-highlight starting after it sits on the same page. Every highlight a post cites
-has both, or is cited by the page span described below. A blank end page
-means nobody measured it, not that the highlight fits on one page. Where the Cloud Reader cannot be reached to measure one, a
-post cites the span from the highlight's start page to the page the next
-highlight starts on, which the highlight cannot run past. The Bollinger post
-cites 446 as pp. 32–33 and 1855 as pp. 136–138 this way.
+Each row gives a highlight's Kindle location, the page it starts on and the page
+it ends on. The start pages come from the Kindle Cloud Reader's annotations
+panel, read on 2026-10-27, which labels every highlight with the page it starts
+on. An end page is filled in only where it was measured, by searching the reader
+for the highlight's closing words, or where a later highlight starting after it
+sits on the same page. Every highlight a post cites has both, or is cited by the
+page span described below. A blank end page means nobody measured it, not that
+the highlight fits on one page. Where the Cloud Reader cannot be reached to
+measure one, a post cites the span from the highlight's start page to the page
+the next highlight starts on, which the highlight cannot run past. The Bollinger
+post cites 446 as pp. 32–33 and 1855 as pp. 136–138 this way.
 
 These are the Kindle edition's page numbers. For *Algorithmic Trading* they
 differ from the 2013 hardcover's: the hardcover runs to 224 pages and the
