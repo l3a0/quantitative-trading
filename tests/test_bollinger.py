@@ -869,7 +869,7 @@ class TestThePostQuotesThePins:
             f"√({n}/{n - 1})."
         ) in self.text
         assert (
-            f"z^{{(n)}}_t = \\sqrt{{\\tfrac{{{n}}}{{{n - 1}}}}}\\; z^{{(n-1)}}_t "
+            f"&= \\sqrt{{\\tfrac{{{n}}}{{{n - 1}}}}}\\; z^{{(n-1)}}_t "
             f"\\approx {np.sqrt(n / (n - 1)):.4f}\\, z"
         ) in self.text
 
