@@ -92,23 +92,24 @@ Both spells start the day after the same high, on 2008-12-05. The band falls les
 
 Lesson 5 of [the Example 3.1 post](https://github.com/l3a0/quantitative-trading/blob/main/blog/price-spread-ratio-lessons.md) pointed ahead to this example. A choice of helper that left Example 3.1’s figures unchanged can move Example 3.2’s. Among the helper functions Chan’s code includes for a standard deviation, two compute it over the last n days. A standard deviation over n days adds up each day’s squared distance from the average, divides that sum by a number called the divisor, and takes the square root. The plain `movingStd` uses a divisor of n − 1, and `smartMovingStd`, which skips missing values, uses n.
 
-Both divisors divide the same sum. Write Sₜ for the sum of day t’s 20 squared distances from the 20-day average, and σ⁽ⁿ⁾ₜ and σ⁽ⁿ⁻¹⁾ₜ for day t’s standard deviation with each divisor. Dividing one by the other cancels Sₜ and leaves only the divisors.
+Both divisors divide the same sum. Here t counts trading days, and each day’s figures come from a window of 20 closes, day t and the 19 trading days before it. Write Sₜ for the sum of those 20 days’ squared distances from their average, and σ⁽ⁿ⁾ₜ and σ⁽ⁿ⁻¹⁾ₜ for day t’s standard deviation with each divisor. Squaring the second definition gives Sₜ = 19 (σ⁽ⁿ⁻¹⁾ₜ)², and putting that into the first leaves only the divisors.
 
 ```math
 \begin{aligned}
 \sigma^{(n)}_t &= \sqrt{S_t/20} \\
 \sigma^{(n-1)}_t &= \sqrt{S_t/19} \\
-\frac{\sigma^{(n)}_t}{\sigma^{(n-1)}_t}
- &= \sqrt{\tfrac{S_t/20}{S_t/19}} = \sqrt{\tfrac{19}{20}}
+\sigma^{(n)}_t &= \sqrt{\tfrac{19\,(\sigma^{(n-1)}_t)^2}{20}}
+ = \sqrt{\tfrac{19}{20}}\;\sigma^{(n-1)}_t
 \end{aligned}
 ```
 
-Over 20 days, the standard deviation with divisor n equals the one with divisor n − 1 multiplied by √(19/20). A z-score divides by the standard deviation, so every z-score built with divisor n is the one built with n − 1 multiplied by √(20/19). The fraction turns over because the standard deviation is the denominator. The numerator, dₜ, is the spread’s distance from its 20-day average, and it is the same under both divisors. With z⁽ⁿ⁾ₜ and z⁽ⁿ⁻¹⁾ₜ for day t’s z-score with each divisor:
+Over 20 days, the standard deviation with divisor n equals the one with divisor n − 1 multiplied by √(19/20). A z-score divides by the standard deviation, so every z-score built with divisor n is the one built with n − 1 multiplied by √(20/19). The fraction turns over because the standard deviation is the denominator. The numerator, dₜ, is the spread’s distance from its 20-day average, and it is the same under both divisors. Dividing by a product is dividing by each factor in turn, and dividing by √(19/20) is multiplying by √(20/19). With z⁽ⁿ⁾ₜ and z⁽ⁿ⁻¹⁾ₜ for day t’s z-score with each divisor:
 
 ```math
 \begin{aligned}
 z^{(n)}_t &= \frac{d_t}{\sigma^{(n)}_t}
  = \frac{d_t}{\sqrt{\tfrac{19}{20}}\,\sigma^{(n-1)}_t} \\
+ &= \frac{1}{\sqrt{\tfrac{19}{20}}}\cdot\frac{d_t}{\sigma^{(n-1)}_t} \\
  &= \sqrt{\tfrac{20}{19}}\; z^{(n-1)}_t \approx 1.0260\, z^{(n-1)}_t
 \end{aligned}
 ```
