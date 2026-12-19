@@ -54,7 +54,7 @@ This repository transcribed the script from a public copy of Chan’s code, [eri
 
 ## Lesson 1: both figures match to six digits, and the book rounds them correctly
 
-Each rule has its own script, `bollinger.m` for the band and Example 3.1’s price spread script for the linear rule. Each records the two figures it prints, to six decimals, in a comment just under the line that prints them. The tables below set each rule’s computed figures beside that comment and beside the book, the band first.
+`bollinger.m` records the two figures it prints, to six decimals, in a comment just under the line that prints them. The table below sets the computed figures beside that comment and beside the book.
 
 ```math
 \small\begin{array}{l|r|r}
@@ -65,16 +65,7 @@ Each rule has its own script, `bollinger.m` for the band and Example 3.1’s pri
 \end{array}
 ```
 
-```math
-\small\begin{array}{l|r|r}
-\text{The linear rule} & \text{APR} & \text{Sharpe ratio} \\ \hline
-\text{Computed} & 0.108335 & 0.589651 \\
-\text{Script's comment} & 0.108335 & 0.589651 \\
-\text{Book} & \text{about }10.9\% & \text{about }0.59
-\end{array}
-```
-
-All four computed figures match their scripts’ comments to the last digit printed. The band’s book figures are its script’s figures rounded, 0.178249 to 17.8 percent and 0.964673 to 0.96. That was not true of the linear rule’s APR in Example 3.1. Its script prints 0.108335, which is 10.8 percent at one decimal, and the book prints “about 10.9 percent” (Chan, 2013, p. 108). So for Example 3.2 the computation, the script and the book agree at every digit each one prints.
+Both computed figures match the script’s comment to the last digit printed. The book’s figures are the script’s figures rounded, 0.178249 to 17.8 percent and 0.964673 to 0.96. That was not true of Example 3.1. Its script prints an APR of 0.108335, which is 10.8 percent at one decimal, and the book prints “about 10.9 percent” (Chan, 2013, p. 108). So for Example 3.2 the computation, the script and the book agree at every digit each one prints.
 
 ### The z-score, the units and the return, redrawn
 
