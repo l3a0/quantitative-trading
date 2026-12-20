@@ -836,6 +836,22 @@ class TestThePostQuotesThePins:
             f"{band.sharpe:.2f}."
         ) in self.text
 
+    def test_the_square_root_of_a_year(self, result: ExampleThreeTwo) -> None:
+        daily, year = result.bollinger.daily, TRADING_DAYS
+        yearly, deviation = year * daily.mean(), np.sqrt(year) * daily.std(ddof=1)
+        assert yearly / deviation == pytest.approx(result.bollinger.sharpe, abs=1e-12), SPEC
+        assert f"### Why the Sharpe ratio multiplies by √{year}\n" in self.text
+        assert f"\\text{{yearly return}} &= {year} \\cdot \\bar{{r}}" in self.text
+        assert f"&= \\sqrt{{{year} \\cdot s^2}} = \\sqrt{{{year}}} \\cdot s" in self.text
+        assert (
+            f"leaves {year}/√{year} in front of r̄/s, and that fraction equals √{year}."
+        ) in self.text
+        assert (
+            f"the yearly return is {year} times the daily average, or {yearly * 100:.2f} percent, "
+            f"and the yearly standard deviation is √{year} times the daily one, or "
+            f"{deviation * 100:.2f} percent. Their ratio is the same {yearly / deviation:.2f}."
+        ) in self.text
+
     def test_the_size_the_cap_bounds(self, result: ExampleThreeTwo) -> None:
         signal = result.linear.signal
         gross = np.abs(result.linear.positions).sum(axis=1)

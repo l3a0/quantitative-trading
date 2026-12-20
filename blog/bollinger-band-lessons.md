@@ -36,9 +36,40 @@ s &= \sqrt{\frac{1}{N-1} \sum_{t=1}^{N} (r_t - \bar{r})^2}
 
 On Chan’s file, the daily returns average 0.0721 percent, and their standard deviation is 1.1872 percent. The first divided by the second is 0.0608, and multiplying by √252, about 15.87, gives 0.96.
 
-The √252 comes from how return and risk add up over a year. The average return adds up 252 times. If the days are independent, the variance, which is the square of the standard deviation, also adds up 252 times, so the standard deviation grows by only √252. Dividing 252 by √252 leaves √252.
-
 The usual Sharpe ratio first subtracts the risk-free rate, such as the return on a Treasury bill, from the average return. Chan’s script subtracts nothing, so neither does any Sharpe ratio in this post.
+
+### Why the Sharpe ratio multiplies by √252
+
+The √252 turns a ratio of daily figures into a ratio of yearly ones. It takes two steps. The first is a claim about the returns, and it can fail. The second is algebra, and it always holds.
+
+**Adding up a year.** Over 252 days the average return adds up 252 times. The variance, which is the square of the standard deviation, also adds up 252 times, as long as the daily returns are uncorrelated with each other. That is **Bienaymé’s identity**, which says the variance of a sum of uncorrelated variables is the sum of their variances. The yearly standard deviation is the square root of the yearly variance:
+
+```math
+\begin{aligned}
+\text{yearly return} &= 252 \cdot \bar{r} \\
+\text{yearly deviation} &= \sqrt{252 \cdot s^2} = \sqrt{252} \cdot s
+\end{aligned}
+```
+
+So the standard deviation grows by only √252. In finance this is called the **square-root-of-time rule**.
+
+**Dividing the two.** The yearly return over the yearly standard deviation leaves 252/√252 in front of r̄/s, and that fraction equals √252. The same holds for every positive number x. Its square root is defined as the positive number that gives x when multiplied by itself, so x = √x · √x, and one copy cancels:
+
+```math
+\frac{x}{\sqrt{x}} = \frac{\sqrt{x} \cdot \sqrt{x}}{\sqrt{x}} = \sqrt{x}
+```
+
+For example, 9/√9 = 9/3 = 3, which is √9. The result has no name of its own. It is also a case of the quotient rule for exponents, which subtracts the exponents when one power of a number is divided by another:
+
+```math
+\frac{x^{1}}{x^{1/2}} = x^{1 - 1/2} = x^{1/2}
+```
+
+It needs the same number above the line and under the root. For example, 100/√25 is 20, while √25 is 5. At x = 0 the fraction is 0/0, which is undefined.
+
+On Chan’s file, the yearly return is 252 times the daily average, or 18.18 percent, and the yearly standard deviation is √252 times the daily one, or 18.85 percent. Their ratio is the same 0.96.
+
+**When the first step fails.** If the daily returns are correlated with each other, their variances no longer simply add, and √252 misstates the yearly figure. For a positive Sharpe ratio, correlations that are positive on balance make the √252 figure too high, and correlations that are negative on balance make it too low. The reproduction follows Chan’s script and does not test for this.
 
 ### What the reproduction found
 
