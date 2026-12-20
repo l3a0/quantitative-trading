@@ -613,7 +613,7 @@ Entry 14's rows 3 to 9, Entry 15's rows 3 to 14, Entry 16's rows 6 to 11,
 Entry 17's rows 10 and 11, Entry 18's rows 8 to 12, Entry 19's rows 9 to 11,
 Entry 20's rows 11 to 13, Entry 21's rows 9 to 11, Entry 22's rows 8 to 10,
 Entry 23's rows 15 to 20, Entry 24's rows 10 to 17, Entry 25's rows 5 to 7,
-Entry 26's rows 4 to 8, Entry 27's rows 15 to 18, Entry 28's rows 5 to 11,
+Entry 26's rows 4 to 10, Entry 27's rows 15 to 18, Entry 28's rows 5 to 11,
 Entry 29's rows 7 to 15, Entry 30's rows 6 to 8, Entry 31's rows 3 to 14,
 Entry 32's rows 5 to 7, Entry 33's rows 11 to 15, Entry 34's rows 10 to 12,
 Entry 35's rows 4 to 9, Entry 36's rows 7 to 14, Entry 37's rows 6 to 8,
@@ -6604,7 +6604,7 @@ in a comment on the next line, and location 1559 rounds both.
 | 7 | the units on synthetic arrays: a z-score of exactly −1 or 1, exactly 0, NaN, and a long turning short or a short turning long in one day | enters nothing, exits nothing, holds yesterday's units, and turns in one day | `TestBandUnits` |
 | 8 | rows 1 and 2 with each close's share counts traded at the next close, and at the close after that, instead of at that close, an exploratory check on the timing | One close later 0.187184 and 1.015744, moved by +0.008935 and +0.051071, with a paired t-statistic of 0.22 on the mean daily return difference, against a null of no difference and treating days as independent. Two closes later 0.091706 and 0.564122, with a paired t-statistic of −1.65. | `TestTradedLater` |
 | 9 | rows 1 and 2 with a fixed number of USO shares in each unit and `−h` times that many GLD shares, rounded to whole shares every day, an exploratory check on the rounding | 1 share 0.303890 and 1.166332, 10 shares 0.185074 and 0.988697, 38 shares 0.179456 and 0.970705, 100 shares 0.178020 and 0.963912, 1,000 shares 0.178250 and 0.964729 | `TestInWholeShares` |
-| 10 | `mean(ret) / var(ret)`, the Kelly leverage with no risk-free rate, and the band run at fractions of it, an exploratory check on the size | 5.1186, with a standard error of 2.1895. Full Kelly grows at 0.587218 a year with a drawdown of −0.811420, and half at 0.417511 with −0.505683 | `tests/test_bollinger_kelly.py` |
+| 10 | `mean(ret) / var(ret)`, the Kelly leverage with no risk-free rate, and the band run at fractions of it, with the position reset to that multiple of capital every day, an exploratory check on the size | 5.1186, with a standard error of 2.1895. Full Kelly grows at 0.587218 a year with a drawdown of −0.811420, and half at 0.417511 with −0.505683 | `tests/test_bollinger_kelly.py` |
 
 ### The verdicts
 

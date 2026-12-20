@@ -253,101 +253,124 @@ So the result is exploratory. It shows that Chan’s figures follow from his fil
 
 ## Sizing the unit with the Kelly criterion
 
-The band says when to hold a unit and leaves open how many dollars to put behind it. The **Kelly criterion** answers that with the bet size that makes capital grow fastest over many bets. [The post on the Kelly leverage on SPY](https://github.com/l3a0/quantitative-trading/blob/main/blog/kelly-leverage-on-spy.md) derives it from Chan’s first book. Here it is applied to the band’s daily returns on Chan’s file, with no risk-free rate, as in the Sharpe ratio above. Chan does not do this in Example 3.2, and the result is exploratory like the rest.
+The band says when to hold a unit and leaves open how many dollars to put behind it. Setting aside one unit’s gross value, as the opening of this post does, is a position of 1 times the capital. The **Kelly criterion** asks which multiple makes capital grow fastest over many bets.
+
+[The post on the Kelly leverage on SPY](https://github.com/l3a0/quantitative-trading/blob/main/blog/kelly-leverage-on-spy.md) derives the rule from Chan’s first book. Here it is applied to the band’s daily returns on Chan’s file, with no risk-free rate, as in the Sharpe ratio above. Chan does not do this in Example 3.2. The figures are exploratory like the rest, and they do not say what size to trade.
 
 ### The Kelly size is a ceiling
 
-Write f for the gross position as a multiple of the bankroll. With the average daily return r̄ and the standard deviation s from above, capital grows each day at about:
+Write f for the gross position as a multiple of the bankroll. With the average daily return r̄ and the standard deviation s from above, the bankroll grows each day at about:
 
 ```math
 g(f) = f\,\bar{r} - \frac{f^2 s^2}{2}
 ```
 
-The gain rises with f, and the penalty rises with f². So growth peaks at one size, and falls back to zero at twice that size:
+The first term is the average gain, which rises with f. The second is the cost of swings, which rises with f². Swings cost growth because a bankroll that loses 10 percent and then gains 10 percent ends at 99 percent of its start, and larger swings cost more. So growth peaks at one size, written f\*, and falls back to zero at twice that size:
 
 ```math
-f = \frac{\bar{r}}{s^2} = \frac{0.000721}{0.01187^2} \approx 5.12
+f^{*} = \frac{\bar{r}}{s^2} = \frac{0.000721}{0.01187^2} \approx 5.12
 ```
 
-On a bankroll of \$100,000, full Kelly is about \$511,900 of gross position. At the prices of 2008-05-21 that is 1,959 shares of USO long and 3,258 shares of GLD short.
+Holding all of that size is called **full Kelly**. On a bankroll of \$100,000 it is about \$511,860 of gross position. At the prices of 2008-05-21 that is 1,959 shares of USO long and 3,258 shares of GLD short.
 
-Kelly is known for avoiding ruin, so a size above the whole bankroll looks wrong. Leverage does not protect anyone from ruin. Kelly avoids it only in the sense that a bet that can lose everything never makes capital grow fastest, so the formula never picks one it knows about. Its answer is the size never to exceed, not a size to aim for.
+A size above the whole bankroll takes borrowing, which looks wrong for a rule known for avoiding ruin. Two facts explain it.
+
+1. **The size counts the dollars held, not the dollars lost.** A day that loses one standard deviation takes 1.187 percent of the position. At full Kelly that is 5.12 × 1.187 percent, or 6.1 percent of the bankroll.
+2. **The protection belongs to the exact Kelly rule.** That rule compounds every possible outcome, so it never picks a size at which one of them takes everything. The formula above is a shortcut that reads only r̄ and s. It does not check the worst loss, so that check has to be made separately, as the second table below does.
+
+If r̄ and s were known exactly, 5.12 would be the size never to exceed. Past it, growth falls while the swings keep getting larger. A little below it, growth is nearly as fast and the falls are shallower.
 
 ### Edge over odds, and why this size passes 1
 
-Kelly is also written as **edge over odds**. For a bet that wins b dollars per dollar staked with probability p, and loses the dollar with probability q = 1 − p, the edge is the average profit, bp − q, and the odds are b. There a loss takes the whole stake, so the answer never passes 1. When a loss takes only a fraction a of the stake, the formula becomes:
+Kelly is also written as **edge over odds**. Take a bet that wins b dollars per dollar staked with probability p, and loses the dollar with probability q = 1 − p. The edge is the average profit, bp − q, and the odds are b. There a loss takes the whole stake, so the answer never passes 1. When a loss takes only a fraction a of the stake, the formula becomes:
 
 ```math
-f = \frac{p}{a} - \frac{q}{b}
+f^{*} = \frac{p}{a} - \frac{q}{b}
 ```
 
-Setting a to 1 gives edge over odds again. The band’s day can be treated as a bet that wins or loses 1.187 percent, its standard deviation. To match the band’s average day, that bet wins 53 percent of the time, and the formula gives the same 5.12. The table sets it beside a coin with the same chance of winning that pays even money, for a bankroll of \$100,000.
+Setting a to 1 gives p − q/b, which is (bp − q)/b, the edge over the odds.
+
+The band’s formula is the same rule. Treat the band’s day as a bet that wins or loses the same share of the position, its standard deviation s. Then a and b are both s, and the formula becomes (p − q)/s. The average day of that bet is r̄ = (p − q)·s, so p − q is r̄/s, and the size is r̄/s² again. Matching the band’s average day takes a p of 53.04 percent.
+
+The table sets that bet beside a coin with the same chance of winning that pays even money, for a bankroll of \$100,000.
 
 ```math
 \small\begin{array}{l|r|r}
  & \text{Coin} & \text{The band} \\ \hline
 \text{Loss per dollar bet} & 100\% & 1.187\% \\
 \text{Kelly size, in bankrolls} & 0.061 & 5.12 \\
-\text{Stake or position} & \text{\$6,100} & \text{\$511,900} \\
-\text{Dollars lost on a loss} & \text{\$6,100} & \text{\$6,100} \\
+\text{Stake or position} & \text{\$6,080} & \text{\$511,860} \\
+\text{Dollars lost on a loss} & \text{\$6,080} & \text{\$6,080} \\
 \text{Bankroll lost} & 6.1\% & 6.1\%
 \end{array}
 ```
 
-Both bets lose 6.1 percent of the bankroll when they lose. That is what Kelly chooses, and the position is whatever size makes a usual loss come to that much. The smaller the usual loss per dollar, the larger the position.
+Both bets lose 6.1 percent of the bankroll when they lose. Kelly sets that loss, and the position is whatever size produces it. The less each dollar of position loses, the larger the position.
 
-The two stop matching on an unusual day. The coin can never lose more than its \$6,100, and the band can. The next table shows what three losses on the position would cost the same bankroll.
+The two stop matching when the band loses more than one standard deviation. The coin can never lose more than its \$6,080, and the band can. The next table shows what three losses on the position would cost the same bankroll, at full Kelly and at **half Kelly**, which is half that position.
 
 ```math
 \small\begin{array}{l|r|r}
-\text{Day’s loss} & \text{Full Kelly} & \text{Half Kelly} \\ \hline
-1.19\% & \text{\$6,100} & \text{\$3,000} \\
-6.57\% & \text{\$33,600} & \text{\$16,800} \\
+\text{Loss on position} & \text{Full Kelly} & \text{Half Kelly} \\ \hline
+1.19\% & \text{\$6,080} & \text{\$3,040} \\
+6.57\% & \text{\$33,610} & \text{\$16,800} \\
 19.54\% & \text{\$100,000} & \text{\$50,000}
 \end{array}
 ```
 
-The first row is a usual day. The second is the worst day on Chan’s file, 2008-09-17, which would have taken a third of the bankroll at full Kelly. The third would take all of it. No day on the file was that bad, and the formula says nothing about whether one could come.
+- **The first row** is a loss of one standard deviation. Of the band’s 545 losing days, 408 were smaller.
+- **The second row** is the worst day on Chan’s file, 2008-09-17. It would have taken a third of the bankroll at full Kelly.
+- **The third row** is 1 divided by the Kelly size, the loss that takes the whole bankroll at full Kelly. No day on the file was that bad, and the formula says nothing about whether one could come.
 
-### A fraction of Kelly, chosen by its drawdown
+### A fraction of Kelly, and its drawdown
 
-No fraction gives the highest return and the smallest drawdown, because both rise together. The table runs the band at nine fractions of Kelly. Its columns are:
+No fraction gives both the highest return and the smallest drawdown. Up to full Kelly, a larger fraction raises the return and deepens the drawdown together. The table runs the band at nine fractions of Kelly. Each run resets the position to the same multiple of the bankroll every day. Its columns are:
 
 - **Kelly** is the fraction of the full Kelly size.
-- **Size** is the gross position as a multiple of the bankroll.
-- **Growth** is the compounded growth per year.
+- **Size** is the gross position as a multiple of the bankroll. A size of 1 is the backtest above, with its APR of 17.8 percent.
+- **Growth** is the APR at that size.
 - **Fall** is the deepest drawdown.
-- **Halved** is the chance of ever falling to half the starting bankroll. It comes from a formula that treats returns as a random walk whose true edge is known, and not from the file.
+- **Halved** is the chance of ever falling to half the starting bankroll. It comes from a formula and not from a run on the file. The formula assumes that each day’s return is independent of the last, and that r̄ and s are known exactly.
 
 ```math
 \small\begin{array}{r|r|r|r|r}
 \text{Kelly} & \text{Size} & \text{Growth} & \text{Fall} & \text{Halved} \\ \hline
-0.10 & 0.5 & 9.2\% & -11\% & {<}0.1\% \\
-0.20 & 1.0 & 18.2\% & -22\% & 0.2\% \\
-0.25 & 1.3 & 22.6\% & -28\% & 0.8\% \\
-0.33 & 1.7 & 29.5\% & -36\% & 3.1\% \\
-0.50 & 2.6 & 41.8\% & -51\% & 12.5\% \\
-0.75 & 3.8 & 54.6\% & -68\% & 31.5\% \\
-1.00 & 5.1 & 58.7\% & -81\% & 50.0\% \\
-1.50 & 7.7 & 38.2\% & -95\% & 79.4\% \\
-2.00 & 10.2 & -10.2\% & -99\% & 100.0\%
+0.10 & 0.51 & 9.2\% & -11\% & {<}0.1\% \\
+0.20 & 1.02 & 18.2\% & -22\% & 0.2\% \\
+0.25 & 1.28 & 22.6\% & -28\% & 0.8\% \\
+0.33 & 1.71 & 29.5\% & -36\% & 3.1\% \\
+0.50 & 2.56 & 41.8\% & -51\% & 12.5\% \\
+0.75 & 3.84 & 54.6\% & -68\% & 31.5\% \\
+1.00 & 5.12 & 58.7\% & -81\% & 50.0\% \\
+1.50 & 7.68 & 38.2\% & -95\% & 79.4\% \\
+2.00 & 10.24 & -10.2\% & -99\% & 100.0\%
 \end{array}
 ```
 
-Up to half Kelly, growth divided by the fall stays between 0.81 and 0.83, so that ratio cannot choose a fraction. Above half it gets worse. Going from half to full Kelly adds 17 points of growth and deepens the fall from 51 percent to 81 percent. Past full Kelly, growth itself falls. At twice full Kelly the formula gives no growth and the file gives a loss of 10.2 percent a year, because the formula is an approximation that leaves out how much the largest daily moves cost at high leverage.
+Up to half Kelly, growth divided by the fall stays between 0.81 and 0.83, so that ratio cannot choose a fraction. Above half it gets worse. Going from half to full Kelly adds 17 points of growth and deepens the fall from 51 percent to 81 percent. The chance of ever losing half the bankroll goes from one in eight to one in two.
 
-So the drawdown has to choose. Pick the deepest fall that would be bearable, then take the largest fraction that stays within it. On this file, those are:
+Past full Kelly, growth itself falls. At twice full Kelly the formula gives no growth, and the file gives a loss of 10.2 percent a year. The formula is an approximation that leaves out how much the largest daily moves cost at high leverage.
 
-- **A fall of 10 percent** allows 0.09 of Kelly.
-- **A fall of 20 percent** allows 0.18.
-- **A fall of 30 percent** allows 0.27.
-- **A fall of 50 percent** allows 0.49.
+One way to choose is by the drawdown. Set the deepest fall that would be bearable, and read off the largest fraction that stayed within it. On this file, rounded down, those are:
+
+- **A fall of 10 percent** allowed 0.08 of Kelly, or 0.4 times the bankroll.
+- **A fall of 20 percent** allowed 0.17 of Kelly, or 0.9 times the bankroll.
+- **A fall of 30 percent** allowed 0.27 of Kelly, or 1.4 times the bankroll.
+- **A fall of 50 percent** allowed 0.49 of Kelly, or 2.5 times the bankroll.
+
+These limits fit one history, the same days the size was computed from. The same days in another order would have a different deepest fall. So a limit that held here can be broken later, even if future days resemble these.
 
 ### Why the fraction should be smaller still
 
-The 5.12 is a loose estimate. The average daily return comes from 1,480 days, and the uncertainty in it alone gives the Kelly size a 95 percent range from 0.8 to 9.4. If the true figure sits at the low end, a quarter of 5.12 is already past full Kelly. A position of 0.16 of Kelly, or 0.8 times the bankroll, is the largest that stays within full Kelly even there.
+The 5.12 is a loose estimate. The average daily return comes from only 1,480 days, so the band’s long-run average could be well above or below it. Allowing for that alone, and treating the days as independent, a 95 percent confidence range for the Kelly size runs from 0.8 to 9.4.
 
-Three more things point the same way. The lookback was tuned on these same days, no cost is charged for trading or borrowing, and a future drawdown can be deeper than the deepest one in a backtest.
+If the true size is at the low end, a quarter of 5.12 is already past full Kelly, and the chance of ever halving at that size is 82 percent rather than the table’s 0.8. A position of 0.16 of 5.12, or 0.8 times the bankroll, is the largest that stays within full Kelly even there.
+
+Three more things point the same way.
+
+1. The lookback was tuned on these same days.
+2. No cost is charged for trading or borrowing.
+3. A future drawdown can be deeper than the deepest one in a backtest.
 
 ## What this replication cannot say
 

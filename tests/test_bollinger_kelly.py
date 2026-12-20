@@ -21,7 +21,7 @@ import pytest
 
 from chan.bollinger import example_three_two
 from chan.bollinger_kelly import (
-    chance_of_falling_to,
+    chance_of_halving,
     kelly_size,
     largest_within,
     levered,
@@ -50,11 +50,6 @@ class TestTheFigures:
         assert size.leverage == pytest.approx(size.mean / size.deviation**2, rel=1e-12)
         assert size.standard_error == pytest.approx(2.18945847, abs=5e-9), SPEC
         assert (f"{size.low:.4f}", f"{size.high:.4f}") == ("0.8272", "9.4099"), SPEC
-
-    def test_the_standard_error_is_the_size_over_the_mean_s_t_statistic(self, band: Run) -> None:
-        size = kelly_size(band.daily)
-        t = size.mean / (size.deviation / math.sqrt(len(band.daily)))
-        assert size.standard_error == pytest.approx(size.leverage / t, rel=1e-12)
 
     @pytest.mark.parametrize(
         ("fraction", "growth", "drawdown"),
@@ -97,33 +92,60 @@ class TestTheRules:
         with pytest.raises(ValueError, match="no losing day"):
             largest_within(np.array([0.0, 0.01, 0.02]), 0.2)
 
+    def test_a_loss_of_exactly_everything_is_refused(self) -> None:
+        with pytest.raises(ValueError, match="all the capital"):
+            levered(np.array([0.1, -0.5, 0.1]), 2.0)
+
+    def test_two_days_worked_by_hand(self) -> None:
+        """Capital of 1 goes to 1.2 and then 0.96, a fall of 20 percent from its high."""
+        days = np.array([0.0, 0.1, -0.1])
+        assert levered(days, 2.0).drawdown == pytest.approx(-0.2, rel=1e-12)
+        assert levered(days, 2.0).growth == pytest.approx(0.96 ** (252 / 3) - 1, rel=1e-12)
+
+    def test_the_largest_leverage_when_one_day_sets_it(self) -> None:
+        """A single loss of half the position reaches a fall of 20 percent at 0.4."""
+        assert largest_within(np.array([0, -0.5, 0.1]), 0.2) == pytest.approx(0.4, abs=1e-9)
+
+    def test_the_size_reads_only_the_mean_and_deviation(self) -> None:
+        """The shortcut can pick a size that a loss already in the data would wipe out."""
+        days = np.r_[np.full(990, 0.01), np.full(10, -0.2)]
+        with pytest.raises(ValueError, match="all the capital"):
+            levered(days, kelly_size(days).leverage)
+
+    def test_the_formula_for_a_partial_loss_is_where_growth_peaks(self) -> None:
+        """The slope of ``p·ln(1 + bf) + q·ln(1 − af)`` is zero at ``p/a − q/b``."""
+        p, q, a, b = 0.55, 0.45, 0.3, 0.5
+        best = p / a - q / b
+        assert p * b / (1 + b * best) == pytest.approx(q * a / (1 - a * best), rel=1e-12)
+
     @pytest.mark.parametrize(
         ("fraction", "chance"), [(0.5, 0.125), (1.0, 0.5), (2.0, 1.0), (3.0, 1.0)]
     )
     def test_the_chance_of_halving(self, fraction: float, chance: float) -> None:
-        assert chance_of_falling_to(0.5, fraction) == pytest.approx(chance, rel=1e-12)
+        assert chance_of_halving(fraction) == pytest.approx(chance, rel=1e-12)
 
-    def test_the_chance_of_halving_matches_a_simulated_walk(self) -> None:
-        """Half Kelly on normal log steps, small enough that checking once a step misses little."""
+    @pytest.mark.parametrize("fraction", [0.5, 0.75])
+    def test_the_chance_of_halving_matches_simulated_accounts(self, fraction: float) -> None:
+        """Compounds simulated returns, so it checks the drift as well as the barrier."""
         rng = np.random.default_rng(20261220)
-        sharpe, fraction, paths = 0.02, 0.5, 4000
-        drift = fraction * (2 - fraction) * sharpe**2 / 2
-        walk, lowest = np.zeros(paths), np.zeros(paths)
+        mean, deviation, paths = 0.0002, 0.01, 4000
+        leverage = fraction * mean / deviation**2
+        log_capital, lowest = np.zeros(paths), np.zeros(paths)
         for _ in range(30_000):
-            walk += drift + fraction * sharpe * rng.standard_normal(paths)
-            np.minimum(lowest, walk, out=lowest)
+            log_capital += np.log1p(leverage * rng.normal(mean, deviation, paths))
+            np.minimum(lowest, log_capital, out=lowest)
         share = float((lowest <= math.log(0.5)).mean())
-        assert share == pytest.approx(chance_of_falling_to(0.5, fraction), abs=0.02)
+        assert share == pytest.approx(chance_of_halving(fraction), abs=0.02)
 
-    @pytest.mark.parametrize(("remaining", "fraction"), [(0, 0.5), (1, 0.5), (0.5, 0)])
-    def test_an_impossible_question_is_refused(self, remaining: float, fraction: float) -> None:
-        with pytest.raises(ValueError, match="share"):
-            chance_of_falling_to(remaining, fraction)
+    @pytest.mark.parametrize("fraction", [0, -0.5])
+    def test_a_fraction_that_is_not_positive_is_refused(self, fraction: float) -> None:
+        with pytest.raises(ValueError, match="positive share"):
+            chance_of_halving(fraction)
 
 
 def _dollars(value: float) -> str:
-    """Rounded to the nearest hundred, as the post gives each amount on a bankroll."""
-    return f"\\${round(value, -2):,.0f}"
+    """Rounded to the nearest ten, as the post gives each amount on a bankroll."""
+    return f"\\${round(value, -1):,.0f}"
 
 
 class TestThePostQuotesThePins:
@@ -139,7 +161,7 @@ class TestThePostQuotesThePins:
         uso = int(position / np.abs(band.signal.unit_dollars[day]).sum())
         gld = round(uso * band.signal.hedge[day])
         assert (
-            f"On a bankroll of \\${BANKROLL:,}, full Kelly is about {_dollars(position)} of gross "
+            f"On a bankroll of \\${BANKROLL:,} it is about {_dollars(position)} of gross "
             f"position. At the prices of {band.signal.days[day].date()} that is {uso:,} shares of "
             f"USO long and {gld:,} shares of GLD short."
         ) in self.text
@@ -150,10 +172,15 @@ class TestThePostQuotesThePins:
         assert win / swing - (1 - win) / swing == pytest.approx(size.leverage, rel=1e-12)
         coin = 2 * win - 1
         assert (
-            f"a bet that wins or loses {swing * 100:.3f} percent, its standard deviation. To "
-            f"match the band’s average day, that bet wins {win * 100:.0f} percent of the time, "
-            f"and the formula gives the same {size.leverage:.2f}."
+            f"Matching the band’s average day takes a p of {win * 100:.2f} percent."
         ) in self.text
+        lost = f"{size.leverage * swing * 100:.1f} percent of the bankroll"
+        assert (
+            f"one standard deviation takes {swing * 100:.3f} percent of the position. At full "
+            f"Kelly that is {size.leverage:.2f} × {swing * 100:.3f} percent, or {lost}."
+        ) in self.text
+        assert f"Both bets lose {lost} when they lose." in self.text
+        assert f"never lose more than its {_dollars(coin * BANKROLL)}, and" in self.text
         stake, position = coin * BANKROLL, size.leverage * BANKROLL
         assert (
             f"\\text{{Loss per dollar bet}} & 100\\% & {swing * 100:.3f}\\% \\\\\n"
@@ -176,21 +203,30 @@ class TestThePostQuotesThePins:
             for loss in losses
         )
         assert f"\\hline\n{rows}\n\\end{{array}}" in self.text
-        assert f"the worst day on Chan’s file, {band.signal.days[worst].date()}," in self.text
+        assert f"the worst day on Chan’s file, {band.signal.days[worst].date()}." in self.text
+        assert round(3 * losses[1] * size.leverage, 1) == 1.0, "a third of the bankroll"
+        losing = band.daily[band.daily < 0]
+        assert (
+            f"Of the band’s {len(losing)} losing days, {(losing > -size.deviation).sum()} were "
+            "smaller."
+        ) in self.text
 
     def test_the_fractions(self, band: Run) -> None:
         size = kelly_size(band.daily)
         rows = []
         for fraction in FRACTIONS:
             run_ = levered(band.daily, fraction * size.leverage)
-            chance = chance_of_falling_to(0.5, fraction) * 100
+            chance = chance_of_halving(fraction) * 100
             shown = "{<}0.1" if chance < 0.1 else f"{chance:.1f}"
             rows.append(
-                f"{fraction:.2f} & {run_.leverage:.1f} & {run_.growth * 100:.1f}\\% & "
+                f"{fraction:.2f} & {run_.leverage:.2f} & {run_.growth * 100:.1f}\\% & "
                 f"{run_.drawdown * 100:.0f}\\% & {shown}\\%"
             )
         table = " \\\\\n".join(rows)
         assert f"\\hline\n{table}\n\\end{{array}}" in self.text
+        assert f"with its APR of {band.apr * 100:.1f} percent." in self.text
+        assert (chance_of_halving(0.5), chance_of_halving(1.0)) == (1 / 8, 1 / 2)
+        assert "goes from one in eight to one in two." in self.text
 
     def test_growth_against_the_fall(self, band: Run) -> None:
         size = kelly_size(band.daily)
@@ -209,14 +245,28 @@ class TestThePostQuotesThePins:
 
     @pytest.mark.parametrize("limit", [10, 20, 30, 50])
     def test_the_largest_fraction_within_a_fall(self, band: Run, limit: int) -> None:
-        share = largest_within(band.daily, limit / 100) / kelly_size(band.daily).leverage
-        assert f"- **A fall of {limit} percent** allows {share:.2f}" in self.text
+        most, full = largest_within(band.daily, limit / 100), kelly_size(band.daily).leverage
+        share, size = math.floor(100 * most / full) / 100, math.floor(10 * most) / 10
+        assert -levered(band.daily, share * full).drawdown <= limit / 100
+        assert (
+            f"- **A fall of {limit} percent** allowed {share:.2f} of Kelly, or {size:.1f} times "
+            "the bankroll."
+        ) in self.text
 
     def test_the_range(self, band: Run) -> None:
         size = kelly_size(band.daily)
-        assert f"a 95 percent range from {size.low:.1f} to {size.high:.1f}." in self.text
-        assert 0.25 * size.leverage > size.low
+        assert f"comes from only {len(band.daily):,} days," in self.text
         assert (
-            f"A position of {size.low / size.leverage:.2f} of Kelly, or {size.low:.1f} times the "
-            "bankroll,"
+            f"a 95 percent confidence range for the Kelly size runs from {size.low:.1f} to "
+            f"{size.high:.1f}."
+        ) in self.text
+        assert 0.25 * size.leverage > size.low
+        halved = chance_of_halving(0.25 * size.leverage / size.low) * 100
+        assert (
+            f"at that size is {halved:.0f} percent rather than the table’s "
+            f"{chance_of_halving(0.25) * 100:.1f}."
+        ) in self.text
+        assert (
+            f"A position of {size.low / size.leverage:.2f} of {size.leverage:.2f}, or "
+            f"{size.low:.1f} times the bankroll,"
         ) in self.text
