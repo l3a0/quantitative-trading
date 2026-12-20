@@ -810,15 +810,14 @@ class TestThePostQuotesThePins:
         ) in self.text
 
     def test_the_size_the_cap_bounds(self, result: ExampleThreeTwo) -> None:
-        band, linear = result.bollinger, result.linear
-
-        def peak(run) -> float:
-            return float(np.nanmax(np.abs(run.positions).sum(axis=1)))
-
+        signal = result.linear.signal
+        gross = np.abs(result.linear.positions).sum(axis=1)
+        unit = np.abs(signal.unit_dollars).sum(axis=1)
+        peak = int(np.nanargmax(gross))
         assert (
-            f"On Chan’s file the z-score reaches {np.nanmax(np.abs(result.zscore)):.2f} in size, "
-            f"and the linear rule’s gross position peaks at \\${peak(linear):.0f} against the "
-            f"band’s \\${peak(band):.0f}, for a unit of one USO share."
+            f"On Chan’s file the linear rule’s gross position peaks at \\${gross[peak]:.0f}, on "
+            f"{signal.days[peak].date()}, when one unit was worth \\${unit[peak]:.0f} and the "
+            f"z-score was {abs(result.zscore[peak]):.2f} in size."
         ) in self.text
 
     def test_lesson_2_s_comparison(self, result: ExampleThreeTwo) -> None:
