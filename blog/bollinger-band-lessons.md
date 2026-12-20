@@ -47,7 +47,8 @@ The √252 turns a ratio of daily figures into a ratio of yearly ones. It takes 
 ```math
 \begin{aligned}
 \text{yearly return} &= 252 \cdot \bar{r} \\
-\text{yearly deviation} &= \sqrt{252 \cdot s^2} = \sqrt{252} \cdot s
+\text{yearly deviation} &= \sqrt{252 \cdot s^2} \\
+&= \sqrt{252} \cdot s
 \end{aligned}
 ```
 
