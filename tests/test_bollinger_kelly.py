@@ -119,7 +119,7 @@ class TestTheRules:
         assert p * b / (1 + b * best) == pytest.approx(q * a / (1 - a * best), rel=1e-12)
 
     @pytest.mark.parametrize(
-        ("fraction", "chance"), [(0.5, 0.125), (1.0, 0.5), (2.0, 1.0), (3.0, 1.0)]
+        ("fraction", "chance"), [(0.5, 0.125), (1.0, 0.5), (2.0, 1.0), (2.1, 1.0)]
     )
     def test_the_chance_of_halving(self, fraction: float, chance: float) -> None:
         assert chance_of_halving(fraction) == pytest.approx(chance, rel=1e-12)
@@ -205,6 +205,7 @@ class TestThePostQuotesThePins:
         assert f"\\hline\n{rows}\n\\end{{array}}" in self.text
         assert f"the worst day on Chan’s file, {band.signal.days[worst].date()}." in self.text
         assert round(3 * losses[1] * size.leverage, 1) == 1.0, "a third of the bankroll"
+        assert "It would have taken a third of the bankroll at full Kelly." in self.text
         losing = band.daily[band.daily < 0]
         assert (
             f"Of the band’s {len(losing)} losing days, {(losing > -size.deviation).sum()} were "
@@ -263,8 +264,8 @@ class TestThePostQuotesThePins:
         assert 0.25 * size.leverage > size.low
         halved = chance_of_halving(0.25 * size.leverage / size.low) * 100
         assert (
-            f"at that size is {halved:.0f} percent rather than the table’s "
-            f"{chance_of_halving(0.25) * 100:.1f}."
+            f"at that position is then {halved:.0f} percent, not the "
+            f"{chance_of_halving(0.25) * 100:.1f} percent in the table."
         ) in self.text
         assert (
             f"A position of {size.low / size.leverage:.2f} of {size.leverage:.2f}, or "

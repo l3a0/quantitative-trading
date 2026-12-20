@@ -5403,8 +5403,9 @@ Five groups of what it says are not pinned here.
    record counts, rest on no committed data.
 3. Arithmetic no test asserts: that a z-score such as 0.99 moves beyond 1
    once multiplied by 1.0260, and that the factor cancels from the linear
-   rule's return, which the Example 3.1 post shows. The factor itself is pinned
-   on every day, and the post's equation and the two fractions in the paragraph
+   rule's return, which the Example 3.1 post shows, and that a loss of
+   10 percent then a gain of 10 percent end at 99 percent of the start. The
+   factor itself is pinned on every day, and the post's equation and the two fractions in the paragraph
    before it are read from the post.
 4. The book's Figure 3.3, which the post's figure redraws from the script's
    `plot` call and which nothing compares with the book's own. The alt text's

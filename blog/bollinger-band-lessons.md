@@ -276,7 +276,7 @@ Holding all of that size is called **full Kelly**. On a bankroll of \$100,000 it
 A size above the whole bankroll takes borrowing, which looks wrong for a rule known for avoiding ruin. Two facts explain it.
 
 1. **The size counts the dollars held, not the dollars lost.** A day that loses one standard deviation takes 1.187 percent of the position. At full Kelly that is 5.12 × 1.187 percent, or 6.1 percent of the bankroll.
-2. **The protection belongs to the exact Kelly rule.** That rule compounds every possible outcome, so it never picks a size at which one of them takes everything. The formula above is a shortcut that reads only r̄ and s. It does not check the worst loss, so that check has to be made separately, as the second table below does.
+2. **The protection belongs to the exact Kelly rule.** That rule compounds every possible outcome, so it never picks a size at which one of them takes everything. It can still pick a size above 1 when no outcome loses the whole position. The formula above is a shortcut that reads only r̄ and s. It does not check the worst loss, so that check has to be made separately, as the second table below does.
 
 If r̄ and s were known exactly, 5.12 would be the size never to exceed. Past it, growth falls while the swings keep getting larger. A little below it, growth is nearly as fast and the falls are shallower.
 
@@ -290,7 +290,7 @@ f^{*} = \frac{p}{a} - \frac{q}{b}
 
 Setting a to 1 gives p − q/b, which is (bp − q)/b, the edge over the odds.
 
-The band’s formula is the same rule. Treat the band’s day as a bet that wins or loses the same share of the position, its standard deviation s. Then a and b are both s, and the formula becomes (p − q)/s. The average day of that bet is r̄ = (p − q)·s, so p − q is r̄/s, and the size is r̄/s² again. Matching the band’s average day takes a p of 53.04 percent.
+The band’s formula is what this rule gives when a day is simplified to two outcomes. Treat the band’s day as a bet that wins or loses the same share of the position, its standard deviation s. Then a and b are both s, and the formula becomes (p − q)/s. The average day of that bet is r̄ = (p − q)·s, so p − q is r̄/s, and the size is r̄/s² again. Matching the band’s average day takes a p of 53.04 percent.
 
 The table sets that bet beside a coin with the same chance of winning that pays even money, for a bankroll of \$100,000.
 
@@ -364,7 +364,7 @@ These limits fit one history, the same days the size was computed from. The same
 
 The 5.12 is a loose estimate. The average daily return comes from only 1,480 days, so the band’s long-run average could be well above or below it. Allowing for that alone, and treating the days as independent, a 95 percent confidence range for the Kelly size runs from 0.8 to 9.4.
 
-If the true size is at the low end, a quarter of 5.12 is already past full Kelly, and the chance of ever halving at that size is 82 percent rather than the table’s 0.8. A position of 0.16 of 5.12, or 0.8 times the bankroll, is the largest that stays within full Kelly even there.
+If the true Kelly size is at that low end, a quarter of 5.12 is already larger than it. The chance of ever halving at that position is then 82 percent, not the 0.8 percent in the table. A position of 0.16 of 5.12, or 0.8 times the bankroll, is the largest that does not exceed the true size even there.
 
 Three more things point the same way.
 
