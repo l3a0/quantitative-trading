@@ -265,7 +265,7 @@ Write f for the gross position as a multiple of the bankroll. With the average d
 g(f) = f\,\bar{r} - \frac{f^2 s^2}{2}
 ```
 
-The first term is the average gain, which rises with f. The second is the cost of swings, which rises with f². Swings cost growth because a bankroll that loses 10 percent and then gains 10 percent ends at 99 percent of its start, and larger swings cost more. So growth peaks at one size, written f\*, and falls back to zero at twice that size:
+The first term is the average gain, which rises with f. The second is the cost of swings, which rises with f². Swings cost growth because a bankroll that loses 10 percent and then gains 10 percent ends at 99 percent of its start, and larger swings cost more. So growth peaks at one size, marked with a star below, and falls back to zero at twice that size:
 
 ```math
 f^{*} = \frac{\bar{r}}{s^2} = \frac{0.000721}{0.01187^2} \approx 5.12
