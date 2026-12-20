@@ -80,7 +80,7 @@ Chan published the script, `bollinger.m`, and the data file it reads. The reposi
 
 **Every result here is exploratory.** Chan chose the pair, the thresholds and the 20-day lookback, which he calls “near-optimal” with “the benefit of hindsight” (Chan, 2013, p. 108), and the reproduction tests them on the same days he did. It can say whether his numbers follow from his file and nothing about whether the trade pays today.
 
-The five lessons below say what the reproduction does teach. The code is open source at [l3a0/quantitative-trading](https://github.com/l3a0/quantitative-trading).
+The five lessons below say what the reproduction does teach, and a section after them asks how many dollars to put behind the band. The code is open source at [l3a0/quantitative-trading](https://github.com/l3a0/quantitative-trading).
 
 ## The rule and the file
 
@@ -251,6 +251,104 @@ That the APR and the Sharpe ratio match to six digits says the code, the data an
 
 So the result is exploratory. It shows that Chan’s figures follow from his file and his script, and that the band beats the linear rule on the sample where their shared lookback was chosen.
 
+## Sizing the unit with the Kelly criterion
+
+The band says when to hold a unit and leaves open how many dollars to put behind it. The **Kelly criterion** answers that with the bet size that makes capital grow fastest over many bets. [The post on the Kelly leverage on SPY](https://github.com/l3a0/quantitative-trading/blob/main/blog/kelly-leverage-on-spy.md) derives it from Chan’s first book. Here it is applied to the band’s daily returns on Chan’s file, with no risk-free rate, as in the Sharpe ratio above. Chan does not do this in Example 3.2, and the result is exploratory like the rest.
+
+### The Kelly size is a ceiling
+
+Write f for the gross position as a multiple of the bankroll. With the average daily return r̄ and the standard deviation s from above, capital grows each day at about:
+
+```math
+g(f) = f\,\bar{r} - \frac{f^2 s^2}{2}
+```
+
+The gain rises with f, and the penalty rises with f². So growth peaks at one size, and falls back to zero at twice that size:
+
+```math
+f = \frac{\bar{r}}{s^2} = \frac{0.000721}{0.01187^2} \approx 5.12
+```
+
+On a bankroll of \$100,000, full Kelly is about \$511,900 of gross position. At the prices of 2008-05-21 that is 1,959 shares of USO long and 3,258 shares of GLD short.
+
+Kelly is known for avoiding ruin, so a size above the whole bankroll looks wrong. Leverage does not protect anyone from ruin. Kelly avoids it only in the sense that a bet that can lose everything never makes capital grow fastest, so the formula never picks one it knows about. Its answer is the size never to exceed, not a size to aim for.
+
+### Edge over odds, and why this size passes 1
+
+Kelly is also written as **edge over odds**. For a bet that wins b dollars per dollar staked with probability p, and loses the dollar with probability q = 1 − p, the edge is the average profit, bp − q, and the odds are b. There a loss takes the whole stake, so the answer never passes 1. When a loss takes only a fraction a of the stake, the formula becomes:
+
+```math
+f = \frac{p}{a} - \frac{q}{b}
+```
+
+Setting a to 1 gives edge over odds again. The band’s day can be treated as a bet that wins or loses 1.187 percent, its standard deviation. To match the band’s average day, that bet wins 53 percent of the time, and the formula gives the same 5.12. The table sets it beside a coin with the same chance of winning that pays even money, for a bankroll of \$100,000.
+
+```math
+\small\begin{array}{l|r|r}
+ & \text{Coin} & \text{The band} \\ \hline
+\text{Loss per dollar bet} & 100\% & 1.187\% \\
+\text{Kelly size, in bankrolls} & 0.061 & 5.12 \\
+\text{Stake or position} & \text{\$6,100} & \text{\$511,900} \\
+\text{Dollars lost on a loss} & \text{\$6,100} & \text{\$6,100} \\
+\text{Bankroll lost} & 6.1\% & 6.1\%
+\end{array}
+```
+
+Both bets lose 6.1 percent of the bankroll when they lose. That is what Kelly chooses, and the position is whatever size makes a usual loss come to that much. The smaller the usual loss per dollar, the larger the position.
+
+The two stop matching on an unusual day. The coin can never lose more than its \$6,100, and the band can. The next table shows what three losses on the position would cost the same bankroll.
+
+```math
+\small\begin{array}{l|r|r}
+\text{Day’s loss} & \text{Full Kelly} & \text{Half Kelly} \\ \hline
+1.19\% & \text{\$6,100} & \text{\$3,000} \\
+6.57\% & \text{\$33,600} & \text{\$16,800} \\
+19.54\% & \text{\$100,000} & \text{\$50,000}
+\end{array}
+```
+
+The first row is a usual day. The second is the worst day on Chan’s file, 2008-09-17, which would have taken a third of the bankroll at full Kelly. The third would take all of it. No day on the file was that bad, and the formula says nothing about whether one could come.
+
+### A fraction of Kelly, chosen by its drawdown
+
+No fraction gives the highest return and the smallest drawdown, because both rise together. The table runs the band at nine fractions of Kelly. Its columns are:
+
+- **Kelly** is the fraction of the full Kelly size.
+- **Size** is the gross position as a multiple of the bankroll.
+- **Growth** is the compounded growth per year.
+- **Fall** is the deepest drawdown.
+- **Halved** is the chance of ever falling to half the starting bankroll. It comes from a formula that treats returns as a random walk whose true edge is known, and not from the file.
+
+```math
+\small\begin{array}{r|r|r|r|r}
+\text{Kelly} & \text{Size} & \text{Growth} & \text{Fall} & \text{Halved} \\ \hline
+0.10 & 0.5 & 9.2\% & -11\% & {<}0.1\% \\
+0.20 & 1.0 & 18.2\% & -22\% & 0.2\% \\
+0.25 & 1.3 & 22.6\% & -28\% & 0.8\% \\
+0.33 & 1.7 & 29.5\% & -36\% & 3.1\% \\
+0.50 & 2.6 & 41.8\% & -51\% & 12.5\% \\
+0.75 & 3.8 & 54.6\% & -68\% & 31.5\% \\
+1.00 & 5.1 & 58.7\% & -81\% & 50.0\% \\
+1.50 & 7.7 & 38.2\% & -95\% & 79.4\% \\
+2.00 & 10.2 & -10.2\% & -99\% & 100.0\%
+\end{array}
+```
+
+Up to half Kelly, growth divided by the fall stays between 0.81 and 0.83, so that ratio cannot choose a fraction. Above half it gets worse. Going from half to full Kelly adds 17 points of growth and deepens the fall from 51 percent to 81 percent. Past full Kelly, growth itself falls. At twice full Kelly the formula gives no growth and the file gives a loss of 10.2 percent a year, because the formula is an approximation that leaves out how much the largest daily moves cost at high leverage.
+
+So the drawdown has to choose. Pick the deepest fall that would be bearable, then take the largest fraction that stays within it. On this file, those are:
+
+- **A fall of 10 percent** allows 0.09 of Kelly.
+- **A fall of 20 percent** allows 0.18.
+- **A fall of 30 percent** allows 0.27.
+- **A fall of 50 percent** allows 0.49.
+
+### Why the fraction should be smaller still
+
+The 5.12 is a loose estimate. The average daily return comes from 1,480 days, and the uncertainty in it alone gives the Kelly size a 95 percent range from 0.8 to 9.4. If the true figure sits at the low end, a quarter of 5.12 is already past full Kelly. A position of 0.16 of Kelly, or 0.8 times the bankroll, is the largest that stays within full Kelly even there.
+
+Three more things point the same way. The lookback was tuned on these same days, no cost is charged for trading or borrowing, and a future drawdown can be deeper than the deepest one in a backtest.
+
 ## What this replication cannot say
 
 Five questions are beyond it.
@@ -277,4 +375,4 @@ One habit for each lesson.
 2. López de Prado, M. (2018). *Advances in Financial Machine Learning*. Wiley. Section 11.2, which defines look-ahead bias and lists the seven sins of quantitative investing from Luo, Y., et al. (2014), “Seven Sins of Quantitative Investing”, Deutsche Bank.
 3. `bollinger.m` and `fillMissingData.m`, at commit `e4bc46f` of [ericnberwick/EpchanPreview](https://github.com/ericnberwick/EpchanPreview), a public copy of Chan’s code.
 
-*Not investment advice. Code: [the band](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger.py), [the spread it trades](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/price_spread.py), [the chart](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger_figures.py) and [the whiteboard sketches](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger_whiteboard.py), with the checks behind [the band’s numbers](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger.py), [what the chart draws](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger_figures.py) and [what the sketches draw](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger_whiteboard.py), [the book notes](https://github.com/l3a0/quantitative-trading/blob/main/research/book-notes/algorithmic-trading.md) that record every sentence quoted from Chan with its location, and the [replication log](https://github.com/l3a0/quantitative-trading/blob/main/docs/replication-log.md#entry-26-bollinger-bands-on-gld-and-uso-chans-algorithmic-trading) that sets each of Chan’s figures beside the one reproduced here.*
+*Not investment advice. Code: [the band](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger.py), [its Kelly size](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger_kelly.py), [the spread it trades](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/price_spread.py), [the chart](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger_figures.py) and [the whiteboard sketches](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger_whiteboard.py), with the checks behind [the band’s numbers](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger.py), [the Kelly figures](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger_kelly.py), [what the chart draws](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger_figures.py) and [what the sketches draw](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger_whiteboard.py), [the book notes](https://github.com/l3a0/quantitative-trading/blob/main/research/book-notes/algorithmic-trading.md) that record every sentence quoted from Chan with its location, and the [replication log](https://github.com/l3a0/quantitative-trading/blob/main/docs/replication-log.md#entry-26-bollinger-bands-on-gld-and-uso-chans-algorithmic-trading) that sets each of Chan’s figures beside the one reproduced here.*

@@ -385,7 +385,8 @@ where they were first built. The other forty-five were built here.
     0.183306 and 0.984872. Traded one close later, the band's mean daily
     return moves by too little to tell from chance. Rounding the GLD leg to
     whole shares hardly moves either figure once a unit holds 38 USO shares
-    or more. Every figure is exploratory.
+    or more. Its Kelly leverage is 5.12, with a 95 percent range from 0.8 to
+    9.4. Every figure is exploratory.
 27. The spot and roll returns of *Algorithmic Trading*'s Example 5.3, on
     Chan's own strips of BR, corn, CL, HG and TU. Eight of Table 5.1's ten
     cells reproduce, and HG's and TU's spot returns do not: HG's 0.050567
