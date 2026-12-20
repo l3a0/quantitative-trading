@@ -842,9 +842,7 @@ class TestThePostQuotesThePins:
         assert yearly / deviation == pytest.approx(result.bollinger.sharpe, abs=1e-12), SPEC
         assert f"### Why the Sharpe ratio multiplies by √{year}\n" in self.text
         assert f"\\text{{yearly return}} &= {year} \\cdot \\bar{{r}}" in self.text
-        assert (
-            f"&= \\sqrt{{{year} \\cdot s^2}} \\\\\n&= \\sqrt{{{year}}} \\cdot s\n"
-        ) in self.text
+        assert f"&= \\sqrt{{{year} \\cdot s^2}} \\\\\n&= \\sqrt{{{year}}} \\cdot s\n" in self.text
         assert (
             f"leaves {year}/√{year} in front of r̄/s, and that fraction equals √{year}."
         ) in self.text
