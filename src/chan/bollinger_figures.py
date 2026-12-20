@@ -1,4 +1,4 @@
-"""The figure for the post on Bollinger bands on GLD and USO, *Algorithmic Trading*'s Example 3.2.
+"""The charts for the post on Bollinger bands on GLD and USO, *Algorithmic Trading*'s Example 3.2.
 
 ``blog/bollinger-band-lessons.md`` teaches what Entry 26 of the replication log
 found, and [issue 430](https://github.com/l3a0/quantitative-trading/issues/430)
@@ -88,6 +88,9 @@ RULES = (
     ("linear", "the linear rule", ACCENT, 1.2, -0.45, (7, -3)),
 )
 
+#: The drawdown chart's ticks, which stop above the bars below them.
+YTICKS = (0.0, -0.1, -0.2, -0.3)
+
 #: The z-score panel's three lines: the level, its gid and its colour.
 BANDS = (
     (-ENTRY_ZSCORE, "long-entry", LOST),
@@ -131,8 +134,8 @@ class Underwater:
     """A run's drawdown on each day, with its deepest day and its longest spell.
 
     ``first`` and ``last`` are the rows of the longest spell below a high, so
-    the high itself is row ``first − 1``. Where two spells tie, the later one
-    is kept, the one whose last row ``argmax`` finds first on the durations.
+    the high itself is row ``first − 1``. Where two spells tie, the earlier one
+    is kept, because ``argmax`` returns the first row of the longest duration.
     """
 
     drawdown: np.ndarray
@@ -308,9 +311,12 @@ def make_drawdown_figure(
             va="center",
             gid=f"{gid}-spell-label",
         )
+    # The bars sit below the deepest trough, under the last tick, so no gridline
+    # passes through them and they do not read as drawdown levels.
     ax.set_ylim(-0.5, 0.03)
+    ax.set_yticks(YTICKS)
     ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
-    ax.set_ylabel("below the highest value so far", color=INK, fontsize=10)
+    ax.set_ylabel("change from the highest value so far", color=INK, fontsize=10)
     # The lower left is the one corner no line or bar reaches.
     ax.legend(
         loc="lower left", bbox_to_anchor=(0.0, 0.2), frameon=False, fontsize=9.5, labelcolor=INK

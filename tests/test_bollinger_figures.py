@@ -1,4 +1,4 @@
-"""The pins for the figure in the post on Bollinger bands on GLD and USO, Example 3.2.
+"""The pins for the charts in the post on Bollinger bands on GLD and USO, Example 3.2.
 
 ``tests/test_bollinger.py`` holds what the run computes. This file holds that
 the figure draws those numbers, so a generator that plotted the wrong series,
@@ -481,6 +481,14 @@ class TestUnderwater:
         assert (found.first, found.last, found.trough) == (3, 5, 5)
         assert found.drawdown[5] < found.drawdown[3] < 0
 
+    def test_a_tie_keeps_the_earlier_spell(self) -> None:
+        """Rows 2 and 3 and rows 5 and 6 are two spells of two rows each below a high,
+        and ``argmax`` finds the first."""
+        run_ = type("R", (), {"daily": np.array([0.1, 0.1, -0.1, -0.1, 0.5, -0.1, -0.1, 0.5])})()
+        found = underwater(run_)
+        assert (found.first, found.last) == (2, 3)
+        assert (found.drawdown[5:7] < 0).all() and found.drawdown[7] == 0
+
     def test_the_spell_is_the_one_calculate_max_dd_counts(self, result) -> None:
         for rule in ("bollinger", "linear"):
             run_ = getattr(result, rule)
@@ -548,6 +556,21 @@ class TestTheDrawdownChart:
             for suffix in ("", "-trough", "-spell", "-trough-label", "-spell-label"):
                 assert same_color(artists[rule + suffix].get_color(), colour), rule + suffix
 
+    def test_each_trough_is_a_visible_dot(self, drawn) -> None:
+        artists = _by_gid(drawn.lines)
+        for rule, *_ in RULES:
+            dot = artists[f"{rule}-trough"]
+            assert dot.get_marker() == "o" and dot.get_markersize() > 0
+            assert dot.get_linestyle() == "None"
+
+    def test_the_ticks_stop_above_the_bars(self, drawn) -> None:
+        """No tick or gridline reaches the bars, so they do not read as drawdown levels."""
+        artists = _by_gid(drawn.lines)
+        heights = [artists[f"{rule}-spell"].get_ydata()[0] for rule, *_ in RULES]
+        ticks = drawn.get_yticks()
+        assert list(ticks) == [0.0, -0.1, -0.2, -0.3]
+        assert max(heights) < min(ticks)
+
     def test_the_bars_sit_below_every_line_and_inside_the_axis(self, drawn) -> None:
         artists = _by_gid(drawn.lines)
         lowest = min(artists[rule].get_ydata().min() for rule, *_ in RULES)
@@ -571,7 +594,7 @@ class TestTheDrawdownChart:
             "Unlevered and before costs. A bar marks each rule's longest spell below a high."
         )
         assert drawn.yaxis.get_major_formatter()(-0.3) == "−30%"
-        assert drawn.get_ylabel() == "below the highest value so far"
+        assert drawn.get_ylabel() == "change from the highest value so far"
 
     def test_the_axis_runs_over_the_1480_days_in_years(self, drawn, result) -> None:
         days = result.bollinger.signal.days
@@ -628,6 +651,68 @@ class TestTheDrawdownChart:
 
     def test_drawing_writes_the_file_it_is_given(self, drawdown, drawdown_out) -> None:
         assert drawdown_out.is_file() and drawdown_out.stat().st_size > 0
+
+
+def _drawdown_embed() -> tuple[str, str]:
+    """The drawdown chart's alt text and the caption under it, from the post."""
+    post = paths.REPO_ROOT / "blog" / "bollinger-band-lessons.md"
+    paragraphs = [p for p in post.read_text(encoding="utf-8").split("\n\n") if p.strip()]
+    (index,) = [k for k, p in enumerate(paragraphs) if p.endswith(f"/{DRAWDOWN_FIGURE})")]
+    return paragraphs[index][2 : paragraphs[index].index("](")], paragraphs[index + 1]
+
+
+class TestTheDrawdownChartsWords:
+    """The alt text and the caption say what the chart draws, read from the chart."""
+
+    def test_the_alt_text_quotes_the_title_and_every_label(self, drawdown, drawn) -> None:
+        alt, _ = _drawdown_embed()
+        labels = _by_gid(drawn.texts)
+        quoted = [drawdown._suptitle.get_text()] + [
+            labels[f"{rule}-{kind}-label"].get_text().strip()
+            for rule, kind in (
+                ("linear", "trough"),
+                ("bollinger", "trough"),
+                ("bollinger", "spell"),
+                ("linear", "spell"),
+            )
+        ]
+        found = [alt.index(f"“{q}”") for q in quoted]
+        assert found[1:] == sorted(found[1:])
+
+    def test_the_alt_text_gives_each_colour_and_depth(self, result) -> None:
+        alt, _ = _drawdown_embed()
+        assert "The band is a green line and the linear rule a brown line." in alt
+        band, linear = underwater(result.bollinger), underwater(result.linear)
+        assert (
+            f"The brown line’s lowest point, near −{-100 * linear.drawdown.min():.0f} percent"
+            in alt
+        )
+        assert f"the green line’s, near −{-100 * band.drawdown.min():.0f} percent" in alt
+        assert "Its axis is marked from 0 down to −30 percent." in alt
+
+    def test_the_words_on_when_each_line_regains_its_high_hold(self, result) -> None:
+        alt, caption = _drawdown_embed()
+        days = result.bollinger.signal.days
+        band, linear = underwater(result.bollinger), underwater(result.linear)
+        assert (days[band.last + 1].year, days[band.last + 1].month) == (2009, 12)
+        assert (days[linear.last + 1].year, days[linear.last + 1].month) == (2011, 6)
+        assert "The green line climbs back to 0 near the end of 2009." in alt
+        assert "reaches it in the middle of 2011." in alt
+        nearest = linear.first + int(np.argmax(linear.drawdown[linear.first : linear.last + 1]))
+        assert str(days[nearest].date()) == "2010-05-21", SPEC
+        assert f"{-100 * linear.drawdown[nearest]:.2f}" == "0.48", SPEC
+        assert "The brown line comes close to 0 in May 2010 without reaching it" in alt
+        assert (
+            f"The brown line nearly touches 0 on {days[nearest].date()}, but it stays "
+            f"{-100 * linear.drawdown[nearest]:.2f} percent below its high until "
+            f"{days[linear.last + 1].date()}.*"
+        ) in caption
+
+    def test_the_caption_s_more_than_twice_as_long_holds(self, result) -> None:
+        _, caption = _drawdown_embed()
+        band, linear = underwater(result.bollinger), underwater(result.linear)
+        assert linear.last - linear.first + 1 > 2 * (band.last - band.first + 1)
+        assert "the brown one runs more than twice as long." in caption
 
 
 class TestThePostPlacesTheDrawdownChart:
