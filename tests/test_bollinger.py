@@ -853,14 +853,26 @@ class TestThePostQuotesThePins:
         ) in self.text
 
     def test_the_size_the_cap_bounds(self, result: ExampleThreeTwo) -> None:
-        signal = result.linear.signal
-        gross = np.abs(result.linear.positions).sum(axis=1)
-        unit = np.abs(signal.unit_dollars).sum(axis=1)
-        peak = int(np.nanargmax(gross))
+        band = result.bollinger
+        assert set(np.unique(band.units)) == {-1.0, 0.0, 1.0}
+        assert "The band only ever holds −1, 0 or 1 unit." in self.text
+        day = band.signal.days.get_loc("2008-05-21")
+        z, milder = result.zscore.copy(), -1.5
+        assert band.units[day] == 1
+        # The same day at a milder z-score still past the entry holds the same unit.
+        z[day] = milder
+        with np.errstate(invalid="ignore"):
+            units = band_units(
+                z < -ENTRY_ZSCORE, z > -EXIT_ZSCORE, z > ENTRY_ZSCORE, z < EXIT_ZSCORE
+            )
+        assert units[day] == band.units[day]
+        size = f"{abs(result.zscore[day]):.2f}"
+        assert result.zscore[day] < 0
         assert (
-            f"On Chan’s file the linear rule’s gross position peaks at \\${gross[peak]:.0f}, on "
-            f"{signal.days[peak].date()}, when one unit was worth \\${unit[peak]:.0f} and the "
-            f"z-score was {abs(result.zscore[peak]):.2f} in size."
+            f"On {band.signal.days[day].date()}, for example, the z-score was −{size} and the band "
+            f"held one unit. At a z-score of −{abs(milder):.2f} it would have held the same one "
+            "unit. That unit’s gross value, the dollar size of its two legs added together, was "
+            f"\\${np.abs(band.positions[day]).sum():.0f}."
         ) in self.text
 
     def test_lesson_2_s_comparison(self, result: ExampleThreeTwo) -> None:
