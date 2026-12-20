@@ -12,6 +12,34 @@ Ernest Chan’s second book, *Algorithmic Trading*, offers the **Bollinger band*
 
 His Example 3.2 trades the GLD and USO spread with that band and reports an **APR** of 17.8 percent and a **Sharpe ratio** of 0.96, “quite an improvement from the linear mean reversal strategy” (Chan, 2013, p. 114). The APR is the compounded annual return. The Sharpe ratio divides the average daily return by its standard deviation and scales it to a year, so it measures return per unit of risk.
 
+### How the APR and the Sharpe ratio are computed
+
+Both figures start from the daily returns. Write rₜ for day t’s return, which is that day’s profit divided by the gross dollars held at the previous close. N is the number of days, 1,480 on Chan’s file, and a day with no position counts as a return of zero. The script takes a year as 252 trading days.
+
+The APR multiplies the daily growth factors, 1 + rₜ, into the total growth, then rescales that growth to one year.
+
+```math
+\text{APR} = \left( \prod_{t=1}^{N} (1 + r_t) \right)^{252/N} - 1
+```
+
+On Chan’s file, \$1 grows to \$2.6205 over the 1,480 days, which is about 5.87 years. Raising 2.6205 to the power 252/1480 and subtracting 1 gives 0.178, the 17.8 percent.
+
+The Sharpe ratio divides the average daily return, r̄, by the standard deviation of the daily returns, s, then multiplies by √252.
+
+```math
+\begin{aligned}
+\text{Sharpe} &= \sqrt{252} \cdot \frac{\bar{r}}{s} \\
+\bar{r} &= \frac{1}{N} \sum_{t=1}^{N} r_t \\
+s &= \sqrt{\frac{1}{N-1} \sum_{t=1}^{N} (r_t - \bar{r})^2}
+\end{aligned}
+```
+
+On Chan’s file, the daily returns average 0.0721 percent, and their standard deviation is 1.1872 percent. The first divided by the second is 0.0608, and multiplying by √252, about 15.87, gives 0.96.
+
+The √252 comes from how return and risk add up over a year. The average return adds up 252 times. If the days are independent, the variance, which is the square of the standard deviation, also adds up 252 times, so the standard deviation grows by only √252. Dividing 252 by √252 leaves √252.
+
+The usual Sharpe ratio first subtracts the risk-free rate, such as the return on a Treasury bill, from the average return. Chan’s script subtracts nothing, so neither does any Sharpe ratio in this post.
+
 ### What the reproduction found
 
 Chan published the script, `bollinger.m`, and the data file it reads. The repository behind this post keeps the file’s contents, as one CSV per ETF, and ran a Python transcription of the script on them. The transcription reproduces both figures the script prints to six decimals, an APR of 0.178249 and a Sharpe ratio of 0.964673.

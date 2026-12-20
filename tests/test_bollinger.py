@@ -61,6 +61,7 @@ from chan.bollinger import (
     run,
     traded_later,
 )
+from chan.khandani_lo import TRADING_DAYS
 from chan.matlab_helpers import (
     calculate_max_dd,
     drawdown_path,
@@ -807,6 +808,32 @@ class TestThePostQuotesThePins:
         assert (
             f"So the first {first_return} of the {len(days):,} days, from {days[0].date()} to "
             f"{days[first_return - 1].date()}, earn nothing"
+        ) in self.text
+
+    def test_the_formulas_for_the_apr_and_the_sharpe_ratio(self, result: ExampleThreeTwo) -> None:
+        band = result.bollinger
+        daily, year = band.daily, TRADING_DAYS
+        days = len(daily)
+        growth = float(np.prod(1 + daily))
+        mean, deviation = float(daily.mean()), float(daily.std(ddof=1))
+        # The two equations as the post writes them, against what the run computes.
+        assert growth ** (year / days) - 1 == pytest.approx(band.apr, abs=1e-12), SPEC
+        assert np.sqrt(year) * mean / deviation == pytest.approx(band.sharpe, abs=1e-12), SPEC
+        assert f"N is the number of days, {days:,} on Chan’s file" in self.text
+        assert f"The script takes a year as {year} trading days." in self.text
+        assert f"(1 + r_t) \\right)^{{{year}/N}} - 1" in self.text
+        assert f"\\text{{Sharpe}} &= \\sqrt{{{year}}} \\cdot \\frac{{\\bar{{r}}}}{{s}}" in self.text
+        assert "s &= \\sqrt{\\frac{1}{N-1} \\sum_{t=1}^{N} (r_t - \\bar{r})^2}" in self.text
+        assert (
+            f"\\$1 grows to \\${growth:.4f} over the {days:,} days, which is about "
+            f"{days / year:.2f} years. Raising {growth:.4f} to the power {year}/{days} and "
+            f"subtracting 1 gives {band.apr:.3f}, the {band.apr:.1%}".replace("%", " percent.")
+        ) in self.text
+        assert (
+            f"the daily returns average {mean * 100:.4f} percent, and their standard deviation is "
+            f"{deviation * 100:.4f} percent. The first divided by the second is "
+            f"{mean / deviation:.4f}, and multiplying by √{year}, about {np.sqrt(year):.2f}, gives "
+            f"{band.sharpe:.2f}."
         ) in self.text
 
     def test_the_size_the_cap_bounds(self, result: ExampleThreeTwo) -> None:
