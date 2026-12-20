@@ -6669,8 +6669,9 @@ above is in-sample.
 Nothing checks this entry against the suite, for the reason Entry 1 states. A
 change to any assertion named above moves this entry in the same commit, and
 [blog/bollinger-band-lessons.md](../blog/bollinger-band-lessons.md) moves with
-it, since that post quotes most of these figures. So does its one figure,
-which `uv run python -m chan.bollinger_figures` redraws, and its two
+it, since that post quotes most of these figures. So do its two charts, the
+redraw of Figure 3.3 and each rule's drawdown, which
+`uv run python -m chan.bollinger_figures` redraws, and its two
 whiteboard sketches, one of a long turning short on 2006-08-11 and one of the
 short the run divided by n opens on 2007-05-29, which
 `uv run python -m chan.bollinger_whiteboard` redraws through the same

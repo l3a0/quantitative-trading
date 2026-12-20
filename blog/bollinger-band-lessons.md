@@ -157,6 +157,12 @@ A third measure, the drawdown, points the same way as the APR and the Sharpe rat
 
 Both spells start the day after the same high, on 2008-12-05. The band falls less far and regains its high in less than half the time.
 
+The chart below draws both rules’ drawdowns on every day.
+
+![A chart on a date axis from May 2006 to April 2012 of how far each rule’s compounded return sits below its highest value so far, from 0 down to −50 percent, unlevered and before costs. The band is a green line and the linear rule a brown line. Both dip below 0 many times and climb back, and the brown line usually sits lower. In late 2008 both fall sharply. The brown line’s lowest point, near −34 percent, is marked “trough 2009-01-06”, and the green line’s, near −22 percent, is marked “trough 2009-05-21”. The green line climbs back to 0 near the end of 2009, and the brown line not until the middle of 2011. Under the lines, a green bar labelled “the band's longest spell below a high” runs from December 2008 to December 2009. A brown bar labelled “the linear rule's longest spell below a high” starts on the same day and runs to June 2011. The title calls the redraw exploratory, and the note names Chan’s file and says the 20-day lookback was chosen with hindsight.](../docs/figures/bollinger_drawdown.png)
+
+*Each rule’s drawdown on Chan’s file, day by day. The two bars start on the same day, and the brown one runs more than twice as long.*
+
 ## Lesson 3: a fixed threshold makes the divisor matter
 
 Lesson 5 of [the Example 3.1 post](https://github.com/l3a0/quantitative-trading/blob/main/blog/price-spread-ratio-lessons.md) pointed ahead to this example. A choice of helper that left Example 3.1’s figures unchanged can move Example 3.2’s. Among the helper functions Chan’s code includes for a standard deviation, two compute it over the last n days, and Example 3.2 sets n to 20, the same lookback its hedge ratio uses. A standard deviation over n days adds up each day’s squared distance from the average, divides that sum by a number called the divisor, and takes the square root. The plain `movingStd` uses a divisor of n − 1, and `smartMovingStd`, which skips missing values, uses n.

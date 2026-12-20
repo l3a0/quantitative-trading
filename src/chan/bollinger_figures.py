@@ -14,6 +14,12 @@ share the date axis over the 1,480 rows ``bollinger.m`` trades.
    rather than n − 1 is drawn dashed, because it is a diagnostic rather than
    Chan's run.
 
+Lesson 2 compares the two rules' drawdowns too, so :func:`make_drawdown_figure`
+draws a second chart for it. It plots how far each rule's compounded return sits
+below its highest value so far, the drawdown ``calculateMaxDD`` measures, through
+:func:`chan.matlab_helpers.drawdown_path`. A bar under the curves marks each
+rule's longest spell below a high, and a dot marks each trough.
+
 The band, the linear rule and the spread come from
 :func:`chan.price_spread.read_sources` and
 :func:`chan.bollinger.example_three_two`, the run's own path, so the
@@ -25,10 +31,13 @@ too. ``tests/test_bollinger_figures.py`` holds it equal to the patched run
 that ``tests/test_bollinger.py`` builds. Redraw it with::
 
     uv run python -m chan.bollinger_figures
+
+which redraws both charts.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -39,7 +48,7 @@ from matplotlib.ticker import PercentFormatter
 
 from chan.bollinger import ENTRY_ZSCORE, EXIT_ZSCORE, band_units, example_three_two
 from chan.coin_flip_figures import _plain_text, _save, _style, _title
-from chan.matlab_helpers import moving_avg, smart_moving_std
+from chan.matlab_helpers import drawdown_path, moving_avg, smart_moving_std
 from chan.paths import FIGURES_DIR
 from chan.price_spread import (
     LOOKBACK,
@@ -54,12 +63,22 @@ from chan.series import WindowCrossesScaleBreak
 from chan.vintage import VintageEntry, VintageUnavailable
 
 BOLLINGER_FIGURE = "bollinger_band.png"
+DRAWDOWN_FIGURE = "bollinger_drawdown.png"
 
 #: Each run's line on the bottom panel: its gid, label, colour, dash and width.
 RUNS = (
     ("bollinger", "the band, bollinger.m", GOOD, "-", 1.7),
     ("linear", "the linear rule, Example 3.1", ACCENT, "-", 1.2),
     ("by_n", "the band, deviation divided by n, a diagnostic", GOOD, "--", 1.1),
+)
+
+#: Each rule on the drawdown chart: its gid, label, colour, width, the height of
+#: the bar that marks its longest spell below a high, and where its trough's label
+#: sits from the trough, in points. The band's label sits well below its trough,
+#: clear of the linear rule's line.
+RULES = (
+    ("bollinger", "the band", GOOD, 1.5, -0.40, (14, -34)),
+    ("linear", "the linear rule", ACCENT, 1.2, -0.45, (7, -3)),
 )
 
 #: The z-score panel's three lines: the level, its gid and its colour.
@@ -98,6 +117,28 @@ def divided_by_n(signal: Signal, lookback: int = LOOKBACK) -> Run:
         units = band_units(z < -ENTRY_ZSCORE, z > -EXIT_ZSCORE, z > ENTRY_ZSCORE, z < EXIT_ZSCORE)
     positions = units[:, None] * signal.unit_dollars
     return Run(signal, units, positions, daily_returns(positions, signal.prices))
+
+
+@dataclass(frozen=True)
+class Underwater:
+    """A run's drawdown on each day, with its deepest day and its longest spell.
+
+    ``first`` and ``last`` are the rows of the longest spell below a high, so
+    the high itself is row ``first − 1``. Where two spells tie, the later one
+    is kept, the one whose last row ``argmax`` finds first on the durations.
+    """
+
+    drawdown: np.ndarray
+    trough: int
+    first: int
+    last: int
+
+
+def underwater(run: Run) -> Underwater:
+    """The drawdown ``calculateMaxDD`` measures on ``cumprod(1 + ret) − 1``, day by day."""
+    _, drawdown, duration = drawdown_path(cumulative_return(run))
+    last = int(np.argmax(duration))
+    return Underwater(drawdown, int(np.argmin(drawdown)), last - int(duration[last]) + 1, last)
 
 
 def legend_label(run: Run, label: str) -> str:
@@ -186,6 +227,13 @@ def make_bollinger_figure(
     return_ax.xaxis.set_major_locator(YearLocator())
     return_ax.xaxis.set_major_formatter(DateFormatter("%Y"))
 
+    _note(fig, members, days)
+    fig.tight_layout(rect=(0, 0.05, 1, 0.975))
+    return _save(fig, out, BOLLINGER_FIGURE)
+
+
+def _note(fig: Figure, members: list[VintageEntry], days: pd.DatetimeIndex) -> None:
+    """The title and the note both charts carry: the label, the window and the file."""
     saved = sorted({m.obtained for m in members})
     _title(
         fig,
@@ -195,19 +243,95 @@ def make_bollinger_figure(
         f"Prices from {SOURCE_FILE}, saved {', '.join(saved)}. Chan's {LOOKBACK}-day lookback "
         "was chosen with hindsight, so every figure is in-sample.",
     )
-    fig.tight_layout(rect=(0, 0.05, 1, 0.975))
-    return _save(fig, out, BOLLINGER_FIGURE)
+
+
+@_plain_text
+def make_drawdown_figure(
+    out: Path | None = None,
+    sources: tuple[list[VintageEntry], pd.DataFrame] | None = None,
+) -> Figure:
+    """Each rule's fall below its highest value so far, with its longest spell marked."""
+    members, closes = sources if sources is not None else read_sources()
+    result = example_three_two(closes)
+    days = result.bollinger.signal.days
+
+    fig = Figure(figsize=(10, 5.6), dpi=130)
+    fig.patch.set_facecolor(SURFACE)
+    ax = fig.subplots()
+    _style(ax)
+    ax.axhline(0, color=MUTED, lw=0.9, gid="zero")
+    for gid, label, colour, width, height, offset in RULES:
+        found = underwater(getattr(result, gid))
+        ax.plot(days, found.drawdown, color=colour, lw=width, gid=gid, label=label)
+        ax.plot(
+            days[found.trough],
+            found.drawdown[found.trough],
+            "o",
+            color=colour,
+            ms=5,
+            gid=f"{gid}-trough",
+        )
+        ax.annotate(
+            f"trough {days[found.trough].date()}",
+            (days[found.trough], found.drawdown[found.trough]),
+            xytext=offset,
+            textcoords="offset points",
+            color=colour,
+            fontsize=9,
+            va="top",
+            arrowprops={"arrowstyle": "-", "color": colour, "lw": 0.8, "shrinkA": 0, "shrinkB": 3},
+            gid=f"{gid}-trough-label",
+        )
+        ax.plot(
+            [days[found.first], days[found.last]],
+            [height, height],
+            color=colour,
+            lw=5,
+            solid_capstyle="butt",
+            gid=f"{gid}-spell",
+        )
+        ax.text(
+            days[found.first - 1],
+            height,
+            f"{label}'s longest spell below a high  ",
+            color=colour,
+            fontsize=9,
+            ha="right",
+            va="center",
+            gid=f"{gid}-spell-label",
+        )
+    ax.set_ylim(-0.5, 0.03)
+    ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    ax.set_ylabel("below the highest value so far", color=INK, fontsize=10)
+    # The lower left is the one corner no line or bar reaches.
+    ax.legend(
+        loc="lower left", bbox_to_anchor=(0.0, 0.2), frameon=False, fontsize=9.5, labelcolor=INK
+    )
+    _heading(
+        ax,
+        "How far each rule's compounded return sits below its highest value so far.\n"
+        "Unlevered and before costs. A bar marks each rule's longest spell below a high.",
+    )
+    ax.set_xlim(days[0], days[-1])
+    ax.xaxis.set_major_locator(YearLocator())
+    ax.xaxis.set_major_formatter(DateFormatter("%Y"))
+    _note(fig, members, days)
+    fig.tight_layout(rect=(0, 0.09, 1, 0.96))
+    return _save(fig, out, DRAWDOWN_FIGURE)
 
 
 def main() -> None:
     try:
-        make_bollinger_figure()
+        sources = read_sources()
+        make_bollinger_figure(sources=sources)
+        make_drawdown_figure(sources=sources)
     except (VintageUnavailable, WindowCrossesScaleBreak) as refused:
         # A refusal that names the source or the flagged day is worth nothing at
         # the bottom of a traceback, so it reaches the operator as one line, the
         # way chan.bollinger.main does it.
         raise SystemExit(str(refused)) from refused
-    print(f"wrote {FIGURES_DIR / BOLLINGER_FIGURE}")
+    for name in (BOLLINGER_FIGURE, DRAWDOWN_FIGURE):
+        print(f"wrote {FIGURES_DIR / name}")
 
 
 if __name__ == "__main__":

@@ -5426,7 +5426,7 @@ book figure of 10.9 percent against its script's 10.8, the file's 1,500 days
 and the hedge ratio's 334 days below zero, to
 [tests/test_series.py](tests/test_series.py) for the file's 67 ETFs, to
 [tests/test_bollinger_figures.py](tests/test_bollinger_figures.py) for the
-figure's own numbers, to
+charts' own numbers, to
 [tests/test_bollinger_kelly.py](tests/test_bollinger_kelly.py) for the Kelly
 section's, or to
 [tests/test_bollinger_whiteboard.py](tests/test_bollinger_whiteboard.py) for
@@ -5462,7 +5462,7 @@ seventh.
    opposite orders, so they still differ by less than 1e-13.
 6. That the hedge ratio changes on all 1,479 steps between the 1,480 days, so a
    held unit's GLD leg is resized every day.
-7. The figure's own lines and labels.
+7. The two charts' own lines and labels.
 
 `TestThePostQuotesThePins` in
 [tests/test_bollinger.py](tests/test_bollinger.py) reads one copy of each
@@ -5477,23 +5477,27 @@ comment, that comment's APR as 10.8 percent, and the book's about 10.9 percent
 and about 0.59 are not read, and
 [tests/test_price_spread.py](tests/test_price_spread.py) holds them.
 
-Its one figure is drawn from the committed file by
+Its two charts are drawn from the committed file by
 [src/chan/bollinger_figures.py](src/chan/bollinger_figures.py), which reads it
 through the same `read_sources` and `example_three_two` as
-`python -m chan.bollinger`, scale-break guard included. It draws three panels
-on one date axis, for Lessons 1 to 4.
+`python -m chan.bollinger`, scale-break guard included. The first draws three
+panels on one date axis, for Lessons 1 to 4.
 
 1. The 20-day z-score, with the band's lines at −1, 0 and 1.
 2. The units held, −1, 0 or 1.
 3. The band's cumulative return, the book's Figure 3.3, beside the linear
    rule's, with the band divided by n dashed as a diagnostic.
 
+The second draws each rule's drawdown on every day for Lesson 2, with a dot at
+each trough and a bar under each rule's longest spell below a high. The one
+command redraws both.
+
 ```bash
 uv run python -m chan.bollinger_figures
 ```
 
 [tests/test_bollinger_figures.py](tests/test_bollinger_figures.py) holds what
-it draws rather than its bytes, for the reason given above for the regime map.
+each draws rather than its bytes, for the reason given above for the regime map.
 
 The post also carries two looping whiteboard sketches, drawn by
 [src/chan/bollinger_whiteboard.py](src/chan/bollinger_whiteboard.py) on the
