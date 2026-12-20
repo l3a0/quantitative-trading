@@ -143,14 +143,21 @@ class TestThePanels:
         ticks = axes["returns"].xaxis.get_major_locator()()
         assert [num2date(t).year for t in ticks] == list(range(2006, 2013)), SPEC
 
-    def test_the_title_carries_the_exploratory_label(self, figure) -> None:
+    def test_the_title_states_the_finding(self, figure) -> None:
         assert figure._suptitle.get_text() == (
-            "Exploratory: Example 3.2 redrawn on Chan's own GLD and USO closes"
+            "The band enters at ±1, exits at 0, and ends above the linear rule"
         )
 
-    def test_the_note_names_the_file_the_window_and_the_hindsight(self, figure) -> None:
+    def test_the_finding_the_title_states_holds(self, result) -> None:
+        """The thresholds are the rule's, and the band's last cumulative return is the
+        higher of the two."""
+        assert (bollinger.ENTRY_ZSCORE, bollinger.EXIT_ZSCORE) == (1, 0)
+        assert cumulative_return(result.bollinger)[-1] > cumulative_return(result.linear)[-1]
+
+    def test_the_note_names_the_file_the_window_the_hindsight_and_the_label(self, figure) -> None:
         assert [t.get_text() for t in figure.texts if t is not figure._suptitle] == [
-            "Example 3.2 of Algorithmic Trading, 2006-05-24 to 2012-04-09, the 1,480 days left "
+            "Exploratory. Example 3.2 of Algorithmic Trading, 2006-05-24 to 2012-04-09, the 1,480 "
+            "days left "
             "once the first 20 are dropped.\nPrices from inputData_ETF.mat, saved 2012-04-10. "
             "Chan's 20-day lookback was chosen with hindsight, so every figure is in-sample."
         ], SPEC
@@ -573,8 +580,18 @@ class TestTheDrawdownChart:
         ticks = drawn.xaxis.get_major_locator()()
         assert [num2date(t).year for t in ticks] == list(range(2006, 2013)), SPEC
 
-    def test_the_title_and_note_are_the_first_charts(self, drawdown, figure) -> None:
-        assert drawdown._suptitle.get_text() == figure._suptitle.get_text()
+    def test_the_title_states_the_finding(self, drawdown) -> None:
+        assert drawdown._suptitle.get_text() == (
+            "The band falls less far than the linear rule and recovers sooner"
+        )
+
+    def test_the_finding_the_title_states_holds(self, result) -> None:
+        """Less far is a shallower deepest drawdown, and sooner is a shorter longest spell."""
+        band, linear = underwater(result.bollinger), underwater(result.linear)
+        assert band.drawdown.min() > linear.drawdown.min()
+        assert band.last - band.first < linear.last - linear.first
+
+    def test_the_note_is_the_first_charts(self, drawdown, figure) -> None:
         assert [t.get_text() for t in drawdown.texts if t is not drawdown._suptitle] == [
             t.get_text() for t in figure.texts if t is not figure._suptitle
         ]

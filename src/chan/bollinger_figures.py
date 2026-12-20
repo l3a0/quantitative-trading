@@ -65,6 +65,13 @@ from chan.vintage import VintageEntry, VintageUnavailable
 BOLLINGER_FIGURE = "bollinger_band.png"
 DRAWDOWN_FIGURE = "bollinger_drawdown.png"
 
+#: Each chart's title, which says what the chart shows. The exploratory label sits in
+#: the note at the foot of each chart.
+BOLLINGER_TITLE = (
+    f"The band enters at ±{ENTRY_ZSCORE}, exits at {EXIT_ZSCORE}, and ends above the linear rule"
+)
+DRAWDOWN_TITLE = "The band falls less far than the linear rule and recovers sooner"
+
 #: Each run's line on the bottom panel: its gid, label, colour, dash and width.
 RUNS = (
     ("bollinger", "the band, bollinger.m", GOOD, "-", 1.7),
@@ -227,18 +234,19 @@ def make_bollinger_figure(
     return_ax.xaxis.set_major_locator(YearLocator())
     return_ax.xaxis.set_major_formatter(DateFormatter("%Y"))
 
-    _note(fig, members, days)
+    _note(fig, BOLLINGER_TITLE, members, days)
     fig.tight_layout(rect=(0, 0.05, 1, 0.975))
     return _save(fig, out, BOLLINGER_FIGURE)
 
 
-def _note(fig: Figure, members: list[VintageEntry], days: pd.DatetimeIndex) -> None:
-    """The title and the note both charts carry: the label, the window and the file."""
+def _note(fig: Figure, title: str, members: list[VintageEntry], days: pd.DatetimeIndex) -> None:
+    """A chart's title, and the note both charts carry: the window and the file."""
     saved = sorted({m.obtained for m in members})
     _title(
         fig,
-        "Exploratory: Example 3.2 redrawn on Chan's own GLD and USO closes",
-        f"Example 3.2 of Algorithmic Trading, {days[0].date()} to {days[-1].date()}, the "
+        title,
+        f"Exploratory. Example 3.2 of Algorithmic Trading, {days[0].date()} to "
+        f"{days[-1].date()}, the "
         f"{len(days):,} days left once the first {LOOKBACK} are dropped.\n"
         f"Prices from {SOURCE_FILE}, saved {', '.join(saved)}. Chan's {LOOKBACK}-day lookback "
         "was chosen with hindsight, so every figure is in-sample.",
@@ -315,7 +323,7 @@ def make_drawdown_figure(
     ax.set_xlim(days[0], days[-1])
     ax.xaxis.set_major_locator(YearLocator())
     ax.xaxis.set_major_formatter(DateFormatter("%Y"))
-    _note(fig, members, days)
+    _note(fig, DRAWDOWN_TITLE, members, days)
     fig.tight_layout(rect=(0, 0.09, 1, 0.96))
     return _save(fig, out, DRAWDOWN_FIGURE)
 
