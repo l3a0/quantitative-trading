@@ -941,6 +941,32 @@ class TestThePostQuotesThePins:
             "band holds a unit."
         ) in self.text
 
+    def test_a_turn_to_the_other_side(self, result: ExampleThreeTwo) -> None:
+        band = result.bollinger
+        units, days = band.units, band.signal.days
+        turns = np.flatnonzero(np.abs(np.diff(units)) == 2) + 1
+        day = turns[0]
+        # The sketch draws the sixteen days from 2006-07-27 and rings the twelfth.
+        assert day - days.get_loc("2006-07-27") == 11
+        assert (units[day - 1], units[day]) == (1, -1)
+        uso = 100
+        before, after = (round(uso * band.signal.hedge[i]) for i in (day - 1, day))
+        assert (
+            f"On {days[day].date()}, the day the sketch below rings, the band turned from long to "
+            f"short. With a unit of {uso} USO shares, it held {uso} USO long and {before} GLD "
+            f"short after the close before. It wanted {uso} USO short and {after} GLD long, so "
+            "the orders were:"
+        ) in self.text
+        assert (
+            f"- **USO:** sell {2 * uso} shares. The first {uso} close the long, and the next "
+            f"{uso} open a short,"
+        ) in self.text
+        assert (
+            f"- **GLD:** buy {before + after} shares. The first {before} close the short, and the "
+            f"next {after} open a long."
+        ) in self.text
+        assert f"Chan’s file has {len(turns)} such turns in {len(units):,} days." in self.text
+
     def test_the_size_the_cap_bounds(self, result: ExampleThreeTwo) -> None:
         band = result.bollinger
         assert set(np.unique(band.units)) == {-1.0, 0.0, 1.0}
