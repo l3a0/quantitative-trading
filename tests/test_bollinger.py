@@ -952,7 +952,7 @@ class TestThePostQuotesThePins:
         uso = 100
         before, after = (round(uso * band.signal.hedge[i]) for i in (day - 1, day))
         assert (
-            f"On {days[day].date()}, the day the sketch below rings, the band turned from long to "
+            f"On {days[day].date()}, the day the sketch above rings, the band turned from long to "
             f"short. With a unit of {uso} USO shares, it held {uso} USO long and {before} GLD "
             f"short after the close before. It wanted {uso} USO short and {after} GLD long, so "
             "the orders were:"
