@@ -52,7 +52,7 @@ Like Example 3.1, the script throws away its first 20 days, the window the first
 
 This repository transcribed the script from a public copy of Chan’s code, [ericnberwick/EpchanPreview](https://github.com/ericnberwick/EpchanPreview) at commit `e4bc46f`. A second public copy holds the same `bollinger.m` and `fillMissingData.m`, byte for byte.
 
-## Lesson 1: both figures match to six digits, and the book rounds them correctly
+## Lesson 1: the APR and the Sharpe ratio match to six digits, and the book rounds them correctly
 
 `bollinger.m` records the two figures it prints, to six decimals, in a comment just under the line that prints them. The table below sets the computed figures beside that comment and beside the book.
 
@@ -155,7 +155,7 @@ On p. 112 Chan adds that a shorter lookback and smaller thresholds bring “more
 
 ## Lesson 5: an exact reproduction checks the arithmetic, not the edge
 
-That both figures match to six digits says the code, the data and the script’s comment agree. It says nothing about whether the band pays, for four reasons.
+That the APR and the Sharpe ratio match to six digits says the code, the data and the script’s comment agree. It says nothing about whether the band pays, for four reasons.
 
 1. **Nothing shows the parameters were fixed before these days were seen.** On p. 112 Chan calls the entry threshold “a free parameter to be optimized in a training set”, and says the lookback “can be a free parameter to be optimized, or it can be set equal to the half-life of mean reversion”. The half-life is how long the spread takes, on average, to close half of its distance from its mean. On p. 114 Chan sets the thresholds at 1 and 0 without saying how they were chosen. The 20-day lookback is the one Chan says on p. 108 was set with “the benefit of hindsight”.
 2. **No cost is charged.** The band trades less often than the linear rule, but Lesson 4 shows it still resizes its GLD leg on every day it holds a unit.
