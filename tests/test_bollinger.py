@@ -57,6 +57,7 @@ from chan.bollinger import (
     band_units,
     bollinger_band,
     example_three_two,
+    in_whole_shares,
     main,
     run,
     traded_later,
@@ -73,6 +74,8 @@ from chan.price_spread import (
     LOOKBACK,
     SCRIPT_PRICE_SPREAD,
     SOURCE_FILE,
+    X_SYMBOL,
+    Y_SYMBOL,
     read_sources,
     zscore,
 )
@@ -510,6 +513,62 @@ class TestTradedLater:
             traded_later(result.bollinger, closes=0)
 
 
+class TestInWholeShares:
+    """The band with GLD rounded to whole shares, an exploratory check on the rounding.
+
+    Five sizes of unit were tried on the sample the rule was already run on, before costs, so
+    the check says how much rounding moves the figures and not which size is best.
+    """
+
+    @pytest.mark.parametrize(
+        ("y_shares", "apr", "sharpe"),
+        [
+            (1, "0.303890", "1.166332"),
+            (10, "0.185074", "0.988697"),
+            (38, "0.179456", "0.970705"),
+            (100, "0.178020", "0.963912"),
+            (1000, "0.178250", "0.964729"),
+        ],
+    )
+    def test_the_figures_at_each_size(
+        self, result: ExampleThreeTwo, y_shares: int, apr: str, sharpe: str
+    ) -> None:
+        rounded = in_whole_shares(result.bollinger, y_shares)
+        assert (f"{rounded.apr:f}", f"{rounded.sharpe:f}") == (apr, sharpe), SPEC
+
+    def test_every_leg_is_whole_and_within_half_a_share(self, result: ExampleThreeTwo) -> None:
+        band = result.bollinger
+        shares = in_whole_shares(band, 38).positions / band.signal.prices
+        np.testing.assert_allclose(shares, np.round(shares), atol=1e-9)
+        exact = 38 * band.positions / band.signal.prices
+        np.testing.assert_allclose(shares[:, 1], exact[:, 1], atol=1e-9)
+        gap = np.abs(shares[:, 0] - exact[:, 0]).max()
+        assert 0.4 < gap <= 0.5 + 1e-9
+
+    def test_one_share_holds_no_gld_on_685_of_the_1146_held_days(
+        self, result: ExampleThreeTwo
+    ) -> None:
+        band = result.bollinger
+        held = band.units != 0
+        no_gld = in_whole_shares(band, 1).positions[:, 0] == 0
+        assert (int((held & no_gld).sum()), int(held.sum())) == (685, 1146), SPEC
+        np.testing.assert_array_equal(held & no_gld, held & (np.abs(band.signal.hedge) < 0.5))
+
+    @pytest.mark.parametrize("y_shares", [0, -1, 1.5])
+    def test_a_size_that_is_not_whole_or_is_below_one_is_refused(
+        self, result: ExampleThreeTwo, y_shares: float
+    ) -> None:
+        with pytest.raises(ValueError, match="whole number"):
+            in_whole_shares(result.bollinger, y_shares)
+
+    def test_a_run_with_no_hedge_ratio_is_refused(self, sources) -> None:
+        _, closes = sources
+        x, y = closes[X_SYMBOL].to_numpy(dtype=float), closes[Y_SYMBOL].to_numpy(dtype=float)
+        run_, _ = bollinger_band(price_spread.ratio(closes.index, x, y))
+        with pytest.raises(ValueError, match="hedge ratio"):
+            in_whole_shares(run_, 38)
+
+
 class TestWhatMovesNothing:
     def test_lag_padding_with_0_or_nan_gives_the_same_returns(self, sources, result) -> None:
         """Neither mirror holds ``lag.m``. A NaN pad makes the first row's return NaN, and
@@ -850,6 +909,36 @@ class TestThePostQuotesThePins:
             f"the yearly return is {year} times the daily average, or {yearly * 100:.2f} percent, "
             f"and the yearly standard deviation is √{year} times the daily one, or "
             f"{deviation * 100:.2f} percent. Their ratio is the same {yearly / deviation:.2f}."
+        ) in self.text
+
+    def test_lesson_4_s_whole_shares(self, result: ExampleThreeTwo) -> None:
+        band = result.bollinger
+        day = band.signal.days.get_loc("2008-05-21")
+        hedge = band.signal.hedge[day]
+        x, y = band.signal.prices[day]
+        assert f"On {band.signal.days[day].date()} it was {hedge:.4f}. An account" in self.text
+        one, some = round(hedge), round(38 * hedge)
+        assert (
+            f"the GLD leg rounds from {hedge:.2f} shares to {one}, which is off by "
+            f"{abs(one / hedge - 1) * 100:.0f} percent."
+        ) in self.text
+        assert (
+            f"it rounds from {38 * hedge:.2f} shares to {some}, which is off by "
+            f"{abs(some / (38 * hedge) - 1) * 100:.1f} percent. That bundle’s gross value was "
+            f"\\${38 * y + some * x:,.0f}"
+        ) in self.text
+        rows = [("Not rounded", band)]
+        rows += [(f"{size:,}", in_whole_shares(band, size)) for size in (1000, 100, 38, 10, 1)]
+        table = " \\\\\n".join(
+            f"\\text{{{label}}} & {run_.apr * 100:.1f}\\% & {run_.sharpe:.2f}"
+            for label, run_ in rows
+        )
+        assert f"\\hline\n{table}\n\\end{{array}}" in self.text
+        held = band.units != 0
+        no_gld = in_whole_shares(band, 1).positions[:, 0] == 0
+        assert (
+            f"that happens on {int((held & no_gld).sum())} of the {int(held.sum()):,} days the "
+            "band holds a unit."
         ) in self.text
 
     def test_the_size_the_cap_bounds(self, result: ExampleThreeTwo) -> None:

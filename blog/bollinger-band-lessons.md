@@ -10,7 +10,7 @@ That post’s rule, called the **linear rule** here, holds a number of units equ
 
 Ernest Chan’s second book, *Algorithmic Trading*, offers the **Bollinger band**, a rule for practical trading on the same z-score (Chan, 2013, Kindle edition, p. 112). The rule is named for a band drawn a set number of standard deviations either side of the spread’s moving average, and this post calls the rule itself the band. It opens a position only when the spread moves beyond an edge of that drawn band, the **entry threshold**. It closes the position when the spread crosses a second threshold, which Example 3.2 sets at the average. At any time it holds “either zero or one unit (long or short) invested”, which Chan says makes it “very easy to allocate capital to this strategy or to manage its risk”.
 
-The reason is the cap. The band only ever holds −1, 0 or 1 unit. The z-score decides when it trades and never how much, unlike the linear rule, whose units grow with the z-score. On 2008-05-21, for example, the z-score was −2.70 and the band held one unit. At a z-score of −1.50 it would have held the same one unit. That unit’s gross value, the dollar size of its two legs added together, was \$261. So the capital to set aside is one unit’s gross value, and the worst loss to plan for is one unit’s gross value. That value still moves with the prices and the hedge ratio, so “very easy” means bounded rather than fixed.
+The reason is the cap. The band only ever holds −1, 0 or 1 unit. The z-score decides when it trades and never how much, unlike the linear rule, whose units grow with the z-score. On 2008-05-21, for example, the z-score was −2.70 and the band held one unit. At a z-score of −1.50 it would have held the same one unit. That unit’s gross value, the dollar size of its two legs added together, was \$261. So the capital to set aside is one unit’s gross value, and the worst loss to plan for is one unit’s gross value. That value still moves with the prices and the hedge ratio, so “very easy” means bounded rather than fixed. Lesson 4 shows what a unit looks like in whole shares.
 
 His Example 3.2 trades the GLD and USO spread with that band and reports an **APR** of 17.8 percent and a **Sharpe ratio** of 0.96, “quite an improvement from the linear mean reversal strategy” (Chan, 2013, p. 114). The APR is the compounded annual return. The Sharpe ratio divides the average daily return by its standard deviation and scales it to a year, so it measures return per unit of risk.
 
@@ -214,6 +214,31 @@ Position changes are also far rarer. The band’s units change on 162 days, agai
 The count of 162 understates how much the band trades. One unit holds −h shares of GLD for each share of USO, and h is refitted every day. So a held unit’s GLD leg is resized every day, even on a day the unit count stands still. The reproduction charges neither rule a cost for any of it.
 
 On p. 112 Chan adds that a shorter lookback and smaller thresholds bring “more round trip trades and generally higher profits”. Nothing here tests that sentence. It would take a search over lookbacks and thresholds, followed by a check of its findings on data the search had not seen.
+
+### One unit in whole shares
+
+The backtest’s unit is one share of USO and −h shares of GLD, and h is rarely a whole number. On 2008-05-21 it was 1.6633. An account that trades only whole shares cannot hold 1.6633 shares of GLD.
+
+The answer is a bigger unit. A unit is a bundle in a fixed proportion, and −1, 0 or 1 says only whether the bundle is held short, not at all or long. Multiplying both legs by the same number keeps the proportion, and the larger the number, the less rounding to whole shares distorts it.
+
+- **With one share of USO**, the GLD leg rounds from 1.66 shares to 2, which is off by 20 percent.
+- **With 38 shares of USO**, it rounds from 63.21 shares to 63, which is off by 0.3 percent. That bundle’s gross value was \$9,909, so it is about what an account setting aside \$10,000 would have traded that day.
+
+The table below reruns the band with a fixed number of USO shares in each unit and the GLD leg rounded to whole shares every day. The top row is the backtest as Chan wrote it, with nothing rounded.
+
+```math
+\small\begin{array}{l|r|r}
+\text{USO shares} & \text{APR} & \text{Sharpe ratio} \\ \hline
+\text{Not rounded} & 17.8\% & 0.96 \\
+\text{1,000} & 17.8\% & 0.96 \\
+\text{100} & 17.8\% & 0.96 \\
+\text{38} & 17.9\% & 0.97 \\
+\text{10} & 18.5\% & 0.99 \\
+\text{1} & 30.4\% & 1.17
+\end{array}
+```
+
+At 38 shares or more, rounding hardly moves either figure. The one-share row looks best because it is a different trade. Its GLD leg rounds to zero whenever the hedge ratio is below 0.5 in size, and that happens on 685 of the 1,146 days the band holds a unit. On those days it holds USO alone, with no hedge. Like everything else here, the rerun is exploratory and charges no costs, so it shows how little rounding matters at a moderate size and not which size is best.
 
 ## Lesson 5: an exact reproduction checks the arithmetic, not the edge
 

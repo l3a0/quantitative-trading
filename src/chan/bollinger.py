@@ -197,6 +197,27 @@ def traded_later(run_: Run, closes: int = 1) -> Run:
     return Run(signal, units, later, daily_returns(later, signal.prices))
 
 
+def in_whole_shares(run_: Run, y_shares: int) -> Run:
+    """``run_`` with a unit of ``y_shares`` USO shares and GLD rounded to whole shares, an
+    exploratory check on the rounding.
+
+    ``bollinger.m`` holds ``−h`` GLD shares for each USO share, which is rarely a whole
+    number. Here each unit holds ``y_shares`` of USO and ``−h·y_shares`` of GLD rounded to
+    the nearest whole share every day, as an account that cannot hold part of a share would.
+    Chan's script does not do this and the book reports no such figure.
+    """
+    if y_shares != int(y_shares) or y_shares < 1:
+        raise ValueError("in_whole_shares takes a whole number of at least one USO share")
+    signal = run_.signal
+    if signal.hedge is None:
+        raise ValueError("in_whole_shares takes a run on a spread with a hedge ratio")
+    shares = np.column_stack(
+        [np.round(-run_.units * y_shares * signal.hedge), run_.units * y_shares]
+    )
+    positions = shares * signal.prices
+    return Run(signal, run_.units, positions, daily_returns(positions, signal.prices))
+
+
 def example_three_two(closes: pd.DataFrame, lookback: int = LOOKBACK) -> ExampleThreeTwo:
     """Run ``bollinger.m`` on a frame holding GLD and USO, and ``PriceSpread.m`` beside it."""
     x = closes[X_SYMBOL].to_numpy(dtype=float)
