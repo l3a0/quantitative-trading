@@ -181,7 +181,7 @@ S_t &= 19\,\left(\sigma^{(n-1)}_t\right)^2 \\
 \end{aligned}
 ```
 
-Over 20 days, the standard deviation with divisor `n` equals the one with divisor `n − 1` multiplied by `√(19/20)`. A z-score divides by the standard deviation, so every z-score built with divisor n is the one built with n − 1 multiplied by √(20/19). The fraction turns over because the standard deviation is the denominator. The numerator, `dₜ`, is the spread’s distance from its 20-day average, and it is the same under both divisors. Dividing by a product is dividing by each factor in turn. With z⁽ⁿ⁾ₜ and z⁽ⁿ⁻¹⁾ₜ for day t’s z-score with each divisor:
+Over 20 days, the standard deviation with divisor `n` equals the one with divisor `n − 1` multiplied by `√(19/20)`. A z-score divides by the standard deviation, so every z-score built with divisor `n` is the one built with `n − 1` multiplied by `√(20/19)`. The fraction turns over because the standard deviation is the denominator. The numerator, `dₜ`, is the spread’s distance from its 20-day average, and it is the same under both divisors. Dividing by a product is dividing by each factor in turn. With `z⁽ⁿ⁾ₜ` and `z⁽ⁿ⁻¹⁾ₜ` for day `t`’s z-score with each divisor:
 
 ```math
 \begin{aligned}

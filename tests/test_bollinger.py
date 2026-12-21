@@ -1034,8 +1034,8 @@ class TestThePostQuotesThePins:
             f"`n − 1` multiplied by `√({n - 1}/{n})`."
         ) in self.text
         assert (
-            "so every z-score built with divisor n is the one built with n − 1 multiplied by "
-            f"√({n}/{n - 1})."
+            "so every z-score built with divisor `n` is the one built with `n − 1` multiplied by "
+            f"`√({n}/{n - 1})`."
         ) in self.text
         assert (
             f"&= \\frac{{\\sqrt{{{n}}}}}{{\\sqrt{{{n - 1}}}}}\\; z^{{(n-1)}}_t \\\\\n"
