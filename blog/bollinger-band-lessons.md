@@ -167,14 +167,17 @@ The chart below draws both rules’ drawdowns on every day.
 
 Lesson 5 of [the Example 3.1 post](https://github.com/l3a0/quantitative-trading/blob/main/blog/price-spread-ratio-lessons.md) pointed ahead to this example. A choice of helper that left Example 3.1’s figures unchanged can move Example 3.2’s. Among the helper functions Chan’s code includes for a standard deviation, two compute it over the last n days, and Example 3.2 sets n to 20, the same lookback its hedge ratio uses. A standard deviation over n days adds up each day’s squared distance from the average, divides that sum by a number called the divisor, and takes the square root. The plain `movingStd` uses a divisor of n − 1, and `smartMovingStd`, which skips missing values, uses n.
 
-Both divisors divide the same sum. Here t counts trading days, and each day’s figures come from a window of 20 closes, day t and the 19 trading days before it. Write Sₜ for the sum of those 20 days’ squared distances from their average, and σ⁽ⁿ⁾ₜ and σ⁽ⁿ⁻¹⁾ₜ for day t’s standard deviation with each divisor. Squaring the second definition gives Sₜ = 19 (σ⁽ⁿ⁻¹⁾ₜ)², and putting that into the first leaves only the divisors.
+Both divisors divide the same sum. Here t counts trading days, and each day’s figures come from a window of 20 closes, day t and the 19 trading days before it. Write yₜ for the spread on day t, ȳₜ for its average over day t’s window, Sₜ for the sum of the window’s squared distances from that average, and σ⁽ⁿ⁾ₜ and σ⁽ⁿ⁻¹⁾ₜ for day t’s standard deviation with each divisor.
 
 ```math
 \begin{aligned}
+S_t &= \sum_{k=0}^{19} \left(y_{t-k} - \bar{y}_t\right)^2 \\
 \sigma^{(n)}_t &= \sqrt{S_t/20} \\
 \sigma^{(n-1)}_t &= \sqrt{S_t/19} \\
-\sigma^{(n)}_t &= \sqrt{\tfrac{19\,(\sigma^{(n-1)}_t)^2}{20}}
- = \sqrt{\tfrac{19}{20}}\;\sigma^{(n-1)}_t
+\left(\sigma^{(n-1)}_t\right)^2 &= S_t/19 \\
+S_t &= 19\,\left(\sigma^{(n-1)}_t\right)^2 \\
+\sigma^{(n)}_t &= \sqrt{\tfrac{19\,\left(\sigma^{(n-1)}_t\right)^2}{20}} \\
+ &= \sqrt{\tfrac{19}{20}}\;\sigma^{(n-1)}_t
 \end{aligned}
 ```
 
