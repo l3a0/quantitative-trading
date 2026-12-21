@@ -1030,15 +1030,16 @@ class TestThePostQuotesThePins:
     def test_lesson_3_s_divisor(self, result: ExampleThreeTwo, by_n: ExampleThreeTwo) -> None:
         n = LOOKBACK
         assert (
-            f"Over {n} days, the standard deviation with divisor n equals the one with divisor "
-            f"n − 1 multiplied by √({n - 1}/{n})."
+            f"Over {n} days, the standard deviation with divisor `n` equals the one with divisor "
+            f"`n − 1` multiplied by `√({n - 1}/{n})`."
         ) in self.text
         assert (
             "so every z-score built with divisor n is the one built with n − 1 multiplied by "
             f"√({n}/{n - 1})."
         ) in self.text
         assert (
-            f"&= \\sqrt{{\\tfrac{{{n}}}{{{n - 1}}}}}\\; z^{{(n-1)}}_t "
+            f"&= \\frac{{\\sqrt{{{n}}}}}{{\\sqrt{{{n - 1}}}}}\\; z^{{(n-1)}}_t \\\\\n"
+            f" &= \\sqrt{{\\tfrac{{{n}}}{{{n - 1}}}}}\\; z^{{(n-1)}}_t "
             f"\\approx {np.sqrt(n / (n - 1)):.4f}\\, z"
         ) in self.text
 
