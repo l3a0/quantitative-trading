@@ -878,36 +878,36 @@ class TestThePostQuotesThePins:
         # The two equations as the post writes them, against what the run computes.
         assert growth ** (year / days) - 1 == pytest.approx(band.apr, abs=1e-12), SPEC
         assert np.sqrt(year) * mean / deviation == pytest.approx(band.sharpe, abs=1e-12), SPEC
-        assert f"N is the number of days, {days:,} on Chan’s file" in self.text
+        assert f"`N` is the number of days, {days:,} on Chan’s file" in self.text
         assert f"The script takes a year as {year} trading days." in self.text
         assert f"(1 + r_t) \\right)^{{{year}/N}} - 1" in self.text
         assert f"\\text{{Sharpe}} &= \\sqrt{{{year}}} \\cdot \\frac{{\\bar{{r}}}}{{s}}" in self.text
         assert "s &= \\sqrt{\\frac{1}{N-1} \\sum_{t=1}^{N} (r_t - \\bar{r})^2}" in self.text
         assert (
             f"\\$1 grows to \\${growth:.4f} over the {days:,} days, which is about "
-            f"{days / year:.2f} years. Raising {growth:.4f} to the power {year}/{days} and "
+            f"{days / year:.2f} years. Raising {growth:.4f} to the power `{year}/{days}` and "
             f"subtracting 1 gives {band.apr:.3f}, the {band.apr:.1%}".replace("%", " percent.")
         ) in self.text
         assert (
             f"the daily returns average {mean * 100:.4f} percent, and their standard deviation is "
             f"{deviation * 100:.4f} percent. The first divided by the second is "
-            f"{mean / deviation:.4f}, and multiplying by √{year}, about {np.sqrt(year):.2f}, gives "
-            f"{band.sharpe:.2f}."
+            f"{mean / deviation:.4f}, and multiplying by `√{year}`, about "
+            f"{np.sqrt(year):.2f}, gives {band.sharpe:.2f}."
         ) in self.text
 
     def test_the_square_root_of_a_year(self, result: ExampleThreeTwo) -> None:
         daily, year = result.bollinger.daily, TRADING_DAYS
         yearly, deviation = year * daily.mean(), np.sqrt(year) * daily.std(ddof=1)
         assert yearly / deviation == pytest.approx(result.bollinger.sharpe, abs=1e-12), SPEC
-        assert f"### Why the Sharpe ratio multiplies by √{year}\n" in self.text
+        assert f"### Why the Sharpe ratio multiplies by `√{year}`\n" in self.text
         assert f"\\text{{yearly return}} &= {year} \\cdot \\bar{{r}}" in self.text
         assert f"&= \\sqrt{{{year} \\cdot s^2}} \\\\\n&= \\sqrt{{{year}}} \\cdot s\n" in self.text
         assert (
-            f"leaves {year}/√{year} in front of r̄/s, and that fraction equals √{year}."
+            f"leaves `{year}/√{year}` in front of `r̄/s`, and that fraction equals `√{year}`."
         ) in self.text
         assert (
             f"the yearly return is {year} times the daily average, or {yearly * 100:.2f} percent, "
-            f"and the yearly standard deviation is √{year} times the daily one, or "
+            f"and the yearly standard deviation is `√{year}` times the daily one, or "
             f"{deviation * 100:.2f} percent. Their ratio is the same {yearly / deviation:.2f}."
         ) in self.text
 

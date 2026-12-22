@@ -16,17 +16,17 @@ His Example 3.2 trades the GLD and USO spread with that band and reports an **AP
 
 ### How the APR and the Sharpe ratio are computed
 
-Both figures start from the daily returns. Write rₜ for day t’s return, which is that day’s profit divided by the gross dollars held at the previous close. N is the number of days, 1,480 on Chan’s file, and a day with no position counts as a return of zero. The script takes a year as 252 trading days.
+Both figures start from the daily returns. Write `rₜ` for day `t`’s return, which is that day’s profit divided by the gross dollars held at the previous close. `N` is the number of days, 1,480 on Chan’s file, and a day with no position counts as a return of zero. The script takes a year as 252 trading days.
 
-The APR multiplies the daily growth factors, 1 + rₜ, into the total growth, then rescales that growth to one year.
+The APR multiplies the daily growth factors, `1 + rₜ`, into the total growth, then rescales that growth to one year.
 
 ```math
 \text{APR} = \left( \prod_{t=1}^{N} (1 + r_t) \right)^{252/N} - 1
 ```
 
-On Chan’s file, \$1 grows to \$2.6205 over the 1,480 days, which is about 5.87 years. Raising 2.6205 to the power 252/1480 and subtracting 1 gives 0.178, the 17.8 percent.
+On Chan’s file, \$1 grows to \$2.6205 over the 1,480 days, which is about 5.87 years. Raising 2.6205 to the power `252/1480` and subtracting 1 gives 0.178, the 17.8 percent.
 
-The Sharpe ratio divides the average daily return, r̄, by the standard deviation of the daily returns, s, then multiplies by √252.
+The Sharpe ratio divides the average daily return, `r̄`, by the standard deviation of the daily returns, `s`, then multiplies by `√252`.
 
 ```math
 \begin{aligned}
@@ -36,13 +36,13 @@ s &= \sqrt{\frac{1}{N-1} \sum_{t=1}^{N} (r_t - \bar{r})^2}
 \end{aligned}
 ```
 
-On Chan’s file, the daily returns average 0.0721 percent, and their standard deviation is 1.1872 percent. The first divided by the second is 0.0608, and multiplying by √252, about 15.87, gives 0.96.
+On Chan’s file, the daily returns average 0.0721 percent, and their standard deviation is 1.1872 percent. The first divided by the second is 0.0608, and multiplying by `√252`, about 15.87, gives 0.96.
 
 The usual Sharpe ratio first subtracts the risk-free rate, such as the return on a Treasury bill, from the average return. Chan’s script subtracts nothing, so neither does any Sharpe ratio in this post.
 
-### Why the Sharpe ratio multiplies by √252
+### Why the Sharpe ratio multiplies by `√252`
 
-The √252 turns a ratio of daily figures into a ratio of yearly ones. It takes two steps. The first is a claim about the returns, and it can fail. The second is algebra, and it always holds.
+The `√252` turns a ratio of daily figures into a ratio of yearly ones. It takes two steps. The first is a claim about the returns, and it can fail. The second is algebra, and it always holds.
 
 **Adding up a year.** Over 252 days the average return adds up 252 times. The variance, which is the square of the standard deviation, also adds up 252 times, as long as the daily returns are uncorrelated with each other. That is **Bienaymé’s identity**, which says the variance of a sum of uncorrelated variables is the sum of their variances. The yearly standard deviation is the square root of the yearly variance:
 
@@ -54,25 +54,25 @@ The √252 turns a ratio of daily figures into a ratio of yearly ones. It takes 
 \end{aligned}
 ```
 
-So the standard deviation grows by only √252. In finance this is called the **square-root-of-time rule**.
+So the standard deviation grows by only `√252`. In finance this is called the **square-root-of-time rule**.
 
-**Dividing the two.** The yearly return over the yearly standard deviation leaves 252/√252 in front of r̄/s, and that fraction equals √252. The same holds for every positive number x. Its square root is defined as the positive number that gives x when multiplied by itself, so x = √x · √x, and one copy cancels:
+**Dividing the two.** The yearly return over the yearly standard deviation leaves `252/√252` in front of `r̄/s`, and that fraction equals `√252`. The same holds for every positive number `x`. Its square root is defined as the positive number that gives `x` when multiplied by itself, so `x = √x · √x`, and one copy cancels:
 
 ```math
 \frac{x}{\sqrt{x}} = \frac{\sqrt{x} \cdot \sqrt{x}}{\sqrt{x}} = \sqrt{x}
 ```
 
-For example, 9/√9 = 9/3 = 3, which is √9. The result has no name of its own. It is also a case of the quotient rule for exponents, which subtracts the exponents when one power of a number is divided by another:
+For example, `9/√9 = 9/3 = 3`, which is `√9`. The result has no name of its own. It is also a case of the quotient rule for exponents, which subtracts the exponents when one power of a number is divided by another:
 
 ```math
 \frac{x^{1}}{x^{1/2}} = x^{1 - 1/2} = x^{1/2}
 ```
 
-It needs the same number above the line and under the root. For example, 100/√25 is 20, while √25 is 5. At x = 0 the fraction is 0/0, which is undefined.
+It needs the same number above the line and under the root. For example, `100/√25` is 20, while `√25` is 5. At `x = 0` the fraction is `0/0`, which is undefined.
 
-On Chan’s file, the yearly return is 252 times the daily average, or 18.18 percent, and the yearly standard deviation is √252 times the daily one, or 18.85 percent. Their ratio is the same 0.96.
+On Chan’s file, the yearly return is 252 times the daily average, or 18.18 percent, and the yearly standard deviation is `√252` times the daily one, or 18.85 percent. Their ratio is the same 0.96.
 
-**When the first step fails.** If the daily returns are correlated with each other, their variances no longer simply add, and √252 misstates the yearly figure. For a positive Sharpe ratio, correlations that are positive on balance make the √252 figure too high, and correlations that are negative on balance make it too low. The reproduction follows Chan’s script and does not test for this.
+**When the first step fails.** If the daily returns are correlated with each other, their variances no longer simply add, and `√252` misstates the yearly figure. For a positive Sharpe ratio, correlations that are positive on balance make the `√252` figure too high, and correlations that are negative on balance make it too low. The reproduction follows Chan’s script and does not test for this.
 
 ### What the reproduction found
 
@@ -142,7 +142,7 @@ The chart below redraws the band. The top panel is the z-score it trades on, wit
 
 ![Three charts stacked on one shared date axis from May 2006 to April 2012. The top chart is the 20-day z-score of the price spread USO minus h times GLD. It swings back and forth across dashed red lines at −1 and 1 and a solid line at 0, reaching beyond both dashed lines many times a year. The middle chart is the units held, a step line that moves between short −1, flat 0 and long 1. Its heading says the band is short on 547 days, flat on 334 and long on 599, and that its units change on 162 days where the linear rule’s change on 1,460. The bottom chart is the compounded cumulative return of three runs, unlevered and before costs. The band, a solid green line, rises unevenly and ends well above the linear rule, a solid brown line. A dashed green line for the band with the moving standard deviation divided by n runs close to the solid green line throughout. The legend sets each run’s APR and Sharpe ratio: 0.178249 and 0.964673 for the band, 0.108335 and 0.589651 for the linear rule, and 0.183306 and 0.984872 for the band with the deviation divided by n, which the legend calls a diagnostic. The title reads “The band enters at ±1, exits at 0, and ends above the linear rule”. The note opens with “Exploratory”, names Chan’s file and says the 20-day lookback was chosen with hindsight.](../docs/figures/bollinger_band.png)
 
-*The z-score the band trades on, the units it holds, and its cumulative return beside the linear rule’s, redrawn on Chan’s file over the 1,480 days its returns run over. The dashed green line in the bottom panel is the band’s run with the moving standard deviation divided by n rather than n − 1, a change Lesson 3 explains.*
+*The z-score the band trades on, the units it holds, and its cumulative return beside the linear rule’s, redrawn on Chan’s file over the 1,480 days its returns run over. The dashed green line in the bottom panel is the band’s run with the moving standard deviation divided by `n` rather than `n − 1`, a change Lesson 3 explains.*
 
 ## Lesson 2: the same spread, a different rule, better figures
 
@@ -222,7 +222,7 @@ Swapping the moving average as well, for Chan’s `smartMovingAvg`, which also s
 
 The band holds one unit or none, as Chan says on p. 112. Over the 1,480 days its returns run over, it is short on 547, flat on 334 and long on 599. The 334 flat days include the 19 before the z-score first exists.
 
-The Example 3.1 post reports the hedge ratio below zero on 334 days of the same 1,480. On those days −h is positive, so one unit is long both ETFs. The count of 334 matches the band’s flat count, which could suggest the band sits out exactly those days. It does not. The band is flat with the hedge ratio below zero on only 62 days.
+The Example 3.1 post reports the hedge ratio below zero on 334 days of the same 1,480. On those days `−h` is positive, so one unit is long both ETFs. The count of 334 matches the band’s flat count, which could suggest the band sits out exactly those days. It does not. The band is flat with the hedge ratio below zero on only 62 days.
 
 Position changes are also far rarer. The band’s units change on 162 days, against 1,460 for the linear rule, which changes its units every day after its first. Those 162 changes come in three kinds.
 
@@ -230,13 +230,13 @@ Position changes are also far rarer. The band’s units change on 162 days, agai
 2. **76 exits**, from a unit to flat. The run starts flat and ends holding a unit, so it has one more entry than exit.
 3. **9 turns**, from one side to the other in a single day, as the rule section described.
 
-The count of 162 understates how much the band trades. One unit holds −h shares of GLD for each share of USO, and h is refitted every day. So a held unit’s GLD leg is resized every day, even on a day the unit count stands still. The reproduction charges neither rule a cost for any of it.
+The count of 162 understates how much the band trades. One unit holds `−h` shares of GLD for each share of USO, and `h` is refitted every day. So a held unit’s GLD leg is resized every day, even on a day the unit count stands still. The reproduction charges neither rule a cost for any of it.
 
 On p. 112 Chan adds that a shorter lookback and smaller thresholds bring “more round trip trades and generally higher profits”. Nothing here tests that sentence. It would take a search over lookbacks and thresholds, followed by a check of its findings on data the search had not seen.
 
 ### One unit in whole shares
 
-The backtest’s unit is one share of USO and −h shares of GLD, and h is rarely a whole number. On 2008-05-21 it was 1.6633. An account that trades only whole shares cannot hold 1.6633 shares of GLD.
+The backtest’s unit is one share of USO and `−h` shares of GLD, and `h` is rarely a whole number. On 2008-05-21 it was 1.6633. An account that trades only whole shares cannot hold 1.6633 shares of GLD.
 
 The answer is a bigger unit. A unit is a bundle in a fixed proportion, and −1, 0 or 1 says only whether the bundle is held short, not at all or long. Multiplying both legs by the same number keeps the proportion, and the larger the number, the less rounding to whole shares distorts it.
 
@@ -278,13 +278,13 @@ The band says when to hold a unit and leaves open how many dollars to put behind
 
 ### The Kelly size is a ceiling
 
-Write f for the gross position as a multiple of the bankroll. With the average daily return r̄ and the standard deviation s from above, the bankroll grows each day at about:
+Write `f` for the gross position as a multiple of the bankroll. With the average daily return `r̄` and the standard deviation `s` from above, the bankroll grows each day at about:
 
 ```math
 g(f) = f\,\bar{r} - \frac{f^2 s^2}{2}
 ```
 
-The first term is the average gain, which rises with f. The second is the cost of swings, which rises with f². Swings cost growth because a bankroll that loses 10 percent and then gains 10 percent ends at 99 percent of its start, and larger swings cost more. So growth peaks at one size, marked with a star below, and falls back to zero at twice that size:
+The first term is the average gain, which rises with `f`. The second is the cost of swings, which rises with `f²`. Swings cost growth because a bankroll that loses 10 percent and then gains 10 percent ends at 99 percent of its start, and larger swings cost more. So growth peaks at one size, marked with a star below, and falls back to zero at twice that size:
 
 ```math
 f^{*} = \frac{\bar{r}}{s^2} = \frac{0.000721}{0.01187^2} \approx 5.12
@@ -295,21 +295,21 @@ Holding all of that size is called **full Kelly**. On a bankroll of \$100,000 it
 A size above the whole bankroll takes borrowing, which looks wrong for a rule known for avoiding ruin. Two facts explain it.
 
 1. **The size counts the dollars held, not the dollars lost.** A day that loses one standard deviation takes 1.187 percent of the position. At full Kelly that is 5.12 × 1.187 percent, or 6.1 percent of the bankroll.
-2. **The protection belongs to the exact Kelly rule.** That rule compounds every possible outcome, so it never picks a size at which one of them takes everything. It can still pick a size above 1 when no outcome loses the whole position. The formula above is a shortcut that reads only r̄ and s. It does not check the worst loss, so that check has to be made separately, as the second table below does.
+2. **The protection belongs to the exact Kelly rule.** That rule compounds every possible outcome, so it never picks a size at which one of them takes everything. It can still pick a size above 1 when no outcome loses the whole position. The formula above is a shortcut that reads only `r̄` and `s`. It does not check the worst loss, so that check has to be made separately, as the second table below does.
 
-If r̄ and s were known exactly, 5.12 would be the size never to exceed. Past it, growth falls while the swings keep getting larger. A little below it, growth is nearly as fast and the falls are shallower.
+If `r̄` and `s` were known exactly, 5.12 would be the size never to exceed. Past it, growth falls while the swings keep getting larger. A little below it, growth is nearly as fast and the falls are shallower.
 
 ### Edge over odds, and why this size passes 1
 
-Kelly is also written as **edge over odds**. Take a bet that wins b dollars per dollar staked with probability p, and loses the dollar with probability q = 1 − p. The edge is the average profit, bp − q, and the odds are b. There a loss takes the whole stake, so the answer never passes 1. When a loss takes only a fraction a of the stake, the formula becomes:
+Kelly is also written as **edge over odds**. Take a bet that wins `b` dollars per dollar staked with probability `p`, and loses the dollar with probability `q = 1 − p`. The edge is the average profit, `bp − q`, and the odds are `b`. There a loss takes the whole stake, so the answer never passes 1. When a loss takes only a fraction `a` of the stake, the formula becomes:
 
 ```math
 f^{*} = \frac{p}{a} - \frac{q}{b}
 ```
 
-Setting a to 1 gives p − q/b, which is (bp − q)/b, the edge over the odds.
+Setting `a` to 1 gives `p − q/b`, which is `(bp − q)/b`, the edge over the odds.
 
-The band’s formula is what this rule gives when a day is simplified to two outcomes. Treat the band’s day as a bet that wins or loses the same share of the position, its standard deviation s. Then a and b are both s, and the formula becomes (p − q)/s. The average day of that bet is r̄ = (p − q)·s, so p − q is r̄/s, and the size is r̄/s² again. Matching the band’s average day takes a p of 53.04 percent.
+The band’s formula is what this rule gives when a day is simplified to two outcomes. Treat the band’s day as a bet that wins or loses the same share of the position, its standard deviation `s`. Then `a` and `b` are both `s`, and the formula becomes `(p − q)/s`. The average day of that bet is `r̄ = (p − q)·s`, so `p − q` is `r̄/s`, and the size is `r̄/s²` again. Matching the band’s average day takes a `p` of 53.04 percent.
 
 The table sets that bet beside a coin with the same chance of winning that pays even money, for a bankroll of \$100,000.
 
@@ -349,7 +349,7 @@ No fraction gives both the highest return and the smallest drawdown. Up to full 
 - **Size** is the gross position as a multiple of the bankroll. A size of 1 is the backtest above, with its APR of 17.8 percent.
 - **Growth** is the APR at that size.
 - **Fall** is the deepest drawdown.
-- **Halved** is the chance of ever falling to half the starting bankroll. It comes from a formula and not from a run on the file. The formula assumes that each day’s return is independent of the last, and that r̄ and s are known exactly.
+- **Halved** is the chance of ever falling to half the starting bankroll. It comes from a formula and not from a run on the file. The formula assumes that each day’s return is independent of the last, and that `r̄` and `s` are known exactly.
 
 ```math
 \small\begin{array}{r|r|r|r|r}

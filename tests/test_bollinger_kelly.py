@@ -172,7 +172,7 @@ class TestThePostQuotesThePins:
         assert win / swing - (1 - win) / swing == pytest.approx(size.leverage, rel=1e-12)
         coin = 2 * win - 1
         assert (
-            f"Matching the band’s average day takes a p of {win * 100:.2f} percent."
+            f"Matching the band’s average day takes a `p` of {win * 100:.2f} percent."
         ) in self.text
         lost = f"{size.leverage * swing * 100:.1f} percent of the bankroll"
         assert (
