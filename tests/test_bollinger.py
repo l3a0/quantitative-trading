@@ -1049,7 +1049,7 @@ class TestThePostQuotesThePins:
         assert (
             f"the z-score exists on {int(np.isfinite(result.zscore).sum()):,} of the "
             f"{len(result.zscore):,} days. It sits beyond ±1 on {beyond(result.zscore)} of them "
-            f"with divisor n − 1 and on {beyond(by_n.zscore)} with divisor n."
+            f"with divisor `n − 1` and on {beyond(by_n.zscore)} with divisor `n`."
         ) in self.text
         days = result.bollinger.signal.days
         n_less_1, n = _exit_rows(result.bollinger.units), _exit_rows(by_n.bollinger.units)
@@ -1057,8 +1057,9 @@ class TestThePostQuotesThePins:
         held = by_n.bollinger.units[:extra]
         entered = int(np.flatnonzero(held != held[-1])[-1]) + 1
         assert (
-            f"All {len(n_less_1)} exits with divisor n − 1 fall on the same days with divisor n, "
-            f"but the run with divisor n has a {len(n)}th, on {days[extra].date()}. It closes a "
+            f"All {len(n_less_1)} exits with divisor `n − 1` fall on the same days with "
+            f"divisor `n`, but the run with divisor `n` has a {len(n)}th, on {days[extra].date()}. "
+            f"It closes a "
             f"short entered on {days[entered].date()}"
         ) in self.text
         finite = np.isfinite(result.zscore)
@@ -1068,7 +1069,7 @@ class TestThePostQuotesThePins:
         already = int((by_n.bollinger.units[only_n - 1] == side_n).sum())
         words = {12: "Twelve"}
         assert (
-            f"on {beyond(by_n.zscore)} with divisor n. {words[already]} of the {len(only_n)} "
+            f"on {beyond(by_n.zscore)} with divisor `n`. {words[already]} of the {len(only_n)} "
             "extra days fall while a unit is already held on the side they would enter, so they "
             "change nothing."
         ) in self.text
@@ -1079,17 +1080,17 @@ class TestThePostQuotesThePins:
         assert not result.bollinger.units[opened].any()
         words = {9: "nine"}
         assert (
-            f"On each of the other {words[len(opened)]}, the run with divisor n opens a "
-            "position from flat while the run with divisor n − 1 stays flat that day."
+            f"On each of the other {words[len(opened)]}, the run with divisor `n` opens a "
+            "position from flat while the run with divisor `n − 1` stays flat that day."
         ) in self.text
         differ = int((result.bollinger.units != by_n.bollinger.units).sum())
         short = extra - entered
         words = {7: "seven", 8: "eight"}
         assert (
-            f"The units differ on {differ} days. On {words[short]} of them, the run with divisor n "
-            f"holds that short. On the other {words[differ - short]}, it enters a position one day "
-            f"before the run with divisor n − 1 does. Those {differ} days are enough to move both "
-            "figures."
+            f"The units differ on {differ} days. On {words[short]} of them, the run with "
+            f"divisor `n` holds that short. On the other {words[differ - short]}, it enters a "
+            f"position one day before the run with divisor `n − 1` does. Those {differ} days are "
+            "enough to move both figures."
         ) in self.text
         band, moved = result.bollinger, by_n.bollinger
         assert (

@@ -195,17 +195,17 @@ z^{(n)}_t &= \frac{d_t}{\sigma^{(n)}_t}
 \end{aligned}
 ```
 
-That makes the z-score larger in size, whatever its sign. The linear rule holds minus the z-score in units, so the factor √(20/19) scales every position. Its return is profit over gross dollars, and the factor multiplies both, so it cancels. That is why the two helpers gave Example 3.1 the same figures.
+That makes the z-score larger in size, whatever its sign. The linear rule holds minus the z-score in units, so the factor `√(20/19)` scales every position. Its return is profit over gross dollars, and the factor multiplies both, so it cancels. That is why the two helpers gave Example 3.1 the same figures.
 
-The band compares the z-score with fixed numbers instead. Multiplying by 1.0260 never changes a z-score’s sign, so the exit test at 0 passes on the same days under either divisor. The same factor can push a z-score across ±1, though. A z-score just inside 1 with divisor n − 1, such as 0.99, moves just outside it with divisor n, and that day can enter a position.
+The band compares the z-score with fixed numbers instead. Multiplying by 1.0260 never changes a z-score’s sign, so the exit test at 0 passes on the same days under either divisor. The same factor can push a z-score across ±1, though. A z-score just inside 1 with divisor `n − 1`, such as 0.99, moves just outside it with divisor `n`, and that day can enter a position.
 
-### What dividing by n changes
+### What dividing by `n` changes
 
-The dashed line in the first chart’s bottom panel is the run with divisor n. On Chan’s file the z-score exists on 1,461 of the 1,480 days. It sits beyond ±1 on 756 of them with divisor n − 1 and on 777 with divisor n. Twelve of the 21 extra days fall while a unit is already held on the side they would enter, so they change nothing. On each of the other nine, the run with divisor n opens a position from flat while the run with divisor n − 1 stays flat that day.
+The dashed line in the first chart’s bottom panel is the run with divisor `n`. On Chan’s file the z-score exists on 1,461 of the 1,480 days. It sits beyond ±1 on 756 of them with divisor `n − 1` and on 777 with divisor `n`. Twelve of the 21 extra days fall while a unit is already held on the side they would enter, so they change nothing. On each of the other nine, the run with divisor `n` opens a position from flat while the run with divisor `n − 1` stays flat that day.
 
-Although the exit test passes on the same days, the exits can still differ, because an exit needs an open position to close. All 76 exits with divisor n − 1 fall on the same days with divisor n, but the run with divisor n has a 77th, on 2007-06-07. It closes a short entered on 2007-05-29 that the run with divisor n − 1 never opened.
+Although the exit test passes on the same days, the exits can still differ, because an exit needs an open position to close. All 76 exits with divisor `n − 1` fall on the same days with divisor `n`, but the run with divisor `n` has a 77th, on 2007-06-07. It closes a short entered on 2007-05-29 that the run with divisor `n − 1` never opened.
 
-The units differ on 15 days. On seven of them, the run with divisor n holds that short. On the other eight, it enters a position one day before the run with divisor n − 1 does. Those 15 days are enough to move both figures.
+The units differ on 15 days. On seven of them, the run with divisor `n` holds that short. On the other eight, it enters a position one day before the run with divisor `n − 1` does. Those 15 days are enough to move both figures.
 
 1. **The APR** becomes 0.183306, up by 0.005057. The book’s rounding would print it as 18.3 percent.
 2. **The Sharpe ratio** becomes 0.984872, up by 0.020199. The book would print 0.98.
@@ -216,7 +216,7 @@ The units differ on 15 days. On seven of them, the run with divisor n holds that
 
 Swapping the moving average as well, for Chan’s `smartMovingAvg`, which also skips missing values, moves nothing further. The spread has no missing values for it to skip, so the two averages differ only in the order they add up a window. That leaves them less than 10⁻¹³ apart on every day, so no day’s return changes.
 
-`bollinger.m` calls `movingStd`, so the transcription divides by n − 1, and that divisor is the one that matches Chan’s figures. A transcription of this script that reached for the other helper would miss both. In Example 3.1 a matching figure said nothing about which helper was right, because the factor cancels out of the return. Here the figures tell the two helpers apart, because with a fixed threshold the factor changes which days the band trades.
+`bollinger.m` calls `movingStd`, so the transcription divides by `n − 1`, and that divisor is the one that matches Chan’s figures. A transcription of this script that reached for the other helper would miss both. In Example 3.1 a matching figure said nothing about which helper was right, because the factor cancels out of the return. Here the figures tell the two helpers apart, because with a fixed threshold the factor changes which days the band trades.
 
 ## Lesson 4: one unit at most, and fewer trades
 
