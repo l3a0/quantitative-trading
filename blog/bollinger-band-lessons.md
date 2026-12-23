@@ -195,7 +195,23 @@ z^{(n)}_t &= \frac{d_t}{\sigma^{(n)}_t}
 \end{aligned}
 ```
 
-That makes the z-score larger in size, whatever its sign. The linear rule holds minus the z-score in units, so the factor `√(20/19)` scales every position. Its return is profit over gross dollars, and the factor multiplies both, so it cancels. That is why the two helpers gave Example 3.1 the same figures.
+That makes the z-score larger in size, whatever its sign. The linear rule holds minus the z-score in units, so the factor `√(20/19)` scales every position. Its return is profit over gross dollars, and the factor multiplies both, so it cancels.
+
+To see it cancel, write `u⁽ⁿ⁾ₜ` for the units the linear rule holds at day `t`’s close with divisor `n`, and `r⁽ⁿ⁾ₜ` for its return that day. Write `Pₜ` for the profit one unit makes on day `t`, and `Gₜ₋₁` for one unit’s gross dollars at the close before. Both come from the prices and the hedge ratio alone, so they are the same under either divisor. The day’s profit is earned on the units held at the close before, and the gross dollars count those units without their sign:
+
+```math
+\begin{aligned}
+u^{(n)}_t &= -z^{(n)}_t \\
+ &= -\sqrt{\tfrac{20}{19}}\; z^{(n-1)}_t \\
+ &= \sqrt{\tfrac{20}{19}}\; u^{(n-1)}_t \\
+r^{(n)}_t &= \frac{u^{(n)}_{t-1}\, P_t}{\left|u^{(n)}_{t-1}\right| G_{t-1}} \\
+ &= \frac{\sqrt{\tfrac{20}{19}}\; u^{(n-1)}_{t-1}\, P_t}{\sqrt{\tfrac{20}{19}}\, \left|u^{(n-1)}_{t-1}\right| G_{t-1}} \\
+ &= \frac{u^{(n-1)}_{t-1}\, P_t}{\left|u^{(n-1)}_{t-1}\right| G_{t-1}} \\
+ &= r^{(n-1)}_t
+\end{aligned}
+```
+
+The factor is positive, so it comes out of the absolute value unchanged. It then sits above and below the line, and the two copies cancel. Every daily return is the same under both divisors, which is why the two helpers gave Example 3.1 the same figures.
 
 The band compares the z-score with fixed numbers instead. Multiplying by 1.0260 never changes a z-score’s sign, so the exit test at 0 passes on the same days under either divisor. The same factor can push a z-score across ±1, though. A z-score just inside 1 with divisor `n − 1`, such as 0.99, moves just outside it with divisor `n`, and that day can enter a position.
 

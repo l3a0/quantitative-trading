@@ -1102,6 +1102,38 @@ class TestThePostQuotesThePins:
             f"{moved.sharpe - band.sharpe:.6f}. The book would print {moved.sharpe:.2f}."
         ) in self.text
 
+    def test_lesson_3_s_factor_cancels(
+        self, result: ExampleThreeTwo, by_n: ExampleThreeTwo
+    ) -> None:
+        n, less_1, with_n = LOOKBACK, result.linear, by_n.linear
+        factor = np.sqrt(n / (n - 1))
+        # The equations as the post writes them, against what the two linear runs hold and earn.
+        assert np.allclose(less_1.units, -result.zscore, rtol=1e-12, equal_nan=True), SPEC
+        assert np.allclose(with_n.units, factor * less_1.units, rtol=1e-9, equal_nan=True), SPEC
+        prices, one_unit = less_1.signal.prices, less_1.signal.unit_dollars
+        profit = (one_unit[:-1] * (prices[1:] / prices[:-1] - 1)).sum(axis=1)
+        gross = np.abs(one_unit[:-1]).sum(axis=1)
+        for run_ in (less_1, with_n):
+            held = run_.units[:-1]
+            traded = np.isfinite(held)
+            assert traded.sum() > 1_400
+            earned = held[traded] * profit[traded] / (np.abs(held[traded]) * gross[traded])
+            assert np.allclose(run_.daily[1:][traded], earned, atol=1e-12), SPEC
+        assert np.allclose(with_n.daily, less_1.daily, atol=1e-12), SPEC
+        root = f"\\sqrt{{\\tfrac{{{n}}}{{{n - 1}}}}}"
+        assert (
+            "u^{(n)}_t &= -z^{(n)}_t \\\\\n"
+            f" &= -{root}\\; z^{{(n-1)}}_t \\\\\n"
+            f" &= {root}\\; u^{{(n-1)}}_t \\\\\n"
+            "r^{(n)}_t &= \\frac{u^{(n)}_{t-1}\\, P_t}"
+            "{\\left|u^{(n)}_{t-1}\\right| G_{t-1}} \\\\\n"
+            f" &= \\frac{{{root}\\; u^{{(n-1)}}_{{t-1}}\\, P_t}}"
+            f"{{{root}\\, \\left|u^{{(n-1)}}_{{t-1}}\\right| G_{{t-1}}}} \\\\\n"
+            " &= \\frac{u^{(n-1)}_{t-1}\\, P_t}"
+            "{\\left|u^{(n-1)}_{t-1}\\right| G_{t-1}} \\\\\n"
+            " &= r^{(n-1)}_t\n"
+        ) in self.text
+
     def test_lesson_3_s_averages(self, by_n: ExampleThreeTwo) -> None:
         value = by_n.bollinger.signal.value
         gap = np.nanmax(np.abs(smart_moving_avg(value, LOOKBACK) - moving_avg(value, LOOKBACK)))
