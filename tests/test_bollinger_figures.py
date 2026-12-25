@@ -1,4 +1,4 @@
-"""The pins for the figure in the post on Bollinger bands on GLD and USO, Example 3.2.
+"""The pins for the charts in the post on Bollinger bands on GLD and USO, Example 3.2.
 
 ``tests/test_bollinger.py`` holds what the run computes. This file holds that
 the figure draws those numbers, so a generator that plotted the wrong series,
@@ -6,6 +6,10 @@ swapped a panel, mislabelled a run or dropped a band line fails even when the
 arithmetic is right. Some numbers repeat here on purpose, because a figure's
 labels are prose and the suite is the authority for every number prose quotes.
 No test compares bytes, for the reason ``tests/test_regime_figure.py`` gives.
+
+The second chart, of each rule's drawdown, is held the same way, against the
+deepest drawdowns and longest spells ``tests/test_bollinger.py``'s
+``TestTheDrawdowns`` pins.
 
 The figure reads the vintage and the specification ``tests/test_bollinger.py``
 names as its ``SPEC``, which every failure message here carries too. The
@@ -20,6 +24,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import numpy as np
+import pandas as pd
 import pytest
 from matplotlib.colors import same_color
 from matplotlib.dates import DateFormatter, YearLocator, date2num, num2date
@@ -30,15 +35,20 @@ from chan.bollinger import bollinger_band, example_three_two
 from chan.bollinger_figures import (
     BANDS,
     BOLLINGER_FIGURE,
+    DRAWDOWN_FIGURE,
+    RULES,
     RUNS,
+    Underwater,
     cumulative_return,
     divided_by_n,
     legend_label,
     main,
     make_bollinger_figure,
+    make_drawdown_figure,
+    underwater,
     zscore_divided_by_n,
 )
-from chan.matlab_helpers import smart_moving_std
+from chan.matlab_helpers import calculate_max_dd, drawdown_path, smart_moving_std
 from chan.paths import FIGURES_DIR
 from chan.price_spread import read_sources
 from chan.regime_figure import ACCENT, GOOD, LOST
@@ -77,6 +87,16 @@ def figure(out, sources):
 
 
 @pytest.fixture(scope="module")
+def drawdown_out(tmp_path_factory: pytest.TempPathFactory):
+    return tmp_path_factory.mktemp("bollinger_drawdown") / DRAWDOWN_FIGURE
+
+
+@pytest.fixture(scope="module")
+def drawdown(drawdown_out, sources):
+    return make_drawdown_figure(out=drawdown_out, sources=sources)
+
+
+@pytest.fixture(scope="module")
 def axes(figure):
     z, units, returns = figure.axes
     return {"zscore": z, "units": units, "returns": returns}
@@ -84,6 +104,11 @@ def axes(figure):
 
 def _by_gid(artists) -> dict:
     return {a.get_gid(): a for a in artists if a.get_gid()}
+
+
+def _day(x) -> str:
+    """A drawn date as ``YYYY-MM-DD``, whether matplotlib kept it as a Timestamp or not."""
+    return str(pd.Timestamp(x).date())
 
 
 def _title(ax) -> str:
@@ -118,14 +143,21 @@ class TestThePanels:
         ticks = axes["returns"].xaxis.get_major_locator()()
         assert [num2date(t).year for t in ticks] == list(range(2006, 2013)), SPEC
 
-    def test_the_title_carries_the_exploratory_label(self, figure) -> None:
+    def test_the_title_states_the_finding(self, figure) -> None:
         assert figure._suptitle.get_text() == (
-            "Exploratory: Example 3.2 redrawn on Chan's own GLD and USO closes"
+            "The band enters at ±1, exits at 0, and ends above the linear rule"
         )
 
-    def test_the_note_names_the_file_the_window_and_the_hindsight(self, figure) -> None:
+    def test_the_finding_the_title_states_holds(self, result) -> None:
+        """The thresholds are the rule's, and the band's last cumulative return is the
+        higher of the two."""
+        assert (bollinger.ENTRY_ZSCORE, bollinger.EXIT_ZSCORE) == (1, 0)
+        assert cumulative_return(result.bollinger)[-1] > cumulative_return(result.linear)[-1]
+
+    def test_the_note_names_the_file_the_window_the_hindsight_and_the_label(self, figure) -> None:
         assert [t.get_text() for t in figure.texts if t is not figure._suptitle] == [
-            "Example 3.2 of Algorithmic Trading, 2006-05-24 to 2012-04-09, the 1,480 days left "
+            "Exploratory. Example 3.2 of Algorithmic Trading, 2006-05-24 to 2012-04-09, the 1,480 "
+            "days left "
             "once the first 20 are dropped.\nPrices from inputData_ETF.mat, saved 2012-04-10. "
             "Chan's 20-day lookback was chosen with hindsight, so every figure is in-sample."
         ], SPEC
@@ -402,16 +434,299 @@ class TestTheReadPath:
         with pytest.raises(KeyError, match="Close"):
             main()
 
-    def test_the_command_writes_the_committed_path(self, monkeypatch, capsys) -> None:
-        drawn = []
-        monkeypatch.setattr(figures, "make_bollinger_figure", lambda **kw: drawn.append(kw))
+    def test_the_command_draws_both_charts_from_one_read(
+        self, monkeypatch, capsys, sources
+    ) -> None:
+        """Each maker gets the one read and no path, so each writes its committed file."""
+        reads, drawn = [], []
+
+        def read():
+            reads.append(True)
+            return sources
+
+        monkeypatch.setattr(figures, "read_sources", read)
+        for name in ("make_bollinger_figure", "make_drawdown_figure"):
+            monkeypatch.setattr(figures, name, lambda name=name, **kw: drawn.append((name, kw)))
         main()
-        assert drawn == [{}]
-        assert f"wrote {FIGURES_DIR / BOLLINGER_FIGURE}" in capsys.readouterr().out
+        assert reads == [True]
+        assert drawn == [
+            ("make_bollinger_figure", {"sources": sources}),
+            ("make_drawdown_figure", {"sources": sources}),
+        ]
+        out = capsys.readouterr().out
+        assert out == (
+            f"wrote {FIGURES_DIR / BOLLINGER_FIGURE}\nwrote {FIGURES_DIR / DRAWDOWN_FIGURE}\n"
+        )
 
     def test_drawing_writes_the_file_it_is_given(self, figure, out) -> None:
         assert out.is_file() and out.stat().st_size > 0
 
 
-def test_the_committed_figure_exists() -> None:
-    assert (FIGURES_DIR / BOLLINGER_FIGURE).is_file()
+def test_the_committed_figures_exist() -> None:
+    for name in (BOLLINGER_FIGURE, DRAWDOWN_FIGURE):
+        assert (FIGURES_DIR / name).is_file()
+
+
+class TestUnderwater:
+    def test_a_worked_case(self) -> None:
+        """Rows 1 and 2 set highs, rows 3 to 5 sit below row 2's, and row 6 sets a new
+        one. Row 5 sits lower than row 3, so it is the trough. Row 0's drawdown is 0
+        whatever it returned, which is the first of Chan's two quirks."""
+        run_ = type("R", (), {"daily": np.array([0.3, 0.1, 0.1, -0.2, 0.1, -0.1, 0.5])})()
+        found = underwater(run_)
+        np.testing.assert_array_equal(
+            found.drawdown, drawdown_path(np.cumprod(1 + run_.daily) - 1)[1]
+        )
+        assert found.drawdown[[0, 1, 2, 6]].tolist() == [0, 0, 0, 0]
+        assert (found.first, found.last, found.trough) == (3, 5, 5)
+        assert found.drawdown[5] < found.drawdown[3] < 0
+
+    def test_a_tie_keeps_the_earlier_spell(self) -> None:
+        """Rows 2 and 3 and rows 5 and 6 are two spells of two rows each below a high,
+        and ``argmax`` finds the first."""
+        run_ = type("R", (), {"daily": np.array([0.1, 0.1, -0.1, -0.1, 0.5, -0.1, -0.1, 0.5])})()
+        found = underwater(run_)
+        assert (found.first, found.last) == (2, 3)
+        assert (found.drawdown[5:7] < 0).all() and found.drawdown[7] == 0
+
+    def test_the_spell_is_the_one_calculate_max_dd_counts(self, result) -> None:
+        for rule in ("bollinger", "linear"):
+            run_ = getattr(result, rule)
+            found = underwater(run_)
+            _, rows = calculate_max_dd(cumulative_return(run_))
+            assert found.last - found.first + 1 == rows
+            assert found.drawdown[found.first - 1] == 0
+            assert (found.drawdown[found.first : found.last + 1] < 0).all()
+
+    def test_it_is_frozen(self, result) -> None:
+        found = underwater(result.bollinger)
+        assert isinstance(found, Underwater)
+        with pytest.raises(AttributeError):
+            found.first = 0  # type: ignore[misc]
+
+
+@pytest.fixture(scope="module")
+def drawn(drawdown):
+    (ax,) = drawdown.axes
+    return ax
+
+
+class TestTheDrawdownChart:
+    """What the second chart draws, read from its artists."""
+
+    @pytest.mark.parametrize(
+        ("rule", "trough", "first", "last", "rows"),
+        [
+            ("bollinger", "2009-05-21", "2008-12-08", "2009-12-07", 252),
+            ("linear", "2009-01-06", "2008-12-08", "2011-06-22", 640),
+        ],
+    )
+    def test_each_rule_draws_its_drawdown_trough_and_longest_spell(
+        self, drawn, result, rule, trough, first, last, rows
+    ) -> None:
+        run_ = getattr(result, rule)
+        days = run_.signal.days
+        artists = _by_gid(drawn.lines)
+        _, expected, _ = drawdown_path(cumulative_return(run_))
+        np.testing.assert_array_equal(artists[rule].get_ydata(), expected)
+        assert list(artists[rule].get_xdata()) == list(days)
+        [dot_x], [dot_y] = artists[f"{rule}-trough"].get_data()
+        assert dot_y == expected.min()
+        assert _day(dot_x) == trough, SPEC
+        bar = artists[f"{rule}-spell"]
+        assert [_day(x) for x in bar.get_xdata()] == [first, last], SPEC
+        assert (
+            int(np.searchsorted(days, bar.get_xdata()[1]))
+            - int(np.searchsorted(days, bar.get_xdata()[0]))
+            + 1
+            == rows
+        ), SPEC
+        labels = _by_gid(drawn.texts)
+        assert labels[f"{rule}-trough-label"].get_text() == f"trough {trough}", SPEC
+        name = {"bollinger": "the band", "linear": "the linear rule"}[rule]
+        spell_label = labels[f"{rule}-spell-label"]
+        assert spell_label.get_text().strip() == f"{name}'s longest spell below a high"
+        assert spell_label.get_ha() == "right"
+        assert _day(spell_label.get_position()[0]) == "2008-12-05", SPEC
+
+    def test_the_band_is_green_and_the_linear_rule_brown(self, drawn) -> None:
+        """The post's alt text and caption name these colours."""
+        artists = {**_by_gid(drawn.lines), **_by_gid(drawn.texts)}
+        for rule, colour in (("bollinger", GOOD), ("linear", ACCENT)):
+            for suffix in ("", "-trough", "-spell", "-trough-label", "-spell-label"):
+                assert same_color(artists[rule + suffix].get_color(), colour), rule + suffix
+
+    def test_each_trough_is_a_visible_dot(self, drawn) -> None:
+        artists = _by_gid(drawn.lines)
+        for rule, *_ in RULES:
+            dot = artists[f"{rule}-trough"]
+            assert dot.get_marker() == "o" and dot.get_markersize() > 0
+            assert dot.get_linestyle() == "None"
+
+    def test_the_ticks_stop_above_the_bars(self, drawn) -> None:
+        """No tick or gridline reaches the bars, so they do not read as drawdown levels."""
+        artists = _by_gid(drawn.lines)
+        heights = [artists[f"{rule}-spell"].get_ydata()[0] for rule, *_ in RULES]
+        ticks = drawn.get_yticks()
+        assert list(ticks) == [0.0, -0.1, -0.2, -0.3]
+        assert max(heights) < min(ticks)
+
+    def test_the_bars_sit_below_every_line_and_inside_the_axis(self, drawn) -> None:
+        artists = _by_gid(drawn.lines)
+        lowest = min(artists[rule].get_ydata().min() for rule, *_ in RULES)
+        heights = [artists[f"{rule}-spell"].get_ydata()[0] for rule, *_ in RULES]
+        bottom, top = drawn.get_ylim()
+        assert bottom < min(heights) and max(heights) < lowest < 0 < top
+        assert heights[0] > heights[1]
+
+    def test_a_line_marks_zero(self, drawn) -> None:
+        assert list(_by_gid(drawn.lines)["zero"].get_ydata()) == [0, 0]
+
+    def test_the_legend_names_the_two_rules(self, drawn) -> None:
+        assert [t.get_text() for t in drawn.get_legend().get_texts()] == [
+            "the band",
+            "the linear rule",
+        ]
+
+    def test_the_heading_and_axis_read_as_percent_below_a_high(self, drawn) -> None:
+        assert _title(drawn) == (
+            "How far each rule's compounded return sits below its highest value so far.\n"
+            "Unlevered and before costs. A bar marks each rule's longest spell below a high."
+        )
+        assert drawn.yaxis.get_major_formatter()(-0.3) == "−30%"
+        assert drawn.get_ylabel() == "change from the highest value so far"
+
+    def test_the_axis_runs_over_the_1480_days_in_years(self, drawn, result) -> None:
+        days = result.bollinger.signal.days
+        assert drawn.get_xlim() == (date2num(days[0]), date2num(days[-1]))
+        assert isinstance(drawn.xaxis.get_major_formatter(), DateFormatter)
+        ticks = drawn.xaxis.get_major_locator()()
+        assert [num2date(t).year for t in ticks] == list(range(2006, 2013)), SPEC
+
+    def test_the_title_states_the_finding(self, drawdown) -> None:
+        assert drawdown._suptitle.get_text() == (
+            "The band falls less far than the linear rule and recovers sooner"
+        )
+
+    def test_the_finding_the_title_states_holds(self, result) -> None:
+        """Less far is a shallower deepest drawdown, and sooner is a shorter longest spell."""
+        band, linear = underwater(result.bollinger), underwater(result.linear)
+        assert band.drawdown.min() > linear.drawdown.min()
+        assert band.last - band.first < linear.last - linear.first
+
+    def test_the_note_is_the_first_charts(self, drawdown, figure) -> None:
+        assert [t.get_text() for t in drawdown.texts if t is not drawdown._suptitle] == [
+            t.get_text() for t in figure.texts if t is not figure._suptitle
+        ]
+
+    def test_no_label_is_parsed_as_math(self, drawdown) -> None:
+        for ax in drawdown.axes:
+            for text in [*ax.texts, ax.title, ax._left_title]:
+                assert text.get_parse_math() is False
+        for text in drawdown.texts:
+            assert text.get_parse_math() is False
+
+    def test_sources_handed_in_are_the_sources_drawn(self, tmp_path, sources, result) -> None:
+        """USO raised by 10 dollars, as for the first chart."""
+        members, closes = sources
+        shifted = closes.assign(USO=closes["USO"] + 10)
+        moved = make_drawdown_figure(out=tmp_path / DRAWDOWN_FIGURE, sources=(members, shifted))
+        line = _by_gid(moved.axes[0].lines)["bollinger"]
+        expected = underwater(example_three_two(shifted).bollinger).drawdown
+        np.testing.assert_array_equal(line.get_ydata(), expected)
+        assert not np.array_equal(expected, underwater(result.bollinger).drawdown)
+
+    def test_drawing_with_no_sources_reads_the_runs_path(
+        self, monkeypatch, tmp_path, sources
+    ) -> None:
+        asked = []
+
+        def read():
+            asked.append(True)
+            return sources
+
+        monkeypatch.setattr(figures, "read_sources", read)
+        make_drawdown_figure(out=tmp_path / DRAWDOWN_FIGURE)
+        assert asked == [True]
+
+    def test_drawing_writes_the_file_it_is_given(self, drawdown, drawdown_out) -> None:
+        assert drawdown_out.is_file() and drawdown_out.stat().st_size > 0
+
+
+def _drawdown_embed() -> tuple[str, str]:
+    """The drawdown chart's alt text and the caption under it, from the post."""
+    post = paths.REPO_ROOT / "blog" / "bollinger-band-lessons.md"
+    paragraphs = [p for p in post.read_text(encoding="utf-8").split("\n\n") if p.strip()]
+    (index,) = [k for k, p in enumerate(paragraphs) if p.endswith(f"/{DRAWDOWN_FIGURE})")]
+    return paragraphs[index][2 : paragraphs[index].index("](")], paragraphs[index + 1]
+
+
+class TestTheDrawdownChartsWords:
+    """The alt text and the caption say what the chart draws, read from the chart."""
+
+    def test_the_alt_text_quotes_the_title_and_every_label(self, drawdown, drawn) -> None:
+        alt, _ = _drawdown_embed()
+        labels = _by_gid(drawn.texts)
+        quoted = [drawdown._suptitle.get_text()] + [
+            labels[f"{rule}-{kind}-label"].get_text().strip()
+            for rule, kind in (
+                ("linear", "trough"),
+                ("bollinger", "trough"),
+                ("bollinger", "spell"),
+                ("linear", "spell"),
+            )
+        ]
+        found = [alt.index(f"“{q}”") for q in quoted]
+        assert found[1:] == sorted(found[1:])
+
+    def test_the_alt_text_gives_each_colour_and_depth(self, result) -> None:
+        alt, _ = _drawdown_embed()
+        assert "The band is a green line and the linear rule a brown line." in alt
+        band, linear = underwater(result.bollinger), underwater(result.linear)
+        assert (
+            f"The brown line’s lowest point, near −{-100 * linear.drawdown.min():.0f} percent"
+            in alt
+        )
+        assert f"the green line’s, near −{-100 * band.drawdown.min():.0f} percent" in alt
+        assert "Its axis is marked from 0 down to −30 percent." in alt
+
+    def test_the_words_on_when_each_line_regains_its_high_hold(self, result) -> None:
+        alt, caption = _drawdown_embed()
+        days = result.bollinger.signal.days
+        band, linear = underwater(result.bollinger), underwater(result.linear)
+        assert (days[band.last + 1].year, days[band.last + 1].month) == (2009, 12)
+        assert (days[linear.last + 1].year, days[linear.last + 1].month) == (2011, 6)
+        assert "The green line climbs back to 0 near the end of 2009." in alt
+        assert "reaches it in the middle of 2011." in alt
+        nearest = linear.first + int(np.argmax(linear.drawdown[linear.first : linear.last + 1]))
+        assert str(days[nearest].date()) == "2010-05-21", SPEC
+        assert f"{-100 * linear.drawdown[nearest]:.2f}" == "0.48", SPEC
+        assert "The brown line comes close to 0 in May 2010 without reaching it" in alt
+        assert (
+            f"The brown line nearly touches 0 on {days[nearest].date()}, but it stays "
+            f"{-100 * linear.drawdown[nearest]:.2f} percent below its high until "
+            f"{days[linear.last + 1].date()}.*"
+        ) in caption
+
+    def test_the_caption_s_more_than_twice_as_long_holds(self, result) -> None:
+        _, caption = _drawdown_embed()
+        band, linear = underwater(result.bollinger), underwater(result.linear)
+        assert linear.last - linear.first + 1 > 2 * (band.last - band.first + 1)
+        assert "the brown one runs more than twice as long." in caption
+
+
+class TestThePostPlacesTheDrawdownChart:
+    def test_it_follows_lesson_2s_drawdown_paragraph_with_a_caption(self) -> None:
+        post = paths.REPO_ROOT / "blog" / "bollinger-band-lessons.md"
+        paragraphs = [p for p in post.read_text(encoding="utf-8").split("\n\n") if p.strip()]
+        (index,) = [
+            k
+            for k, p in enumerate(paragraphs)
+            if p.startswith("Both spells start the day after the same high")
+        ]
+        assert paragraphs[index + 1] == "The chart below draws both rules’ drawdowns on every day."
+        assert paragraphs[index + 2].endswith(f"](../docs/figures/{DRAWDOWN_FIGURE})")
+        assert paragraphs[index + 2].startswith("![A chart on a date axis")
+        caption = paragraphs[index + 3]
+        assert caption.startswith("*Each rule’s drawdown") and caption.endswith("*")
+        assert paragraphs[index + 4].startswith("## Lesson 3")
