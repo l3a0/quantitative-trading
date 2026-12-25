@@ -213,6 +213,21 @@ r^{(n)}_t &= \frac{u^{(n)}_{t-1}\, P_t}{\left|u^{(n)}_{t-1}\right| G_{t-1}} \\
 
 The factor is positive, so it comes out of the absolute value unchanged. It then sits above and below the line, and the two copies cancel. Every daily return is the same under both divisors, which is why the two helpers gave Example 3.1 the same figures.
 
+Only the bottom of that fraction takes the absolute value, because the top and the bottom measure different things.
+
+- **The top is a profit**, so it needs the sign of the units. Units held short are negative, and they lose money when one unit gains.
+- **The bottom is an amount of money**, so it takes only their size. Two units short hold as many gross dollars as two units long.
+
+Suppose the rule is two units short, one unit’s gross dollars are \$250, and one unit then gains \$5. The position loses \$10 on \$500, a return of −2 percent. With no absolute value, −10 divided by −500 would show that loss as a gain of 2 percent. An absolute value on the top as well would show the same false gain.
+
+The size of the units therefore cancels, and only their sign is left. Here `sign(uₜ₋₁)` is 1 for a long and −1 for a short, under either divisor:
+
+```math
+\frac{u_{t-1}\, P_t}{\left|u_{t-1}\right| G_{t-1}} = \operatorname{sign}(u_{t-1})\, \frac{P_t}{G_{t-1}}
+```
+
+So the linear rule’s return on a day depends on which side it holds and not on how many units. The factor `√(20/19)` changes how many units it holds and never the side.
+
 The band compares the z-score with fixed numbers instead. Multiplying by 1.0260 never changes a z-score’s sign, so the exit test at 0 passes on the same days under either divisor. The same factor can push a z-score across ±1, though. A z-score just inside 1 with divisor `n − 1`, such as 0.99, moves just outside it with divisor `n`, and that day can enter a position.
 
 ### What dividing by `n` changes

@@ -76,6 +76,7 @@ from chan.price_spread import (
     SOURCE_FILE,
     X_SYMBOL,
     Y_SYMBOL,
+    daily_returns,
     read_sources,
     zscore,
 )
@@ -1132,6 +1133,35 @@ class TestThePostQuotesThePins:
             " &= \\frac{u^{(n-1)}_{t-1}\\, P_t}"
             "{\\left|u^{(n-1)}_{t-1}\\right| G_{t-1}} \\\\\n"
             " &= r^{(n-1)}_t\n"
+        ) in self.text
+
+    def test_lesson_3_s_absolute_value(self, result: ExampleThreeTwo) -> None:
+        # The invented example, through the code that computes the return: one ETF, held short.
+        units, gross, gain = -2, 250, 5
+        prices = np.array([[gross], [gross + gain]], dtype=float)
+        loss = daily_returns(units * prices, prices)[1]
+        assert loss == pytest.approx(units * gain / (abs(units) * gross), abs=1e-15)
+        assert loss == pytest.approx(-0.02, abs=1e-15)
+        assert units * gain / (units * gross) == abs(units * gain) / (abs(units) * gross) == 0.02
+        assert (
+            f"Suppose the rule is two units short, one unit’s gross dollars are \\${gross}, and "
+            f"one unit then gains \\${gain}. The position loses \\${-units * gain} on "
+            f"\\${-units * gross}, a return of −{-loss * 100:.0f} percent. With no absolute value, "
+            f"−{-units * gain} divided by −{-units * gross} would show that loss as a gain of "
+            f"{-loss * 100:.0f} percent."
+        ) in self.text
+        # On Chan's file, the linear rule earns the sign of its units times one unit's return.
+        run_ = result.linear
+        one_unit = daily_returns(run_.signal.unit_dollars, run_.signal.prices)[1:]
+        held = run_.units[:-1]
+        traded = np.isfinite(held)
+        assert {-1, 1} == set(np.sign(held[traded]))
+        assert np.allclose(
+            run_.daily[1:][traded], np.sign(held[traded]) * one_unit[traded], atol=1e-12
+        ), SPEC
+        assert (
+            "\\frac{u_{t-1}\\, P_t}{\\left|u_{t-1}\\right| G_{t-1}} = "
+            "\\operatorname{sign}(u_{t-1})\\, \\frac{P_t}{G_{t-1}}\n"
         ) in self.text
 
     def test_lesson_3_s_averages(self, by_n: ExampleThreeTwo) -> None:
