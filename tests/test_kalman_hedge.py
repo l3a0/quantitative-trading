@@ -54,8 +54,8 @@ import pandas as pd
 import pytest
 from ithildincore.timeseries import ols
 
+from chan import after_costs, paths
 from chan import kalman_hedge as module
-from chan import paths
 from chan.kalman_hedge import (
     BOOK_APR_PERCENT,
     BOOK_SHARPE,
@@ -80,7 +80,7 @@ from chan.kalman_hedge import (
     slope_findings,
     trade,
 )
-from chan.khandani_lo import TRADING_DAYS, plain_sharpe
+from chan.khandani_lo import ONE_WAY_COST, TRADING_DAYS, plain_sharpe
 from chan.khandani_lo_book_two import compounded_apr, matches
 from chan.series import WindowCrossesScaleBreak, load_panel
 from chan.vintage import VintageUnavailable
@@ -116,6 +116,61 @@ def result(closes) -> KalmanHedge:
 def no_arguments(monkeypatch):
     """``main`` parses ``sys.argv``, which under pytest holds pytest's own arguments."""
     monkeypatch.setattr("sys.argv", ["chan.kalman_hedge"])
+
+
+class TestAfterCosts:
+    """Entry 32 after 5 bp a side, exploratory, on the span the entry already read."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, closes) -> None:
+        row = after_costs.kalman_pair(closes)
+        assert row.before == pytest.approx(2.361162, abs=5e-7), SPEC
+        assert row.after == pytest.approx(1.4971, abs=5e-5), SPEC
+        assert row.break_even == pytest.approx(0.001289, abs=5e-7), SPEC
+        assert row.traded.mean() == pytest.approx(0.7329, abs=5e-5), SPEC
+
+    def test_a_little_more_cost_takes_it_under_the_ratio_its_span_needs(self, closes) -> None:
+        """The ranking needs 1.35, which the row crosses between 5.8 and 5.9 bp a side."""
+        row = after_costs.kalman_pair(closes)
+        assert row.after_at(0.00058) == pytest.approx(1.3528, abs=5e-5), SPEC
+        assert row.after_at(0.00059) == pytest.approx(1.3346, abs=5e-5), SPEC
+        assert row.after_at(0.0010) == pytest.approx(0.5673, abs=5e-5), SPEC
+
+    @pytest.mark.parametrize(
+        ("tick", "after"), [(1 / 8, -3.9884), (1 / 16, -0.4602), (0.02, 1.5360), (0.01, 1.9574)]
+    )
+    def test_at_half_a_price_step_a_side(self, closes, tick, after) -> None:
+        """What it keeps on this span at the steps of 1996 to 2001, then at one and two cents."""
+        row = after_costs.kalman_pair(closes, tick=tick)
+        assert row.after == pytest.approx(after, abs=5e-5), SPEC
+
+    def test_the_filters_settings_are_in_dollars(self, closes) -> None:
+        """Its two variances are fixed numbers, so the same returns at a lower price
+        level make a different rule. A vendor's dividend adjustment moves that level."""
+        after = {f: after_costs.kalman_pair(closes * f).after for f in (0.9, 0.8, 0.6)}
+        assert after == pytest.approx({0.9: 1.4207, 0.8: 1.2881, 0.6: 1.0691}, abs=5e-5), SPEC
+
+    def test_trading_one_close_late_loses_the_edge(self, closes) -> None:
+        """The rule earns from the close it signals on. Holding the same shares from
+        the next close keeps 0.4372 of the 2.3612 before costs and loses after them."""
+        late = after_costs.kalman_pair(closes, closes_late=1)
+        assert late.before == pytest.approx(0.4372, abs=5e-5), SPEC
+        assert late.after == pytest.approx(-0.5120, abs=5e-5), SPEC
+
+    def test_the_years_after_2009_lose_after_costs(self, closes) -> None:
+        """The last three calendar years of the file, cut from the one run."""
+        row = after_costs.kalman_pair(closes)
+        net = pd.Series(row.daily - ONE_WAY_COST * row.traded, index=closes.index)
+        by_year = net.groupby(net.index.year).agg(plain_sharpe)
+        assert (net.index.year == 2012).sum() == 67
+        assert by_year.round(2).to_dict() == {
+            2006: 2.85,
+            2007: 1.43,
+            2008: 3.16,
+            2009: 1.01,
+            2010: -0.30,
+            2011: -0.63,
+            2012: -3.28,
+        }, SPEC
 
 
 class TestTheVintage:

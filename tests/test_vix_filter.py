@@ -65,7 +65,7 @@ import pandas as pd
 import pytest
 from scipy import stats
 
-from chan import buy_on_gap, opening_gap, paths
+from chan import after_costs, buy_on_gap, opening_gap, paths
 from chan import vix_filter as module
 from chan.khandani_lo_book_two import gap, matches
 from chan.matlab_helpers import backshift
@@ -166,6 +166,22 @@ def printed() -> str:
 def no_arguments(monkeypatch):
     """``main`` parses ``sys.argv``, which under pytest holds pytest's own arguments."""
     monkeypatch.setattr("sys.argv", ["chan.vix_filter"])
+
+
+class TestAfterCosts:
+    """Entry 47 after 5 bp a side, exploratory, on the span the entry already read."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, result, long_rule) -> None:
+        row = after_costs.gap_under_vix(long_rule, result.buy_on_gap)
+        assert row.before == pytest.approx(1.417425, abs=5e-7), SPEC
+        assert row.after == pytest.approx(1.3777, abs=5e-5), SPEC
+
+    def test_with_the_idle_days_counted(self, result, long_rule) -> None:
+        """The entry annualises over the 190 days its filter keeps. Over all 1,500 the
+        ratio is far lower, and that is the one a span of calendar years needs."""
+        row = after_costs.gap_under_vix(long_rule, result.buy_on_gap)
+        assert len(row.daily) == 190
+        assert after_costs.with_idle_days(row, 1500).after == pytest.approx(0.4898, abs=5e-5), SPEC
 
 
 class TestTheVintages:

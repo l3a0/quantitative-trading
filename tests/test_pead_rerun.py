@@ -57,7 +57,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from chan import earnings_filings, pead_rerun
+from chan import after_costs, earnings_filings, pead_rerun
 from chan.archive import ArchiveUnavailable, read_archive_manifest
 from chan.earnings_filings import (
     Release,
@@ -125,6 +125,41 @@ def release(
         accepted=accepted,
         header_sha256="0" * 64,
     )
+
+
+class TestAfterCosts:
+    """Entry 46's six committed runs after 5 bp a side, exploratory, on their own span.
+
+    The four runs that read the owner's archive are not charged.
+    """
+
+    @pytest.mark.parametrize(
+        ("name", "before", "after"),
+        [
+            ("B1", 1.704460, 0.9237),
+            ("A", 1.490875, 0.8905),
+            ("A_PX", 1.502813, 0.8150),
+            ("A_CAL", 1.325261, 0.6785),
+            ("A_U", 1.281504, 0.5759),
+            ("B5", 1.298763, 0.5300),
+        ],
+    )
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, runs, name, before, after) -> None:
+        row = after_costs.drift(runs[name])
+        assert row.before == pytest.approx(before, abs=5e-7)
+        assert row.after == pytest.approx(after, abs=5e-5)
+
+    @pytest.mark.parametrize(
+        ("tick", "after", "exit_at_5_bp"), [(1 / 8, -1.6230, -0.3759), (1 / 16, 0.0195, 0.4721)]
+    )
+    def test_run_b1_at_half_an_old_price_step_a_side(
+        self, sources, runs, tick, after, exit_at_5_bp
+    ) -> None:
+        opens = sources.opens[sources.universe("CAL")]
+        row = after_costs.drift_on_a_tick(runs["B1"], opens, tick)
+        assert row.after == pytest.approx(after, abs=5e-5)
+        row = after_costs.drift_on_a_tick(runs["B1"], opens, tick, after_costs.ONE_WAY_COST)
+        assert row.after == pytest.approx(exit_at_5_bp, abs=5e-5)
 
 
 class TestR1:
