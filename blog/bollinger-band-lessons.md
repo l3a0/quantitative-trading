@@ -14,7 +14,7 @@ The reason is the cap. The band only ever holds −1, 0 or 1 unit. The z-score d
 
 His Example 3.2 trades the GLD and USO spread with that band and reports an **APR** of 17.8 percent and a **Sharpe ratio** of 0.96, “quite an improvement from the linear mean reversal strategy” (Chan, 2013, p. 114). The APR is the compounded annual return. The Sharpe ratio divides the average daily return by its standard deviation and scales it to a year, so it measures return per unit of risk.
 
-The band later failed a test on prices from 2012 to 2026. Its Sharpe ratio after trading costs was 0.08, against a pass mark of 0.40 written down before the test loaded those prices. Earlier work had already used some prices from those years, so this was not a test on unseen data. It has a section of its own after the five lessons.
+The band later failed a test on prices from 2012 to 2026. Its Sharpe ratio after trading costs was 0.08, against a pass mark of 0.40 written down before the test loaded those prices. Earlier work had already used some prices from those years, so this was not a test on unseen data. The test has a section of its own after the five lessons.
 
 ### How the APR and the Sharpe ratio are computed
 
@@ -316,7 +316,7 @@ The band was due to be the first strategy on [ithildin-runtime](https://github.c
 3. **The measure.** It is the Sharpe ratio after trading costs, with a day that holds nothing counted as zero.
 4. **The pass mark.** The band had to reach a Sharpe ratio of 0.40. A rule’s **edge** here is the Sharpe ratio it would earn over a very long run, so a rule with no edge has one of zero. In simulations built from the 2006 to 2012 results, a rule with no edge reaches 0.40 by luck 5 percent of the time.
 
-The pass mark has to come first because one chosen afterwards can always be set just below the score. Setting it early also lets simulations show how often the test would fail a rule that works. A rule with an edge of 0.95, the platform’s own result on Chan’s file, passes 99 percent of the time. A rule with half that edge passes only 60 percent of the time. Both figures take the 20-day lookback as given, although Chan picked it with hindsight.
+The pass mark has to come first because one chosen afterwards can always be set just below the score. Setting it early also lets simulations show how often the test would fail a rule that works. A rule with an edge of 0.95, the platform’s own result on Chan’s file, passes 99 percent of the time. A rule with half that edge passes only 60 percent of the time. Both figures read better than the evidence is, because they start from a 20-day lookback that Chan picked with hindsight.
 
 ### The figure to compare with is 0.95, not Chan’s 0.96
 
@@ -335,9 +335,9 @@ The band’s Sharpe ratio on the later prices was 0.08, so it failed. Costs are 
 
 ![A chart of two horizontal lines on one axis, the Sharpe ratio after trading costs, marked from −0.5 to 1.5. A thin vertical line marks 0. The upper line, in green, is labelled “2006 to 2012, Chan's file”. It runs from 0.33 to 1.59 with a dot at 0.95, all to the right of 0. The lower line, in red, is labelled “2012 to 2026, the one test”. It runs from −0.43 to 0.58, across 0, with a dot at 0.08. A dashed brown line labelled “the pass mark, 0.40” crosses the lower line alone, well to the right of its dot. The title reads “On later prices the band misses its pass mark, and its range holds zero”. The note opens with “Exploratory and in-sample” and says that the ranges take no account of how the settings were chosen, and that borrowing and financing are not charged.](../docs/figures/bollinger_later_years.png)
 
-*Each run’s Sharpe ratio after trading costs, with its 90 percent range. The range comes from rebuilding the run 10,000 times out of its own positions, drawn at random with repeats. So it shows how far luck in which positions came up could move the ratio. It takes no account of how the settings were chosen. Chan picked the 20 days with hindsight, so the upper range looks better than the evidence is.*
+*Each run’s Sharpe ratio after trading costs, with its 90 percent range. The platform rebuilt each run 10,000 times out of its own positions, drawn at random with repeats, and the range holds the middle 90 percent of the ratios that came out. So it shows how far luck in which positions came up could move the ratio. It takes no account of how the settings were chosen.*
 
-The later range holds zero and leaves out the backtest’s 0.95. The two ranges still overlap, from 0.33 to 0.58, so the two runs alone do not settle whether the band got worse.
+The later range holds zero and leaves out the backtest’s 0.95. That does not settle whether the band got worse, because Chan picked the 20 days with hindsight and the 0.95 is likely too high to begin with.
 
 The table sets the two runs side by side. A position runs from the day the band leaves flat to the day it returns, and a turn from long to short stays inside one. Profit and the deepest fall are percentages of the position’s size, which stays fixed. So the fall adds up daily results without compounding, and it is not the drawdown of Lesson 2. The last row is what the five best positions made, as a percentage of the whole profit.
 
@@ -360,9 +360,9 @@ The table sets the two runs side by side. A position runs from the day the band 
 
 1. **It does not prove that the band has no edge.** A rule with half the backtest’s edge would fail this test about 4 times in 10, and the later range still holds half of 0.95. An edge has to be about 0.62 before the test finds it 4 times in 5. So the test showed no edge that large, and it could easily have missed a smaller one.
 2. **It is not a test on unseen data.** When the test ran, the platform had 23 earlier uses of prices from those years on record. Eight of the band’s settings on the platform came from them, such as the size of a position and the limits on it. None of the eight is one of Chan’s own numbers, the 20 days, ±1 and 0. One of the 23 had worked out this pair’s 20-day z-scores over all of those years. None had run a strategy on USO, or on the pair, in them. So the result counts as exploratory and in-sample. Settings chosen after seeing prices can flatter a result, so a failure can count against the band and a pass could not have counted for it.
-3. **It leaves some costs out.** The fee to borrow the ETF sold short, the interest on borrowed cash and what the short sale’s proceeds earn are not charged. Each trade also fills at the close its decision read, which no live order can do. The assumed gap to the fill is also too small on 2,931 of the 3,563 days for GLD and on 1,939 for USO, because a quoted spread is never narrower than one cent. That flatters the result wherever the band traded or held that fund on those days.
+3. **It leaves some costs out.** The fee to borrow the ETF sold short, the interest on borrowed cash and what the short sale’s proceeds earn are not charged. Each trade also fills at the close its decision read, which no live order can do. The assumed gap to the fill is also too small on 2,931 of the 3,563 days for GLD and on 1,939 for USO. It is charged as a small percentage of the price, which at lower prices comes to less than half a cent a share. In those years a quoted spread was at least one cent, so half of it was at least half a cent. That flatters the result wherever the band traded or held that fund on those days.
 
-The test does not say why the band failed. The platform’s earlier work on Chan’s file had already found a weak point. With the hedge ratio and the z-score both on 15 days rather than 20, the Sharpe ratio after costs falls from 0.95 to −0.20. With both on 25 days, it falls to 0.07. Moving either threshold by 0.25 changed it by less than 0.2. A good result whose near neighbours are poor is more likely to be an accident of its sample than one whose neighbours are good too. That is a reason to doubt the 0.95, and it does not show why the later test failed.
+The test does not say why the band failed. The platform’s earlier work on Chan’s file had already found a weak point. With the hedge ratio and the z-score both on 15 days rather than 20, the Sharpe ratio after costs falls from 0.95 to −0.20. With both on 25 days, it falls to 0.07. Moving either threshold by 0.25 changed it by less than 0.2. So the weak point is the lookback. A good result whose near neighbours are poor is more likely to be an accident of its sample than one whose neighbours are good too. That is a reason to doubt the 0.95, and it does not show why the later test failed.
 
 ### What happened next
 
@@ -489,7 +489,7 @@ Three more things point the same way.
 2. No cost is charged for trading or borrowing.
 3. A future drawdown can be deeper than the deepest one in a backtest.
 
-The later prices then gave a Kelly size below even that low end, about 0.4 times the bankroll. The formula’s answer is also the square of the Sharpe ratio divided by the average yearly return. After costs those are 0.08 and 1.5 percent of the position’s size. The 90 percent range of that average runs from −7.8 to 11.2 percent. It holds zero, where the Kelly size is zero too, and its top end would give a size of about 3.3. So the later prices do not pin the size either.
+The later prices then gave a Kelly size below even that low end, about 0.4 times the bankroll. The formula’s answer is also the square of the Sharpe ratio divided by the average yearly return. After costs those are 0.08 and 1.5 percent of the position’s size. The 90 percent range of that average runs from −7.8 to 11.2 percent. It holds zero, where the Kelly size is zero too. Its top end, with daily swings of the same size, would give about 3.3. So the later prices do not pin the size either.
 
 The range of 0.8 to 9.4 allowed only for luck within Chan’s years. It could not allow for a lookback picked with hindsight, or for years unlike those.
 

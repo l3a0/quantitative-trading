@@ -5380,7 +5380,8 @@ follow the lessons. The first reports the band's one test on prices from
 [ithildin-runtime](https://github.com/l3a0/ithildin-runtime) ran on 2026-12-28.
 The band's Sharpe ratio after costs was 0.08 against a pass mark of 0.40, so
 it failed. The result is exploratory and in-sample, because 23 earlier uses of
-prices from those years were on record, so it can count against the band and never for it.
+prices from those years were on record. So it can count against the band and
+never for it.
 The second sizes the unit with the Kelly criterion, from
 [src/chan/bollinger_kelly.py](src/chan/bollinger_kelly.py).
 

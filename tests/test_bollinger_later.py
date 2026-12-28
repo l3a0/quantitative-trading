@@ -256,9 +256,9 @@ class TestThePostQuotesTheTest:
         assert (
             f"The later range holds zero and leaves out the backtest’s {signed(EARLIER.sharpe)}."
         ) in TEXT
-        assert LATER.low < EARLIER.low < LATER.high < EARLIER.high
+        assert LATER.low < 0 < LATER.high < EARLIER.sharpe
         assert (
-            f"The two ranges still overlap, from {signed(EARLIER.low)} to {signed(LATER.high)},"
+            f"The later range holds zero and leaves out the backtest’s {signed(EARLIER.sharpe)}."
         ) in TEXT
         two = (EARLIER, LATER)
         rows = [
@@ -343,8 +343,8 @@ class TestThePostQuotesTheTest:
         ) in TEXT
         at_the_top = high / (LATER.a_year / LATER.sharpe) ** 2
         assert (
-            f"It holds zero, where the Kelly size is zero too, and its top end would give a size "
-            f"of about {at_the_top:.1f}."
+            f"It holds zero, where the Kelly size is zero too. Its top end, with daily swings of "
+            f"the same size, would give about {at_the_top:.1f}."
         ) in TEXT
         assert (
             f"the deepest fall went from {_percent(EARLIER.deepest_fall)} percent of the "
@@ -493,7 +493,7 @@ class TestTheChartsWords:
         caption = self.paragraphs[index + 1]
         assert caption.startswith("*Each run’s Sharpe ratio") and caption.endswith("*")
         assert "after trading costs, with its 90 percent range." in caption
-        assert f"rebuilding the run {REDRAWS:,} times out of its own positions" in caption
+        assert f"rebuilt each run {REDRAWS:,} times out of its own positions" in caption
 
     def test_the_alt_text_says_what_the_chart_draws(self) -> None:
         (alt,) = [p for p in self.paragraphs if p.endswith(f"/{LATER_FIGURE})")]

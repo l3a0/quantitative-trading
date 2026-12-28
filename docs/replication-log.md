@@ -6675,9 +6675,9 @@ before the test loaded any price. Its Sharpe ratio after trading costs was
 0.08, against a pass mark of 0.40, so it failed and the band was retired there.
 
 The result is exploratory and in-sample. 23 earlier uses of prices from those
-years were on record, so the test can count against the band and never for it. It is not a
-row of this entry, because nothing here can work it out again. The saved run
-holds Yahoo Finance's closes and stays private, and the rules allowed one load.
+years were on record, so the test can count against the band and never for it.
+It is not a row of this entry, because nothing here can work it out again. The
+saved run holds Yahoo Finance's closes and stays private, and the rules allowed one load.
 [src/chan/bollinger_later.py](../src/chan/bollinger_later.py) copies the
 published figures, with the commit they came from and the price files' hashes,
 [tests/test_bollinger_later.py](../tests/test_bollinger_later.py) holds the copy
