@@ -545,7 +545,8 @@ today neither drops it nor moves it
 questions are answered.** This is a proposal, and the owner has not ruled on it.
 
 1. How far back do true opening prices go? The rule needs them from July 1989 at 5 bp
-   a side, and from about 1983 at what those years cost to trade.
+   a side, and from about 1983 at what those years cost to trade if the exit pays
+   5 bp. If the exit pays the full step, no start after May 1975 is enough.
 2. What did it cost to buy a stock back at the close in the years they cover?
 
 The number that picks the row is the ratio of years available to years needed. It
