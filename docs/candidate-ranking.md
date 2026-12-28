@@ -25,6 +25,9 @@ pins the arithmetic.
 - [How the variants were counted](#how-the-variants-were-counted)
 - [The ranking](#the-ranking)
 - [The registration screen](#the-registration-screen)
+  - [The owner's rulings](#the-owners-rulings)
+  - [The tests in the count](#the-tests-in-the-count)
+  - [What the new mark changes here](#what-the-new-mark-changes-here)
 - [The recommendation](#the-recommendation)
 - [What the platform would have to add](#what-the-platform-would-have-to-add)
 - [What paper trading can show](#what-paper-trading-can-show)
@@ -51,11 +54,11 @@ section recommends no row either.
 
 1. **No row passes the pass mark.** It is t\* = 5.200, reached after costs on years
    no search had loaded. A t counts how many standard errors a rule's average
-   return sits above zero. The only results on such years are
-   [the tests in the count](#the-tests-in-the-count), and none reaches it. Every
-   other figure was computed on data already read, so it cannot pass whatever its
-   size.
-2. **Ten of the fifteen rows that waited on an after-cost figure fall.** Each
+   return sits above zero. The only results written down first and run on later years are
+   [the tests in the count](#the-tests-in-the-count), and none passes at 5.200 or at
+   2.77. Every other figure was computed on data already read, or was never registered, so
+   it cannot pass whatever its size.
+2. **Ten of the fifteen rows that waited on an after-cost figure fall at 5.200.** Each
    needs more years than its unread history holds.
 3. **Five rows still have the years at 5 bp a side and a mark of 5.200.** The owner's
    rule ranks them by years available over years needed.
@@ -110,11 +113,11 @@ before any row was computed. In short:
 
 **Since 2026-12-28 a one-time test on unread years has a mark of its own.** The formula in
 rule 1 stays, and N in it becomes the number of such tests run, the test itself included.
-That holds for rules 3 and 4, and the next test's mark is 2.77. A figure on years already
-searched keeps t\* = 5.200. [The owner's rulings](#the-owners-rulings) records the change,
+The next test's mark is 2.77. Rule 3 decides which years qualify, so a figure on years
+already searched keeps t\* = 5.200. [The owner's rulings](#the-owners-rulings) records the change,
 and [The tests in the count](#the-tests-in-the-count) names each test.
 
-"No search loaded" here means no run in either repository computed a
+"No search loaded" here means no run in either repository, or in the platform, computed a
 statistic from the instrument's or universe's data over that span. A file read
 whole and cut before any statistic does not spend its other years, which is how
 Entry 51's registered holdout read its own span. A span before a vendor file
@@ -251,9 +254,9 @@ figure at 5 bp.
 | Sibling, volume-profile reversal, S&P 400 over 10 days | the trade earns +6.45 bp gross over 2016 to 2026, −2.16 bp over 2016 to 2021 and +16.11 bp over 2022 to 2026. Against a random-entry control the excess is +9.50 bp at Newey-West t 6.41 (`data/volume_profile_universe_results.json`, the `sp400` pool's `prior_lb20_b48_va70_s1_h10d` reversion cells) | the 2022 to 2026 holdout was computed, and the full span includes it | in the 20 | before 2016, if intraday bars are bought | not stated | not stated | 10 days | a 10 bp round trip exceeds the 6.45 bp trade |
 | Sibling, intraday breakout continuation | +6.5 bp at touch fills, below an 8 to 15 bp round trip. Mean R −0.22 net of 10 bp (`docs/explorations.md:1299-1320`, `:1384-1388`) | no | 46 | before 2016, if bought | not stated | not stated | intraday | negative after costs |
 
-### Registered holdouts
+### Rows first listed as holdouts
 
-Each row here was called a holdout when it ran.
+This ranking first listed each row here as a registered holdout.
 [The tests in the count](#the-tests-in-the-count) says which of them were registered tests on
 unread years, and which were not. The sibling's put credit spread was one too, and its row
 stands [with the rows whose after-cost figure is at a lower
@@ -261,15 +264,15 @@ cost](#rows-with-an-after-cost-figure-only-at-a-lower-cost). The largest is a bo
 a series whose other bound is −4.96. Each span is loaded now, so column 4 is
 "none" throughout and is left out.
 
-**Table:** Registered holdouts
+**Table:** Rows first listed as holdouts
 
-| Row | 1. The registered statistic | 2. Span | 3. Variants | 5. Who pays, and why a fund cannot take it | 6. Capacity | 7. Holding and trades | Stands |
+| Row | 1. The statistic | 2. Span | 3. Variants | 5. Who pays, and why a fund cannot take it | 6. Capacity | 7. Holding and trades | Stands |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Entry 7, Example 7.6, the January effect on IJR's point-in-time members | mean January return after costs between −0.1057 and 0.0869, as the missing members are read low or high. iid t between −4.96 and 3.70 before costs | Januaries of 2009 to 2026 | in Entry 7's 32 | not stated | no estimate | one month a year | the bounds disagree, and the high one needs 35.55 of 9.21 years |
 | Sibling, straddle secondary on IWM | t +1.42 gross, +1.28 at 0.5 bp. SPY +0.90 and +0.72 (`docs/vol_premium.md:323-326`) | 2010-12-01 to 2026-06-05 | in the 20 | not stated | not stated | 30 days | needs 255.97 of at most 10.51 years |
 | Sibling, registered put wing | IWM t +1.00 gross, +0.91 at 0.5 bp. SPY +0.20 and +0.09 (`docs/vol_premium.md:278-281`) | 2010-12-01 to 2026-06-05 | in the 20 | the registration's prior is a skew premium (`docs/prereg_vol_premium.md:112-118`) | not stated | 30 days | needs 506.44 of at most 10.51 years |
 | Entry 51, Example 2.5 on USD/CAD after 2012 | Newey-West t 0.2670 before costs, Sharpe 0.0715 on raw P&L | 2012-03-29 to 2026-10-12 | 1 | not stated | no estimate | a position every day | needs 5,514.21 of 36.54 years before costs |
-| Sibling, volume profile, NVDA continuation | t +0.03 gross on 2022 to 2026 (`docs/explorations.md:99-111`) | 2022 to 2026 | in the 20 | not stated | not stated | intraday | far short |
+| Sibling, volume profile, NVDA continuation, exploratory and never registered | t +0.03 gross on 2022 to 2026 (`docs/explorations.md:99-111`) | 2022 to 2026 | in the 20 | not stated | not stated | intraday | far short |
 | Entry 7, Example 7.7 on IVV's members | Newey-West t −0.11 before costs | 2009-01 to 2026-09 | in Entry 7's 32 | not stated | no estimate | one month, 12 a year | negative |
 | Entry 49, levered low beta against high beta on IVV | Newey-West t −0.4974 on the gap, before costs | 2009-01 to 2026-04 | 3 | not stated. The book's premise is that low beta earns a higher Sharpe ratio | no estimate | one month, 12 a year | negative |
 | Sibling, registered trend gate | killed at its first stage, one-sided p 0.736 (`docs/trend_gate_results.md:123-126`) | 2010 to 2026 by ticker | 2 conditioning tests | not stated | not stated | conditions a short call | negative |
@@ -393,7 +396,7 @@ and each keeps less than run B1. The four that read the owner's archive were not
 charged.
 
 Each Sharpe ratio is after 5 bp a side where one is pinned, and before costs
-otherwise.
+otherwise. The years needed and the last column are at t\* = 5.200.
 
 **Table:** The registration screen, row by row
 
@@ -534,10 +537,12 @@ day before November 1991. Nothing useful was found for First Rate Data, Global
 Financial Data, Yahoo, Stooq, Datastream or Compustat, and whether newspapers of the
 time printed opens is not settled.
 
-**What it means for the years.** Opens from June 1992 leave 7.44 years, and no row
+**What it means for the years.** Opens from June 1992 leave 7.44 years, and at 5.200 no row
 here qualifies on that. Opens from 1985-01-31, the date of Norgate's example, would
-leave 14.81, enough for the short side at 5 bp a side and for no other row. Dropping
-the years of the reversal studies as well leaves 9.89, which is not enough.
+leave 14.81, enough at 5.200 for the short side at 5 bp a side and for no other row.
+Dropping the years of the reversal studies as well leaves 9.89, which is not enough at
+5.200. At 2.77 both sides of Entry 18's gap rule have enough years on opens from June 1992
+alone.
 
 ### The owner's rulings
 
@@ -610,15 +615,37 @@ for the change and the case against it.
 the next would be the tenth, with a mark of 2.84, and ruled that this list settles the
 number. The list gives a lower count, and so a mark that is slightly easier to pass.
 
+The ten were the eight [rows first listed as holdouts](#rows-first-listed-as-holdouts),
+`chan_bollinger` and the next test. Three of those rows drop out below. The sibling's put
+credit spread, which that table leaves out, comes in.
+
 A test counts when all of these hold.
 
-1. Its rule, its years and what would pass were written down before it ran.
+1. Its rule, its years and what would pass were written down before it ran, as a test that
+   decides something rather than an exploration.
 2. It ran.
 3. Its years are not the ones its rule was found on. Years that something else had already
    read in part still count, because a doubtful case counts.
 4. It could have passed.
 
-A registration counts once, however many instruments or side figures it reports.
+A registration counts once, however many instruments or side figures it reports. It names
+the one result that decides a pass before it runs. Where any of several results could pass
+it, each of them counts as a test.
+
+**Being in this list does not earn a test the lower mark.** The list takes in doubtful cases
+because each one raises the mark. A test is judged at the lower mark only when all of these
+hold, and otherwise at 5.200.
+
+1. No search had loaded any of its years, which is rule 3 of [the pass mark](#the-pass-mark).
+2. It is the rule's first run on them.
+3. Its t is after costs, and its registration wrote down those costs first.
+
+The ruling speaks of one test on unread years, which gives the first two. Writing the costs down
+first is this document's own condition.
+
+A test in this repository, the sibling or the platform joins the table when it runs, whatever
+its result. Two tests registered at once take different numbers, so the second would be
+judged as the ninth, at 2.80.
 
 **Table:** The seven tests that count
 
@@ -627,83 +654,140 @@ A registration counts once, however many instruments or side figures it reports.
 | Example 7.6, the January effect in small stocks | [issue 329](https://github.com/l3a0/quantitative-trading/issues/329) | Januaries of 2009 to 2026 | t between −4.96 and 3.70 before costs, so undecided |
 | Example 7.7, S&P 500 stocks that did best in the same month a year before | [issue 336](https://github.com/l3a0/quantitative-trading/issues/336) | 2009-01 to 2026-09 | t −0.11 before costs |
 | Entry 49, levered low beta against high beta | [issue 526](https://github.com/l3a0/quantitative-trading/issues/526) | 2009-01 to 2026-04 | t −0.4974 before costs |
-| Entry 51, Example 2.5 on USD/CAD | [issue 607](https://github.com/l3a0/quantitative-trading/issues/607) | 2012-03-29 to 2026-10-12 | t 0.2670 before costs |
+| Entry 51, Example 2.5 on USD/CAD | [issue 607](https://github.com/l3a0/quantitative-trading/issues/607) | 2012-03-29 to 2026-10-12 | t 0.2670 before costs. It met its own bar, a profit above zero |
 | Sibling, selling puts on SPY and IWM | [its registration](https://github.com/l3a0/trading-strategies/blob/7a26498/docs/prereg_vol_premium.md) | 2010-12-01 to 2026-06-05 | t 0.09 and 0.91 at 0.5 bp |
 | Sibling, selling put credit spreads on SPY and IWM | [its registration](https://github.com/l3a0/trading-strategies/blob/7a26498/docs/prereg_put_credit_spread.md) | 2014-12-01 to 2026-05-29 | t −2.26 and −2.51 at 0.5 bp |
 | `chan_bollinger`, the platform's first strategy | [l3a0/ithildin-runtime issue 922](https://github.com/l3a0/ithildin-runtime/issues/922) | 2012-04-10 to 2026-09-03 | Sharpe ratio 0.08 against a bar of 0.40 |
 
-The last one is the doubtful case. Parts of its years had been read 23 times before, so its
-record calls the result in-sample. The owner's question counted it, and it stays.
+Five of these are doubtful cases, because something had already read part of their years. Each
+stays because a doubtful case counts.
+
+- **`chan_bollinger`.** Parts of its years had been read 23 times before, so
+  [its record](https://github.com/l3a0/ithildin-runtime/issues/922) calls the result
+  in-sample. The count of ten the owner was told included it.
+- **The put credit spreads.** The registration says SPY's put chains "have been spent
+  repeatedly", and calls only its IWM half naive.
+- **The puts.** The registration says SPY's own price path had been seen, and calls only IWM
+  naive.
+- **Entry 49.** Example 7.7 had already computed monthly returns for the same members.
+- **Example 7.6.** [Issue 333](https://github.com/l3a0/quantitative-trading/issues/333) had run
+  the same Januaries first, on the companies that survived.
 
 Each of these was left out.
 
-- **The sibling's straddle.** It has a row among the registered holdouts, and it is a side
-  figure of the put registration, which says it is "reported, never promoted". So it could
-  not pass by itself.
-- **The sibling's NVDA continuation.** Its log calls it exploratory, and nothing was written
-  down before it ran. The search that suggested it had already read its years.
-- **The sibling's trend gate.** It stopped at a first stage that ran on records already
-  studied. That stage could end the test and could not pass it, and the second stage never ran.
-- **Entry 45.** It was registered, and it ran on the years its book used.
+- **The sibling's straddle.** It is a side figure of the put registration, which puts it under
+  [results "reported, never promoted"](https://github.com/l3a0/trading-strategies/blob/7a26498/docs/prereg_vol_premium.md). So it could not pass by
+  itself.
+- **The sibling's volume-profile study.** Its holdout of 2022 to 2026 printed a t of 9 across
+  915 stocks, and
+  [its log](https://github.com/l3a0/trading-strategies/blob/7a26498/docs/explorations.md) calls it "Exploratory, not a registered verdict", too
+  small to pay its costs. The NVDA continuation is part of the same study, and the search that
+  suggested it had already read its years.
+- **The sibling's plans that were frozen before they ran and labelled exploratory.** Examples are
+  [the cup and handle](https://github.com/l3a0/trading-strategies/blob/7a26498/docs/cup_handle_scan_plan.md),
+  [the QQQ wheel on one-day options](https://github.com/l3a0/trading-strategies/blob/7a26498/docs/qqq_wheel_1dte_plan.md) and
+  [Tharp's support and resistance](https://github.com/l3a0/trading-strategies/blob/7a26498/docs/tharp_sr_replication_plan.md). Each plan says a good
+  result earns at most a proposal to test further.
+- **The sibling's trend gate.** [It stopped at a first stage](https://github.com/l3a0/trading-strategies/blob/7a26498/docs/trend_gate_results.md) that
+  ran on records already studied. That stage could end the test and could not pass it, and the
+  second stage never ran.
+- **Example 7.6 on today's members only.**
+  [Issue 333](https://github.com/l3a0/quantitative-trading/issues/333) fixed its rule, years
+  and bar first and ran it on the Januaries of Example 7.6's test. It also said that a high
+  result "gives no verdict", because leaving out dead companies could produce one.
+- **[Entry 45](replication-log.md#entry-45-a-levered-low-beta-portfolio-against-an-unlevered-high-beta-one-chans-quantitative-trading).**
+  It was registered, and it ran on the years its book used.
 - **A second holdout that [issue 607](https://github.com/l3a0/quantitative-trading/issues/607) also registered.** It moved to
   [issue 608](https://github.com/l3a0/quantitative-trading/issues/608) and has not run.
 - **Conditional Parameter Optimization on daily closes.** The owner declined
   [issue 278](https://github.com/l3a0/quantitative-trading/issues/278), so it never ran.
 
-**The choice moves the mark by little.** Leaving out `chan_bollinger` gives 2.72. Adding back
-NVDA or the trend gate gives 2.80, and adding both gives the 2.84 the owner was told. The mark
-is 2.87 at an eleventh test, 3.05 at a twentieth and 3.32 at a fiftieth.
+**What is counted moves the mark between 2.43 and 2.87.** Counting registrations rather than
+instruments, and counting doubtful cases, are this document's choices and not the owner's.
 
-Read back on the seven, the new mark passes none. Only one figure is above 2.77, the high
-bound of 3.70 on Example 7.6, and it is before costs with a low bound of −4.96 beside it.
+**Table:** The next test's mark, by what is counted
+
+| What is counted | The next test | Its mark |
+| --- | --- | --- |
+| None of the five doubtful cases | third | 2.43 |
+| All but `chan_bollinger` | seventh | 2.72 |
+| The list above | eighth | 2.77 |
+| The list, with SPY and IWM apart in the sibling's two tests | tenth | 2.84 |
+| The list, with NVDA, the trend gate and [issue 333](https://github.com/l3a0/quantitative-trading/issues/333) | eleventh | 2.87 |
+
+The mark is 3.05 at a twentieth test and 3.32 at a fiftieth.
+
+**The price is a higher chance of a false pass.** A worthless rule passes the eighth test about
+once in 350, against once in about ten million at 5.200. Those chances add up with each test
+and have no ceiling. The eighth to the fiftieth together add about 4 in 100.
+
+Set beside the new mark for comparison, none of the seven passes. Only one figure is above
+2.77, the high bound of 3.70 on Example 7.6, and it is before costs with a low bound of −4.96
+beside it.
 
 ### What the new mark changes here
 
-**Eighteen rows of [the screen](#the-registration-screen) now have enough unread years for a
-one-time test, where five did.** The bar is lower, so each row needs fewer years. Nothing else
-about a row changed. One more row clears it on a t, Entry 48 at its second borrowing ceiling,
-which needs 36.06 of 42.72 years before costs.
+**Eighteen rows of [the screen](#the-registration-screen) now show enough unread years for a
+one-time test, where five did.** The bar is lower, so each row needs fewer years. Fifteen of
+them do so after costs, as the five did. One more row, which has a pinned t and no Sharpe
+ratio, also has the years before costs. It is Entry 48 at its second borrowing ceiling, which
+needs 36.06 of 42.72 years.
+
+**Fourteen of the eighteen keep enough years if opening prices start in June 1992.** Seven rows
+trade US stocks at the open, and
+[no source is shown to hold true opens before then](#how-far-back-true-opening-prices-go) that
+an individual can buy. The last column counts only the later years for those seven.
+
+The order says what to read first. Testing any row, or buying its data, still needs the owner's
+ruling on that row, and the owner has already dropped the first.
 
 **Table:** The rows of the screen with enough unread years at 2.77, in the owner's order
 
-| Row | Sharpe | After costs? | Years available | Years needed at 2.77 | Ratio |
-| --- | --- | --- | --- | --- | --- |
-| Entry 18, short on gap | 1.6175 | yes | 42.72 | 2.92 | 14.62 |
-| Entry 18, buy on gap | 1.3359 | yes | 42.72 | 4.28 | 9.97 |
-| Entry 46, drift run B1 | 0.9237 | yes | 42.72 | 8.96 | 4.77 |
-| Entry 12, drift | 0.8905 | yes | 42.72 | 9.64 | 4.43 |
-| Entry 32, Kalman EWA and EWC | 1.4971 | yes | 14.85 | 3.41 | 4.35 |
-| Entry 19, Example 4.4 | 2.5806 | yes | 4.00 | 1.15 | 3.48 |
-| Entry 25, AUD.USD and CAD.USD | 1.0457 | yes | 23.60 | 6.99 | 3.38 |
-| Entry 28, VX against ES | 1.2937 | yes | 14.57 | 4.57 | 3.19 |
-| Entry 31, CL | 1.100368 | no | 17.72 | 6.32 | 2.81 |
-| Entry 35, VX B3 | 1.1352 | yes | 14.57 | 5.93 | 2.46 |
-| Entry 23, EWA, EWC and IGE | 0.9766 | yes | 18.98 | 8.02 | 2.37 |
-| Entry 36, TU on the roll | 1.0647 | yes | 14.13 | 6.75 | 2.09 |
-| Entry 41, VX on the roll | 1.030894 | no | 14.57 | 7.20 | 2.03 |
-| Entry 33, TU momentum | 1.041462 | no | 14.13 | 7.05 | 2.00 |
-| Entry 46, drift run A_U | 0.5759 | yes | 42.72 | 23.06 | 1.85 |
-| Entry 34, CL calendar spread | 0.8667 | yes | 17.72 | 10.18 | 1.74 |
-| Entry 40, FSTX | 0.7868 | yes | 20.41 | 12.35 | 1.65 |
-| Entry 10, rule A at the open | 1.3997 | yes | 4.00 | 3.90 | 1.02 |
+| Row | Sharpe | After costs? | Years available | Years needed at 2.77 | Ratio | Ratio with opens from June 1992 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Entry 18, short on gap | 1.6175 | yes | 42.72 | 2.92 | 14.62 | 2.55 |
+| Entry 18, buy on gap | 1.3359 | yes | 42.72 | 4.28 | 9.97 | 1.74 |
+| Entry 46, drift run B1 | 0.9237 | yes | 42.72 | 8.96 | 4.77 | 0.83 |
+| Entry 12, drift | 0.8905 | yes | 42.72 | 9.64 | 4.43 | 0.77 |
+| Entry 32, Kalman EWA and EWC | 1.4971 | yes | 14.85 | 3.41 | 4.35 | same |
+| Entry 19, Example 4.4 | 2.5806 | yes | 4.00 | 1.15 | 3.48 | 2.22 |
+| Entry 25, AUD.USD and CAD.USD | 1.0457 | yes | 23.60 | 6.99 | 3.38 | same |
+| Entry 28, VX against ES | 1.2937 | yes | 14.57 | 4.57 | 3.19 | same |
+| Entry 31, CL | 1.100368 | no | 17.72 | 6.32 | 2.81 | same |
+| Entry 35, VX B3 | 1.1352 | yes | 14.57 | 5.93 | 2.46 | same |
+| Entry 23, EWA, EWC and IGE | 0.9766 | yes | 18.98 | 8.02 | 2.37 | same |
+| Entry 36, TU on the roll | 1.0647 | yes | 14.13 | 6.75 | 2.09 | same |
+| Entry 41, VX on the roll | 1.030894 | no | 14.57 | 7.20 | 2.03 | same |
+| Entry 33, TU momentum | 1.041462 | no | 14.13 | 7.05 | 2.00 | same |
+| Entry 46, drift run A_U | 0.5759 | yes | 42.72 | 23.06 | 1.85 | 0.32 |
+| Entry 34, CL calendar spread | 0.8667 | yes | 17.72 | 10.18 | 1.74 | same |
+| Entry 40, FSTX | 0.7868 | yes | 20.41 | 12.35 | 1.65 | same |
+| Entry 10, rule A at the open | 1.3997 | yes | 4.00 | 3.90 | 1.02 | 0.65 |
 
 **Enough years is not a reason to test a row, and none is recommended here.** Every ratio above
-is in-sample, and holding it exactly is the generous case.
+is in-sample, and holding it exactly is the generous case. A ratio of 1 means a rule passes half
+the time if its Sharpe ratio holds. If the Sharpe ratio halved, even odds would take a ratio of
+4, and none of the thirteen rows that are new here has it.
 
-1. **What argued against the first five does not depend on the mark.** The gap rules
-   lose money at the 66 bp individuals paid in 1991 to 1996, and the drift rows lose it
-   through the eighths on the spread alone. Entry 32 loses its edge one close later and loses
-   from 2010 on.
-2. **The other thirteen have been screened on years and little else.** Nobody has read, row
-   by row, what their unread years cost to trade or whether their data can be bought. Only
-   Example 4.4's published record was looked for. [Issue 855](https://github.com/l3a0/quantitative-trading/issues/855) does that.
-3. **Two of those thirteen stand ahead of the closed-end fund rule.** That rule, the first in
-   [the search for a new rule](rule-search.md#what-comes-next), has 3.3 times the years it
-   needs at a middle guess of its costs. Entry 19's Example 4.4 has 3.48 and Entry 25 has 3.38.
+1. **The main arguments against the first five do not depend on the mark.** The gap rules
+   lose money at the 66 bp individuals paid in 1991 to 1996. The drift rows lose money on the
+   spread alone while prices moved in eighths of a dollar, until June 1997. Entry 32 loses its
+   edge one close later and loses from 2010 on.
+2. **Two smaller arguments do fall.** Opens from June 1992 now leave both gap rules enough
+   years. Entry 32's 9.98 years of decimal prices are enough too, since it now needs 3.41.
+3. **The other thirteen have been screened on years and little else.** Nobody has read, row
+   by row, what their unread years cost to trade or whether their data can be bought. Years
+   inside a rule's published record do not count, and only Entries 10 and 19 had theirs cut
+   for that. So the years of the other eleven are upper bounds.
+   [Issue 855](https://github.com/l3a0/quantitative-trading/issues/855) reads them.
+4. **One or two of those thirteen stand ahead of the closed-end fund rule.** That rule, the first
+   in [the search for a new rule](rule-search.md#what-comes-next), has 3.3 times the years it
+   needs at a middle guess of its costs. Entry 25 has 3.38. Entry 19's Example 4.4 has 3.48 only
+   if its opens reach back to 1991, and 2.22 if they start in June 1992.
 
 Odds and break-even costs elsewhere in this document are at 5.200. At 2.77 the short side of
 Entry 18 would have even odds up to a commission of about 21 bp a side with opens from May 1975,
-where 5.200 allows under 9. Entry 32's holdout would pass almost surely if 1.4971 held exactly,
+where 5.200 allows under 9. The 21 is read off a straight line between the ratios at 12 and 66 bp. Entry 32's holdout would pass almost surely if 1.4971 held exactly,
 and 55 times in 100 at half of it.
 
 ## The recommendation
@@ -902,7 +986,9 @@ on all of them. The first two points are the reason to pass it over.
 **No row here is recommended for a test.** This ranking first said that
 what has to change is the list of candidates, not the pass mark. The search it asked for
 then found no published rule shown to reach 5.200, and the owner
-[changed the mark for a one-time test](rule-search.md#the-mark-for-one-test-on-unread-years). A better candidate trades less often, so that cost matters
+[changed the mark for a one-time test](rule-search.md#the-mark-for-one-test-on-unread-years).
+[Issue 855](https://github.com/l3a0/quantitative-trading/issues/855) reads the rows here that
+have enough years at the new mark, and could put one of them first. A better candidate trades less often, so that cost matters
 less, or has its unread years after 2001, when prices were in decimals. The price
 of a new rule is the research and an unread span to test it on. More variants
 barely move 5.200, and each further test on unread years raises the mark of the next.
@@ -958,24 +1044,28 @@ code could load it.
 
 The span after today is the one span no search can have loaded, so it is the
 one every row has. It is slow. Held exactly, a row's after-cost Sharpe ratio
-reaches t\* after (t\* / Sharpe)² years of forward data. A rule registered before those years
-begin is a one-time test on unread years, so the last column uses the next test's mark:
+reaches t\* after (t\* / Sharpe)² years of forward data:
 
 **Table:** Years of forward data each row needs
 
-| Row | After-cost Sharpe | Years to reach t\* = 5.200 | Years to reach 2.77 |
-| --- | --- | --- | --- |
-| Entry 19, Example 4.4 | 2.5806 | 4.1 | 1.1 |
-| Entry 44, S&P 600 at the open | 2.0257 | 6.6 | 1.9 |
-| Entry 50, rebuilt S&P 600 at the open | 1.6903 | 9.5 | 2.7 |
-| Entry 18, short on gap | 1.6175 | 10.3 | 2.9 |
-| Entry 32, Kalman EWA and EWC | 1.4971 | 12.1 | 3.4 |
-| Entry 18, buy on gap | 1.3359 | 15.2 | 4.3 |
-| Entry 19, row 10 | 0.3797 | 187.6 | 53.0 |
+| Row | After-cost Sharpe | Years to reach t\* = 5.200 |
+| --- | --- | --- |
+| Entry 19, Example 4.4 | 2.5806 | 4.1 |
+| Entry 44, S&P 600 at the open | 2.0257 | 6.6 |
+| Entry 50, rebuilt S&P 600 at the open | 1.6903 | 9.5 |
+| Entry 18, short on gap | 1.6175 | 10.3 |
+| Entry 32, Kalman EWA and EWC | 1.4971 | 12.1 |
+| Entry 18, buy on gap | 1.3359 | 15.2 |
+| Entry 19, row 10 | 0.3797 | 187.6 |
 
 So the paper ledger of [issue 775](https://github.com/l3a0/quantitative-trading/issues/775)
-can kill a candidate quickly and confirm one only over a year or more, even at the new mark. That holds for
+can kill a candidate quickly and confirm one only over years. That holds for
 every row here.
+
+The 2.77 mark does not apply to a ledger watched as it runs, because looking again and again
+gives luck more chances. The ruling does not mention forward years. This ranking reads it as
+covering a rule registered before they begin and judged once, on an end date it names. The next
+such test would need 28 percent of the years above.
 
 ## What this ranking cannot say
 

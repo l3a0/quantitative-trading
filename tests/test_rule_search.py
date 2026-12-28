@@ -214,6 +214,7 @@ class TestTheClosedEndFundRule:
             for kept in (1.0, 0.74)
         ]
         assert found == pytest.approx([0.75, 0.12], abs=5e-3)
+        assert needed(after_cost(REGRESSION, borrowed)) == pytest.approx(11.6, abs=0.05)
 
     def test_the_spread_at_which_the_work_stops(self) -> None:
         net = after_cost(REGRESSION, (0.01, "one", 0.01), 0.74)
@@ -385,6 +386,11 @@ class TestTheOtherCandidates:
     def test_the_unread_years_after_2017(self) -> None:
         assert years(date(2018, 1, 1), SPAN_END) == pytest.approx(8.74, abs=5e-3)
 
+    def test_the_unread_years_of_the_last_half_hour(self) -> None:
+        span = years(date(2021, 1, 1), SPAN_END)
+        assert span == pytest.approx(5.74, abs=5e-3)
+        assert needed(1.73, NEXT_TEST) < span < needed(1.73)
+
     def test_the_unread_years_of_the_commodity_curve_rules(self) -> None:
         assert CURVE_UNREAD == pytest.approx(16.25, abs=5e-3)
         assert SLOPE_UNREAD == pytest.approx(19.25, abs=5e-3)
@@ -448,6 +454,12 @@ class TestTheDocumentsTables:
                 odds(net, span, hurdle(n)) for n in (N, NEXT_TEST) for span in (CLOSED_END, SHORTER)
             ]
             assert cells == ["under 1" if c < 0.01 else f"{100 * c:.0f}" for c in chances]
+
+    def test_the_three_bars(self) -> None:
+        *_, searched, next_one = printed("The three bars on the same 14.1 years")
+        root = math.sqrt(14.1)
+        assert searched[2:] == [f"{hurdle(N):.3f}", f"{hurdle(N) / root:.2f}"]
+        assert next_one[2:] == [f"{hurdle(NEXT_TEST):.2f}", f"{hurdle(NEXT_TEST) / root:.2f}"]
 
 
 def test_the_ranking_rows_ahead_of_the_closed_end_fund_rule() -> None:

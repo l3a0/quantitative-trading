@@ -179,9 +179,10 @@ The last two columns shrink the return before costs, because a weaker edge still
 full cost. The 26 percent is McLean and Pontiff's fall outside the original sample. At their
 58 percent fall the regression version at the middle cost passes 3 times in 100 at 2.77.
 
-At 5.200 only the regression version at the kind cost has the years it needs. That rests on
-borrowing for free. With the assumed 1 percent fee its 86 in 100 becomes 75, and its 22 with
-a quarter off the edge becomes 12.
+At 5.200 only the regression version at the kind cost has the years it needs, and borrowing for
+free flatters it. With the assumed 1 percent fee it needs 11.6 years rather than 10.1, and its 86
+in 100 becomes 75. With a quarter off its edge it passes 22 times in 100 borrowing for free, and
+12 with the fee.
 
 ### What argues against it
 
@@ -248,7 +249,7 @@ Only 2.55 years are unread. The printed ratio for bitcoin would need 2.53, but i
 scaled up from hours. The paper's own t of 5.85 over 4.17 years implies about 2.86, which
 needs 3.3 years. That t is on the part of the return that market factors do not explain.
 Ether and BNB come out the same way, so it falls short at 5.200. At 2.77 each coin
-would pass about 96 times in 100, and 31 at half the ratio after fees.
+would pass about 96 times in 100, and 31 or 32 at half the ratio after fees.
 
 Against it, the paper finds the gap shrinking through its sample. It assumes resting
 orders fill at hourly prices, and it leaves out a failed exchange. Two studies of other rules
@@ -299,7 +300,7 @@ needed at 5.200 if the ratio held exactly. A row that has years enough at 2.77 b
 | 9. Seasonals | none with a high ratio after costs | none | none | Chan's two are [already run here](candidate-ranking.md#the-ranking) |
 | 10. Intraday | [Breaking out of the day's usual range, on SPY](https://alexandria.unisg.ch/server/api/core/bitstreams/a99aba00-f967-49b3-aceb-f544dc386e0b/content) | 1.33 after costs | 15.3 | about 450 trades a year, so each extra 0.01 percent a side takes about 0.6 off the ratio. SPY's earlier years were read here |
 | 10. Intraday | The same rule on [33 futures](https://alexandria.unisg.ch/server/api/core/bitstreams/a99aba00-f967-49b3-aceb-f544dc386e0b/content) (question 13) | 1.65, before or after costs not stated | 9.9 | years before 2007 look unread and are enough on the printed ratio. The average market alone scores 0.60, and the wider spreads of those years would hit a rule that trades this often. That cost was reasoned, not measured |
-| 10. Intraday | [The last half hour](https://www3.nd.edu/%7Ezda/intramom.pdf) | 1.73 before costs, stock futures | 9.0 | studied from 1974 to 2020, with costs left out |
+| 10. Intraday | [The last half hour](https://www3.nd.edu/%7Ezda/intramom.pdf) | 1.73 before costs, stock futures | 9.0 | studied from 1974 to 2020. The 5.74 years since are enough at 2.77 on this ratio, which leaves costs out |
 | 10. Overnight | [The overnight drift](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr917.pdf) | 1.1 after costs | 22.3 | studied to 2025 |
 | 10. Stocks intraday | [Opening range breakout](https://zenodo.org/records/25404512) | 0.66 at one cent a share | 62.1 | the printed 2.81 charges commission only |
 | 11. Corporate events | [Drift after earnings](https://www.kentdaniel.net/papers/published/DHS_2019_06_10.pdf) | 1.21 before costs, about 0.41 after | 160.9 | published from 1972 to 2024 |
@@ -323,9 +324,11 @@ before any price was loaded for the next test, and the ruling holds for every la
 Seven such tests have run in this repository, its sibling and the platform. The next is the
 eighth, and its mark is 2.77. [The ranking names each one](candidate-ranking.md#the-tests-in-the-count),
 and says what was left out and why. Each further test raises the mark, to 3.05 at twenty and
-3.32 at fifty. A registration counts once, however many instruments it reads.
+3.32 at fifty. A registration counts once, and names the one result that decides a pass before it
+runs.
 
-A figure on years already searched keeps 5.200. The ruling registers no rule and approves no
+A figure on years already searched keeps 5.200, and so does a second run or a test on years read
+in part. The ruling registers no rule and approves no
 purchase of data.
 
 ### Why the platform's own bar was 0.40
@@ -344,7 +347,9 @@ read before. The bars answer different questions.
 | This repository's, for one test on unread years | the eighth such test, at an eighth of 2.3 percent | 2.77 | 0.74 |
 
 The platform set 0.40 by simulation, which is why it differs from the 0.44 a normal
-approximation gives. It counted none of the searching that came before the test.
+approximation gives. It counted none of the searching that came before the test. The last row is
+there for comparison. Parts of these years had been read, so by this repository's rule that test
+would have kept 5.200.
 
 ### The case for it
 
@@ -371,8 +376,8 @@ of the first's,
    makes a historical holdout weaker than a test on the future (read). They ask for a t above
    3.0 for a newly found factor.
 4. **False passes get more likely.** A worthless rule passes the eighth test about once in 350, rather
-   than one in about ten million. The chance that some worthless rule has passed also keeps
-   growing with each test.
+   than one in about ten million. The chances add up with each
+   test, and nothing caps their sum. The eighth to the fiftieth together add about 4 in 100.
 
 A pass would still not mean the rule is worth money. That stays a question for the owner's
 board.
@@ -397,11 +402,14 @@ So the order of work is this. The first two steps are
    stays an assumption, because no seller of past fees was found.
 3. Ask CEFData for its price guide and whether closed funds are kept. Stop if they are not.
 4. The owner rules on buying and storing the data.
-5. Register one version, chosen before any price is loaded, and run it once.
+5. If the owner approves the test, register one version, chosen before any price is loaded, and
+   run it once.
 
-**The new mark also gives more of the ranking's own rows enough unread years.** Some of them
+**The new mark also gives more of the ranking's own rows enough unread years.** One or two of them
 rank ahead of the closed-end fund rule, and
 [the ranking lists them](candidate-ranking.md#what-the-new-mark-changes-here).
+[Issue 855](https://github.com/l3a0/quantitative-trading/issues/855) reads them, and could put one
+of them first.
 
 ## What the platform would have to add
 
