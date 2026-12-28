@@ -624,7 +624,7 @@ A test counts when all of these hold.
 
 1. Its rule, its years and what would pass were written down before it ran, as a test that
    decides something rather than an exploration.
-2. It ran.
+2. It ran, or it has joined the table below.
 3. Its years are not the ones its rule was found on, here or in the studies behind it. Years
    that something else had already read still count, because a doubtful case counts.
 4. It could have passed by its own registration.
@@ -648,7 +648,7 @@ hold.
 A second test of a rule that meets the other three is judged at 5.200. A figure that misses any
 of the other three cannot pass, whatever its t.
 
-**A test takes its number by joining this table just before it loads any of its years.** It
+**A test takes its number by joining this table on `main` before it loads any of its years.** It
 keeps that number, and it stays in the table whatever its result. That holds in this repository,
 the sibling and the platform. So of two tests waiting, the first to join is the eighth, and the
 other is the ninth, at 2.80.
