@@ -281,7 +281,7 @@ class TestTheUnreadTestCount:
     @pytest.mark.parametrize(
         ("count", "sentence"),
         [
-            (9, "and the other becomes the ninth, at {}."),
+            (9, "and the other is the ninth, at {}."),
             (10, "the next would be the tenth, with a mark of {},"),
             (20, "The mark is {} at a twentieth test"),
             (50, "and {} at a fiftieth."),
@@ -310,6 +310,7 @@ class TestTheUnreadTestCount:
         *with_a_t, (_, dates, (ratio, _)) = UNREAD_TESTS_RUN.values()
         printed = [t for _, _, results in with_a_t for t in results]
         assert [t for t in printed if t > hurdle(NEXT_TEST)] == [3.70]
+        assert "Only one figure is above 2.77, the high bound of 3.70" in flat(DOCUMENT)
         span = years(*map(date.fromisoformat, dates.split(" to ")))
         assert ratio * math.sqrt(span) < hurdle(NEXT_TEST)
 

@@ -625,10 +625,9 @@ A test counts when all of these hold.
 1. Its rule, its years and what would pass were written down before it ran, as a test that
    decides something rather than an exploration.
 2. It ran.
-3. Its years are not the ones its rule was found on, and were not already past when a book
-   published the claim. Years that something else had already read in part still count,
-   because a doubtful case counts.
-4. It could have passed.
+3. Its years are not the ones its rule was found on, here or in the studies behind it. Years
+   that something else had already read still count, because a doubtful case counts.
+4. It could have passed by its own registration.
 
 A registration counts once, however many instruments or side figures it reports. It names
 the one result that decides a pass before it runs. Where any of several results could pass
@@ -636,22 +635,27 @@ it, each of them counts as a test.
 
 **Being in this list does not earn a test the lower mark.** The list takes in doubtful cases
 because each one raises the mark. A test is judged at the lower mark only when all of these
-hold, and otherwise at 5.200.
+hold.
 
-1. No search had loaded any of its years, an earlier run of the same rule included, and none
-   of them is inside the rule's published record. A figure on years that miss this is compared
-   with 5.200 and cannot pass whatever its t, by rule 3 of [the pass mark](#the-pass-mark).
-2. Before it loaded any of them, its registration wrote down the rule, the years, the costs
-   and the one result that decides a pass.
-3. That result is a t after costs.
+1. No search had loaded any of its years, and none of them is inside the rule's published
+   record.
+2. Before it loaded any of them, its registration wrote down the rule, the years and the one
+   result that decides a pass.
+3. It is the rule's one test. A second test of the same rule does not qualify, even on other
+   unread years.
+4. The result is a t after costs, and the registration wrote down those costs first.
 
-A test in this repository, the sibling or the platform joins the table when it runs, whatever
-its result. **Its mark is set by the count on the day it runs.** So if two tests are waiting,
-the first to run is the eighth, and the other becomes the ninth, at 2.80.
+A second test of a rule that meets the other three is judged at 5.200. A figure that misses any
+of the other three cannot pass, whatever its t.
 
-The ruling speaks of one test on unread years and of the number of such tests run. Three things
-here are this document's own reading of it: what a registration has to write down, counting a
-registration once where one result decides it, and counting doubtful cases.
+**A test takes its number by joining this table just before it loads any of its years.** It
+keeps that number, and it stays in the table whatever its result. That holds in this repository,
+the sibling and the platform. So of two tests waiting, the first to join is the eighth, and the
+other is the ninth, at 2.80.
+
+The ruling speaks of a rule's one test on unread years and of the number of such tests run.
+What else a test needs, and when it takes its number, comes from the rules of
+[the pass mark](#the-pass-mark) or is this document's own reading.
 
 **Table:** The seven tests that count
 
@@ -665,8 +669,8 @@ registration once where one result decides it, and counting doubtful cases.
 | Sibling, selling put credit spreads on SPY and IWM | [its registration](https://github.com/l3a0/trading-strategies/blob/7a26498/docs/prereg_put_credit_spread.md) | 2014-12-01 to 2026-05-29 | t −2.26 and −2.51 at 0.5 bp |
 | `chan_bollinger`, the platform's first strategy | [l3a0/ithildin-runtime issue 922](https://github.com/l3a0/ithildin-runtime/issues/922) | 2012-04-10 to 2026-09-03 | Sharpe ratio 0.08 against a bar of 0.40 |
 
-**All seven are doubtful to some degree, because something had already read part of their
-years.** They stay, because a doubtful case counts. The clearest is `chan_bollinger`. Parts of its
+**Doubtful cases are in the list, because a doubtful case counts.** Something had already read
+years that several of these tests ran on. The clearest is `chan_bollinger`. Parts of its
 years had been read 23 times before, so
 [its record](https://github.com/l3a0/ithildin-runtime/issues/922) calls the result in-sample.
 The count of ten the owner was told included it.
@@ -694,7 +698,9 @@ Each of these was left out.
   and bar first and ran it on the Januaries of Example 7.6's test. It also said that a high
   result "gives no verdict", because leaving out dead companies could produce one.
 - **[Entry 45](replication-log.md#entry-45-a-levered-low-beta-portfolio-against-an-unlevered-high-beta-one-chans-quantitative-trading).**
-  It was registered, and its years were already past when the book made the claim.
+  It was registered on 2000 to 2007, and
+  [its registration](https://github.com/l3a0/quantitative-trading/issues/275) says those years
+  are no holdout for the claim, because the samples of the low-beta literature cover them.
 - **A second holdout that [issue 607](https://github.com/l3a0/quantitative-trading/issues/607) also registered.** It moved to
   [issue 608](https://github.com/l3a0/quantitative-trading/issues/608) and has not run.
 - **Conditional Parameter Optimization on daily closes.** The owner declined

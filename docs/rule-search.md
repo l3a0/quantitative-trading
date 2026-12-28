@@ -292,7 +292,7 @@ needed at 5.200 if the ratio held exactly. A row that has years enough at 2.77 b
 | 4. Stock factors | [Value, momentum and profitability](https://mysimon.rochester.edu/novy-marx/research/ToAatTC.pdf) | 0.88 after costs | 34.9 | US factor series are published to the present |
 | 4. Stock factors | [Value and momentum everywhere](https://pages.stern.nyu.edu/%7Elpederse/papers/ValMomEverywhere.pdf) | 1.45 before costs | 12.9 | its authors publish the series from 1972 to now |
 | 5. Calendar | [The day before a Fed meeting](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr512.pdf) | 1.14 before costs | 20.8 | studied from 1960 on |
-| 6. Volatility | [Short calls, hedged daily](https://abramofranchetti.github.io/FireSWR/covered_call/Covered%20Calls%20Uncovered.pdf) | 1.0 before costs | 27.0 | its study reads 1996 to 2014. Index options start in 1983, and the 13 years up to March 1996 would be enough at 2.77 on this ratio, which leaves costs out. Whether another study read them was not checked |
+| 6. Volatility | [Short calls, hedged daily](https://abramofranchetti.github.io/FireSWR/covered_call/Covered%20Calls%20Uncovered.pdf) | 1.0 before costs | 27.0 | its study reads 1996 to 2014. Index options start in 1983, and the 13 years up to March 1996 would be enough at 2.77 on this ratio, which leaves costs out. Whether another study read those years was not checked. The sibling's option tests read the years from December 2010 |
 | 7. Bonds | [Month-end Treasury buying](https://rodneywhitecenter.wharton.upenn.edu/wp-content/uploads/2019/12/17-19.Schwarz.pdf) | 1.07 on fitted prices | 23.6 | only 1961 to 1989 is unread, when spreads were several times wider |
 | 7. Bonds | [The Treasury auction cycle](https://www.fmg.ac.uk/sites/default/files/publications/DP684.pdf) | 0.95 after costs, 1998 to 2008 | 30.0 | studied from 1980 to 2024 |
 | 8. Fund flows | [Ahead of the Goldman commodity roll](https://academiccommons.columbia.edu/doi/10.7916/D8DR32JG/download) | 2.75 before costs, 2000 to 2010 | 3.6 | [the roll's price impact fell over 80 percent](https://scotthirwin.com/wp-content/uploads/2022/02/Irwin_Sanders_Yan_AEPP_All.pdf) by 2012 to 2019, so the old ratio does not describe the 6.75 unread years |
@@ -328,8 +328,8 @@ and says what was left out and why. Each further test raises the mark, to 3.05 a
 runs.
 
 A figure on years a search had read is compared with 5.200 and cannot pass, even where the search
-read them only in part or was an earlier run of the same rule. The same holds for years inside the
-rule's published record. A t before costs keeps 5.200 too. [The ranking lists all that the lower mark needs](candidate-ranking.md#the-tests-in-the-count).
+read them only in part. The same holds for years inside the rule's published record. A t before
+costs cannot pass either. A second test of the same rule keeps 5.200. [The ranking lists all that the lower mark needs](candidate-ranking.md#the-tests-in-the-count).
 The ruling registers no rule and approves no purchase of data.
 
 ### Why the platform's own bar was 0.40
