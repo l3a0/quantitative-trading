@@ -1,0 +1,409 @@
+# Search for a new rule
+
+This document records the search of
+[issue 848](https://github.com/l3a0/quantitative-trading/issues/848) for a trading
+rule worth one registered test on years nobody here has read. The owner asked for it
+on 2026-12-28, after dropping the last candidate in
+[the ranking](candidate-ranking.md#the-recommendation). It was done on that day, from
+published figures alone. No price was loaded and no candidate's return was computed.
+
+[tests/test_rule_search.py](../tests/test_rule_search.py) pins the arithmetic. `TestTheBar`
+holds the pass marks and `TestTheClosedEndFundRule` the closest rule's odds.
+`TestThePerpetualRule` and `TestTheOtherCandidates` hold the rest. Every
+other figure links its source and says how it was read:
+
+- **read** means the source was opened and the figure seen there.
+- **second-hand** means a search result or another page quoted it.
+- **not checked** means nothing confirmed it.
+
+Every published ratio and every odds figure here is exploratory. A replication or a search
+can suggest a test, and only a registered test confirms anything.
+
+## Contents
+
+- [The answer](#the-answer)
+- [Why the pass mark is out of reach](#why-the-pass-mark-is-out-of-reach)
+- [The closest rule](#the-closest-rule)
+- [The two behind it](#the-two-behind-it)
+- [What was ruled out](#what-was-ruled-out)
+- [A proposal on the pass mark](#a-proposal-on-the-pass-mark)
+- [What the owner decides](#what-the-owner-decides)
+- [What the platform would have to add](#what-the-platform-would-have-to-add)
+- [What this search cannot say](#what-this-search-cannot-say)
+
+## The answer
+
+**No published rule was shown to qualify at the present pass mark, so this search
+recommends registering nothing under it.** The mark is t\* = 5.200. A t counts how many
+standard errors a rule's average return sits above zero, and the mark is that high
+because it allows for all 228,274 variants tried in both repositories
+([how they were counted](candidate-ranking.md#how-the-variants-were-counted)).
+
+The closest rule trades closed-end funds, whose price can sit well below or above the value
+of what they hold. It ranks each fund by how its own return has followed that gap, buys the
+top fifth and shorts the bottom fifth, once a month. It has at most 14.75 unread years, or
+10.75 if a study whose text could not be read ran the same rule. Its source names nobody who
+pays for the edge. At a middle guess of its costs it would pass about 42 times in 100 if its
+published edge held in full, and 2 times if the edge had shrunk by a quarter. A simpler
+version, which buys the deepest discounts, passes 14 times in 100 at full strength.
+
+**The owner has one decision to make now: should a rule's one test on unread years be judged
+by how many such tests have been registered, rather than by every variant ever tried?** That
+would put the mark at 2.84 for the next test. This search recommends yes, because tries on
+other years cannot flatter a result on years they never touched.
+[The proposal](#a-proposal-on-the-pass-mark) gives the case on both sides.
+
+**A yes would not make the closed-end fund rule a good bet by itself.** At 2.84 and the
+middle cost it passes about 98 times in 100 at full strength, 61 if the edge shrank by a
+quarter, and 8 if it halved. So the first steps after a yes are to read that study and find
+out what these funds cost to trade, before paying for any data.
+
+### What a rule had to meet
+
+These five were [posted on the issue](https://github.com/l3a0/quantitative-trading/issues/848)
+before any source was opened.
+
+1. **Evidence.** A source states the rule fully, gives a reason someone keeps paying, and
+   reports a Sharpe ratio.
+2. **Unread years.** Neither repository has computed on them, and no published study of the
+   same rule covers them.
+3. **Cost.** The rule is judged at what those years cost to trade.
+4. **Data.** A named source, its price, and terms that allow this use.
+5. **Power.** If the ratio held exactly, the unread years would be enough to pass.
+
+## Why the pass mark is out of reach
+
+A Sharpe ratio is a rule's average yearly return over cash divided by how much that
+return varies. The longer the test, the lower the ratio that can pass.
+
+**Table:** The Sharpe ratio after costs a test needs, by its length
+
+| Unread years | Even odds of passing at 5.200 | Four chances in five at 5.200 | Even odds at 2.84 | Four in five at 2.84 |
+| --- | --- | --- | --- | --- |
+| 5 | 2.33 | 2.70 | 1.27 | 1.65 |
+| 10 | 1.64 | 1.91 | 0.90 | 1.16 |
+| 15 | 1.34 | 1.56 | 0.73 | 0.95 |
+| 20 | 1.16 | 1.35 | 0.63 | 0.82 |
+| 25.67, every year since decimal prices | 1.03 | 1.19 | 0.56 | 0.73 |
+| 40 | 0.82 | 0.96 | 0.45 | 0.58 |
+
+The search found rules with published ratios above 1, and three things stop them.
+
+1. **The long records are already published.** Trend, carry, value and momentum across
+   many markets have been studied for up to a century, so no years are left.
+2. **The highest ratios are before costs, or trade so often that a cent of slippage
+   ends them.**
+3. **Published edges shrink.** McLean and Pontiff followed 97 stock-return predictors
+   and found returns [26 percent lower outside the original sample and 58 percent lower
+   after publication](https://www.gwern.net/doc/economics/2016-mclean.pdf) (read). A
+   rule that only just has enough years at full strength fails after such a fall.
+
+## The closest rule
+
+### What it does and who pays
+
+A closed-end fund issues a fixed number of shares, so its price can drift from the value
+of the assets it holds. The gap is the discount, or the premium when the price is above.
+Patro, Piccotti and Wu tested rules on it in
+[Exploiting Closed-End Fund Discounts](https://www.gc.cuny.edu/sites/default/files/2021-07/Exploiting-Closed-End-Fund-Discounts_CUNY-talk.pdf)
+(2014 working paper, read, and published in the Journal of Financial Research in 2017).
+Two versions matter here. Both trade once a month and weigh every fund equally.
+
+1. **The plain sort** buys the fifth of US funds at the deepest discount and shorts the
+   fifth at the highest premium.
+2. **The regression version** first fits, for each fund, how its next month's return has
+   followed its premium. It buys the fifth with the highest forecast and shorts the
+   lowest. It uses all of a fund's history so far.
+
+The paper names nobody who pays. It cites the mood of investors as one reason a premium
+drifts and then comes back.
+
+**Table:** What the paper reports for February 1998 to December 2011, before any cost
+
+| Version | Yearly return | Sharpe ratio | t | Turnover a year |
+| --- | --- | --- | --- | --- |
+| Plain sort (table V) | 14.9 percent | 1.519 | 5.667 | 2.335 |
+| Regression version (table VI) | 17.3 percent | 1.862 | 6.946 | 2.939 |
+
+Both results use only funds with at least 120 months of history. A third version scores 1.918, but its text leaves choices open, so it cannot be coded
+without guessing.
+
+### What it costs to trade
+
+The paper charges nothing, and no spread was found for 2012 or later. So the costs below
+are three guesses built on older measurements.
+
+- **Spread.** Twenty-four funds averaged
+  [0.72 percent on 15 January 2003](https://hughen.com/research/NAV2005.pdf) (read), which
+  its authors call probably too low for a rule that trades on discounts. Over 1985 to 2001
+  Sean Flynn measured 1.3 percent at an ordinary discount and 2.3 percent at a discount of
+  about 30 percent ([working paper](https://www.vassar.edu/sites/default/files/2021-07/economics-VCEWP69.pdf), read).
+- **Turnover.** The paper does not say whether its figure counts one side of a trade or
+  buys and sells together. That doubles or halves the cost.
+- **Borrowing the short leg.** No fee was found. The 1 percent a year used here is an
+  assumption.
+- **Commission.** Fidelity charges
+  [nothing on online US stock trades](https://www.fidelity.com/trading/commissions-margin-rates)
+  (read).
+
+**Table:** The odds on 14.75 unread years, 2012-01-01 to 2026-09-30, by cost
+
+| Version and cost | Sharpe after costs | Years needed at 5.200 | Odds at 5.200 | Odds at 2.84 | At 2.84, edge down 26 percent | At 2.84, edge halved |
+| --- | --- | --- | --- | --- | --- | --- |
+| Regression, kind | 1.63 | 10.1 | 86 in 100 | 100 | 94 | 45 |
+| Regression, middle | 1.30 | 16.0 | 42 | 98 | 61 | 8 |
+| Regression, harsh | 0.93 | 31.1 | 5 | 77 | 13 | under 1 |
+| Plain, kind | 1.35 | 14.9 | 49 | 99 | 79 | 28 |
+| Plain, middle | 1.07 | 23.4 | 14 | 90 | 41 | 5 |
+| Plain, harsh | 0.80 | 42.4 | 2 | 59 | 10 | under 1 |
+
+The kind case charges a spread of 0.72 percent, reads the turnover as buys and sells
+together, and borrows for free. The middle case reads the turnover as one side and pays 1
+percent to borrow. The harsh case also raises the spread to 1.3 percent. At a spread of 2.3
+percent the regression version passes 5 times in 100 even at 2.84. Every case charges the
+turnover on both legs, because the paper's figure is the average of the two.
+
+The last two columns shrink the return before costs, because a weaker edge still pays the
+full cost. The 26 percent is McLean and Pontiff's fall outside the original sample. At their
+58 percent fall the regression version at the middle cost passes 2 times in 100.
+
+### What argues against it
+
+1. **Its costs are unknown for the years it would be tested on**, and the table above shows
+   that they decide the result.
+2. **The regression version has the higher t at only one of five settings.** The paper varies
+   how many months of history a fund needs, from 36 to 240 (table VIII). That one is 120, the
+   setting quoted here.
+3. **Nobody is named as the one who pays**, which the first item of the bar asks for.
+4. **The short leg's supply and price are unknown.** Another Flynn paper says closed-end funds
+   are [almost never held by the large lenders](https://www.vassar.edu/sites/default/files/2021-07/economics-VCEWP63.pdf)
+   (read), though it still found heavy short selling, and more of it at premiums.
+5. **The paper trades at a price nobody could act on.** It reads the month-end gap and trades
+   at that same month-end price, while a fund publishes its asset value after the close. This is
+   the search's reading of the method.
+6. **Its own tables disagree.** The regression version returns 17.3 percent in table VI
+   and 15.8 percent at the same setting in table VIII.
+7. **It has been public since 2014**, so some of the edge has probably gone.
+8. **Another study may already cover part of the years.** Alexander and Peterson studied
+   [short selling and fund premiums over 2010 to 2015](https://ideas.repec.org/a/eee/finmar/v33y2017icp124-142.html)
+   (abstract read, text refused). If it ran this rule, 10.75 years are left, and at 2.84 and
+   the middle cost the regression version passes 92, 43 and 5 times in 100 rather than 98, 61
+   and 8.
+9. **Different rules on the same discounts do cover the span.** Examples are
+   [a long-only fund from 2012](https://fundresearch.fidelity.com/mutual-funds/summary/85520V434)
+   (second-hand) and
+   [a study of 1995 to 2023](https://jfi-aof.org/index.php/jfi/article/download/10610/11385)
+   (read). If "the same rule" were read that widely, nothing would be unread.
+10. **It holds little money.** The funds the regression version traded averaged about 307
+    million dollars (table VI).
+
+### What the data costs
+
+The test needs daily unadjusted prices, distributions and asset values for US closed-end
+funds since at least 2002, including funds that later closed. A registration would also have
+to fix the date each asset value became public, whether later corrections are used, and the
+last payout of a fund that closed. The paper's own fit uses years before 2002, so a test on
+less history is a variant of the published rule.
+
+- **Prices have a known cost.** Sharadar sells them, closed funds included, from December
+  1997 for [39 dollars a month or 299 a year](https://sharadar.com/prices) (read). Its
+  [terms](https://sharadar.com/terms) let a buyer keep the files only after an annual plan or
+  twelve monthly payments, so the real price is 299 dollars. They also limit what a hosted AI
+  service may be shown to short excerpts (read).
+- **Asset values of closed funds are the gap.** CEFData sells
+  [prices and asset values, and takes individuals](https://cefdata.com/data-page) (read). It
+  sends a price guide and a trial file on request, which the owner would have to ask for. The
+  page does not say whether it keeps funds that closed.
+- **Borrowing fees for past years were not found from any seller.**
+- **Storing either series needs its own ruling.** Neither seller lets its files be republished,
+  and [the design doc](design.md) asks the owner to decide on each licensed series.
+
+## The two behind it
+
+### The gap between a coin and its perpetual future
+
+A perpetual future never expires, and a regular payment between its two sides pulls it
+back to the coin's price. He, Manela, Ross and von Wachter trade the gap when it is wider
+than fees allow ([Fundamentals of Perpetual Futures](https://arxiv.org/pdf/2212.06888),
+version 7, read). Traders who want leverage pay for it. After fees and spread they report
+a Sharpe ratio of 3.27 on bitcoin and 4.45 on ether, over January 2020 to 11 March 2024.
+
+Only 2.55 years are unread. The printed ratio for bitcoin would need 2.53, but it is
+scaled up from hours. The paper's own t of 5.85 over 4.17 years implies about 2.86, which
+needs 3.3 years. That t is on the part of the return that market factors do not explain.
+Ether and BNB come out the same way, so it falls short at 5.200. At 2.84 each coin
+would pass about 95 times in 100, and 29 at half the ratio after fees.
+
+Against it, the paper finds the gap shrinking through its sample. It assumes resting
+orders fill at hourly prices, and it leaves out a failed exchange. Two studies of other rules
+on the same gap run to May 2025 (second-hand), and a third, by Dai, Li and Yang, was found with
+no dates. Whether a US person may use the exchange was not checked. Binance's
+[price archive is free](https://github.com/binance/binance-public-data) (read), under terms
+that limit passing it on.
+
+### Commodity curve momentum
+
+This rule goes long one contract and short another on the same commodity, by which of the
+two has done better, and holds a month. A 2023 paper reports 0.82 to 0.99 after costs over
+1992 to June 2019 ([Bianchi, Fan, Miffre and Zhang, table 5](https://arxiv.org/pdf/2308.00383),
+read). An earlier one starts in 1989 (second-hand).
+
+It would have 16.25 unread years. Nine are 1980 to 1988, from where Norgate's futures begin
+([270 dollars a year](https://norgatedata.com/futurespackage.php), read), and those cost more
+to trade. It needs 27.6 to 40.2 years at 5.200, and 8.2 to 12.0 at 2.84. At 2.84 it would pass
+68 to 88 times in 100, and 12 at half the lower ratio. Its 7.25 years since 2019 are too
+few on their own at either mark. This repository has already computed on gasoline spreads to
+April 2024, so a test would leave gasoline out. Who pays was not read.
+
+## What was ruled out
+
+The twelve families were
+[posted on the issue](https://github.com/l3a0/quantitative-trading/issues/848) before any
+source was opened. "Needs" is the years
+needed at 5.200 if the ratio held exactly. A row that has years enough at 2.84 but not at
+5.200 says so. The study dates in the last column are mostly second-hand.
+
+**Table:** Rules looked at in each family, and what stopped them
+
+| Family | Rule and source | Sharpe | Needs | What stopped it |
+| --- | --- | --- | --- | --- |
+| 1. Trend | [A century of trend following](https://fairmodel.econ.yale.edu/ec439/hurst.pdf) | 0.76 after costs and fund fees, about 1.13 without the fees | 46.8, or 21.0 | published from 1880 to 2016, and a sister series runs on |
+| 1. Trend | [Trend on less-traded markets](https://quantpedia.com/?p=4233) (second-hand) | 1.60 before costs | 10.6 | at most 8.74 unread years, from 2018 |
+| 2. Carry | [Carry across asset classes](https://research-api.cbs.dk/ws/files/57294842/lasse_heje_pedersen_et_al_carry_acceptedmanuscript.pdf) | 1.2 before costs | 18.8 | a published series starts in 1926 |
+| 3. Commodity curve | [Forecast slope spreads](https://arxiv.org/pdf/2308.00383) | 1.04 at the cheapest cost, 0.44 at the other two | 25.0, or 139.7 | 19.25 unread years, enough at 2.84 only at the cheapest cost, and 0.20 after the 2008 crisis |
+| 3. Commodity curve | [Basis momentum](https://conference.nber.org/conf_papers/f89296/f89296.pdf) | 0.88 before costs | 34.9 | 7.25 unread years |
+| 4. Stock factors | [Value, momentum and profitability](https://mysimon.rochester.edu/novy-marx/research/ToAatTC.pdf) | 0.88 after costs | 34.9 | US factor series are published to the present |
+| 4. Stock factors | [Value and momentum everywhere](https://pages.stern.nyu.edu/%7Elpederse/papers/ValMomEverywhere.pdf) | 1.45 before costs | 12.9 | its authors publish the series from 1972 to now |
+| 5. Calendar | [The day before a Fed meeting](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr512.pdf) | 1.14 before costs | 20.8 | studied from 1960 on |
+| 6. Volatility | [Short calls, hedged daily](https://abramofranchetti.github.io/FireSWR/covered_call/Covered%20Calls%20Uncovered.pdf) | 1.0 before costs | 27.0 | index options start in 1983, and later years are read |
+| 7. Bonds | [Month-end Treasury buying](https://rodneywhitecenter.wharton.upenn.edu/wp-content/uploads/2019/12/17-19.Schwarz.pdf) | 1.07 on fitted prices | 23.6 | only 1961 to 1989 is unread, when spreads were several times wider |
+| 7. Bonds | [The Treasury auction cycle](https://www.fmg.ac.uk/sites/default/files/publications/DP684.pdf) | 0.95 after costs, 1998 to 2008 | 30.0 | studied from 1980 to 2024 |
+| 8. Fund flows | [Ahead of the Goldman commodity roll](https://academiccommons.columbia.edu/doi/10.7916/D8DR32JG/download) | 2.75 before costs, 2000 to 2010 | 3.6 | [the roll's price impact fell over 80 percent](https://scotthirwin.com/wp-content/uploads/2022/02/Irwin_Sanders_Yan_AEPP_All.pdf) by 2012 to 2019, so the old ratio does not describe the 6.75 unread years |
+| 8. Fund flows | [Ahead of stock and bond rebalancing](https://www.edhec.edu/sites/default/files/2026-03/Scientific%20paper.%20ssrn-5122748.pdf) | 1.11 before costs | 21.9 | studied to 2023 |
+| 9. Seasonals | none with a high ratio after costs | none | none | Chan's two are [already run here](candidate-ranking.md#the-ranking) |
+| 10. Intraday | [Breaking out of the day's usual range, on SPY](https://alexandria.unisg.ch/server/api/core/bitstreams/a99aba00-f967-49b3-aceb-f544dc386e0b/content) | 1.33 after costs | 15.3 | about 450 trades a year, so each extra 0.01 percent a side takes about 0.6 off the ratio. SPY's earlier years were read here |
+| 10. Intraday | The same rule on [33 futures](https://alexandria.unisg.ch/server/api/core/bitstreams/a99aba00-f967-49b3-aceb-f544dc386e0b/content) (question 13) | 1.65, before or after costs not stated | 9.9 | years before 2007 look unread and are enough on the printed ratio. The average market alone scores 0.60, and the wider spreads of those years would hit a rule that trades this often. That cost was reasoned, not measured |
+| 10. Intraday | [The last half hour](https://www3.nd.edu/%7Ezda/intramom.pdf) | 1.73 before costs, stock futures | 9.0 | studied from 1974 to 2020, with costs left out |
+| 10. Overnight | [The overnight drift](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr917.pdf) | 1.1 after costs | 22.3 | studied to 2025 |
+| 10. Stocks intraday | [Opening range breakout](https://zenodo.org/records/25404512) | 0.66 at one cent a share | 62.1 | the printed 2.81 charges commission only |
+| 11. Corporate events | [Drift after earnings](https://www.kentdaniel.net/papers/published/DHS_2019_06_10.pdf) | 1.21 before costs, about 0.41 after | 160.9 | published from 1972 to 2024 |
+| 11. Corporate events | [Merger arbitrage](https://www.johnhcochrane.com/s/mitchell-pulvino-characteristics-of-risk-and-return-JF.pdf) | 0.57 after costs | 83.2 | an index covers 1990 on |
+| 12. Crypto | [Trend across coins](https://abarbon.com/papers/catching-crypto-trends) | above 1.5 after fees | 12.0 at 1.5 | published from 2015 to 2025, and little trading came before |
+| 12. Crypto | [The dated bitcoin future against the coin](https://www.bis.org/publications/working-paper-1087-crypto-carry.pdf) | 0.6 before costs | 75.1 | the ratio is too low |
+| Outside the list | [Stock residuals that revert](https://math.nyu.edu/%7Eavellane/AvellanedaLeeStatArb20090616.pdf) | 1.44 after 5 bp a side | 13.0 | only years before 1997 are unread, when trading cost several times that |
+
+Every ratio not marked second-hand comes from a page this search opened. Two were worked out from a
+printed t and its span: the 0.88 after costs, and the 0.41, which is for a similar rule. The dates in the last column mix read and second-hand.
+
+## A proposal on the pass mark
+
+**This is a proposal. The mark stays at 5.200 unless the owner changes it.**
+
+### Why the platform's own bar was 0.40
+
+The platform's first strategy, `chan_bollinger`, was tested once on 2012 to 2026 against a
+bar of [a Sharpe ratio of 0.40](https://github.com/l3a0/ithildin-runtime/issues/41#issuecomment-8159085938),
+and scored 0.08. Its record calls that figure in-sample, because parts of those years had been
+read before. The two bars answer different questions.
+
+**Table:** The two bars on the same 14.1 years
+
+| Bar | What it allows for | As a t | As a Sharpe ratio |
+| --- | --- | --- | --- |
+| The platform's | one test, with a 5 percent chance that a worthless rule passes | 1.50 | 0.40 |
+| This repository's | 228,274 tries, with a 2.3 percent chance that any worthless one passes | 5.200 | 1.38 |
+| The proposal | the tenth test, at a tenth of 2.3 percent | 2.84 | 0.76 |
+
+The platform set 0.40 by simulation, which is why it differs from the 0.44 a normal
+approximation gives. It counted none of the searching that came before the test.
+
+### What would change
+
+A rule tested once on unread years would be judged by the number of such tests ever registered.
+The count is ten: the [eight registered holdouts](candidate-ranking.md#registered-holdouts),
+`chan_bollinger`'s test, and the next one. The mark becomes 2.84. Each further test raises
+it, to 3.05 at twenty and 3.32 at fifty. The count takes each registration once. Three rows of
+that table hold two tests each, and counting those apart gives thirteen and a mark of 2.92. This proposal
+counts registrations. A figure on years already searched keeps the
+present mark.
+
+### The case for it
+
+The mark guards against picking the luckiest of many tries. A try inflates a result only on
+the data it was tried on. The ranking already lets a rule pass only on years no search had
+loaded, so the 228,274 tries cannot have flattered the result there. Counting them again
+charges for a risk the unread years already remove.
+
+Statistics treats a second stage this way. When the second stage's results are independent
+of the first's,
+[only the tests run in the second stage are counted](https://arxiv.org/pdf/2406.17466)
+(Jonker and co-authors, read).
+
+### The case against it
+
+1. **It arrives after nothing passed.** A bar lowered to let a favourite through is worth
+   nothing. The answer is to rule on it before any price is loaded, and to apply it to every
+   later test.
+2. **This search has already seen results on these years.** Search pages showed figures for two
+   related closed-end fund rules after 2011, before this rule was put first. That weakens the
+   independence the case above rests on, by an unknown amount.
+3. **Past years are not truly unseen by anyone.** Harvey, Liu and Zhu warn that
+   [data everybody can already look at](https://people.duke.edu/%7Echarvey/Research/Published_Papers/P118_and_the_cross.PDF)
+   makes a historical holdout weaker than a test on the future (read). They ask for a t above
+   3.0 for a newly found factor.
+4. **False passes get more likely.** A worthless rule would pass one test in about 440, rather
+   than one in about ten million. The chance that some worthless rule has passed also keeps
+   growing with each test.
+
+A pass would still not mean the rule is worth money. That stays a question for the owner's
+board.
+
+## What the owner decides
+
+**Should a rule's one test on unread years be judged by the number of such tests registered,
+which makes the next one the tenth and puts its mark at 2.84?**
+
+- **If yes,** the closed-end fund rule is the first to look at, and it is not yet worth a test.
+  The regression version has 3.1 times the years it needs at the middle cost, against 2.6 for the
+  perpetual gap. At the harsh cost it has 1.6 times, and the perpetual gap leads. So the order of
+  work is:
+  1. Read the 2010 to 2015 study, and drop those years if it ran this rule.
+  2. Settle the spread these funds trade at. Stop if it is 1 percent or more, where the
+     regression version passes 35 times in 100 with a quarter off its edge. The borrowing fee
+     stays an assumption, because no seller of past fees was found.
+  3. Ask CEFData for its price guide and whether closed funds are kept. Stop if they are not.
+  4. The owner rules on buying and storing the data.
+  5. Register one version, chosen before any price is loaded, and run it once.
+- **If no,** nothing found here is worth registering, unless the closed-end fund rule's costs
+  turn out to be the kind case. There it passes 86 times in 100 at full strength and 22 with a
+  quarter off its edge. Otherwise what would change that is a rule with a
+  Sharpe ratio after costs of at least 1.56 and fifteen cheap unread years, or waiting for
+  years to pass.
+
+## What the platform would have to add
+
+[l3a0/ithildin-runtime](https://github.com/l3a0/ithildin-runtime)'s fit played no part in the
+search. If the closed-end fund rule were chosen and passed, this work would follow.
+
+1. Prices, distributions and asset values for a few hundred closed-end funds.
+2. A list of funds that changes as they open, close and merge.
+3. A check that a share can be borrowed, and its fee, before each short.
+4. A monthly rebalance across dozens of small funds, long and short.
+5. A record of spread and order size for each fund, since many trade thinly.
+
+## What this search cannot say
+
+1. **It is not a proof that no rule exists.** It read public pages for one day. Practitioner
+   books by Kaufman, Williams, Connors and others were not opened.
+2. **Some sources refused automated reading and were not read.** They include SSRN, Wiley,
+   ScienceDirect, Quantpedia, CEF Connect, and several papers at NBER and CEPR. Two leads were
+   left there: the overnight reversal in futures by Della Corte and co-authors, and price moves
+   around changes to European stock indices.
+3. **Some results on unread years were seen in passing.** Search pages showed figures for a
+   long-only closed-end fund strategy after 2011 and a different closed-end fund rule over 2004
+   to 2026. Neither is the rule above, and neither figure was used. A registration should
+   disclose them.
+4. **Unread means unread as far as this search found.** A study nobody here came across would
+   shorten a span.
+5. **The odds assume the published ratio and a normal distribution.** Both flatter a rule whose
+   returns have rare large losses.

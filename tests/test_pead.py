@@ -70,7 +70,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from chan import matlab_helpers, pead, pead_rerun
+from chan import after_costs, matlab_helpers, pead, pead_rerun
 from chan.matlab_helpers import smart_moving_std, smartstd_first_edition
 from chan.pead import (
     BOOK_APR_PERCENT,
@@ -131,6 +131,26 @@ def first_edition(sources) -> Drift:
         patch.setattr(matlab_helpers, "smartstd_book_two", smartstd_first_edition)
         patch.setattr(pead, "smartstd_book_two", smartstd_first_edition)
         return pead.pead(opens, closes, flags)
+
+
+class TestAfterCosts:
+    """Entry 12 after 5 bp a side, exploratory, on the span the entry already read."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, drift) -> None:
+        row = after_costs.drift(drift)
+        assert row.before == pytest.approx(1.490875, abs=5e-7), SPEC
+        assert row.after == pytest.approx(0.8905, abs=5e-5), SPEC
+
+    @pytest.mark.parametrize(
+        ("tick", "after", "exit_at_5_bp"), [(1 / 8, -1.1692, -0.1407), (1 / 16, 0.1699, 0.5324)]
+    )
+    def test_at_half_an_old_price_step_a_side(
+        self, sources, drift, tick, after, exit_at_5_bp
+    ) -> None:
+        row = after_costs.drift_on_a_tick(drift, sources[2], tick)
+        assert row.after == pytest.approx(after, abs=5e-5), SPEC
+        row = after_costs.drift_on_a_tick(drift, sources[2], tick, after_costs.ONE_WAY_COST)
+        assert row.after == pytest.approx(exit_at_5_bp, abs=5e-5), SPEC
 
 
 class TestTheSpecification:
