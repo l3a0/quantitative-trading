@@ -390,7 +390,9 @@ where they were first built. The other forty-five were built here.
     gives a 95 percent range from 0.8 to 9.4. Every figure is exploratory.
     The band later failed one test on 2012 to 2026 prices, run in
     [ithildin-runtime](https://github.com/l3a0/ithildin-runtime) rather than
-    here, with a Sharpe ratio after costs of 0.08 against a bar of 0.40.
+    here, with a Sharpe ratio after costs of 0.08 against a pass mark of 0.40.
+    That result is exploratory and in-sample too, because earlier work had
+    used prices from those years.
 27. The spot and roll returns of *Algorithmic Trading*'s Example 5.3, on
     Chan's own strips of BR, corn, CL, HG and TU. Eight of Table 5.1's ten
     cells reproduce, and HG's and TU's spot returns do not: HG's 0.050567
@@ -1070,7 +1072,9 @@ Kelly size and the runs at fractions of it, which
 [src/chan/bollinger_kelly.py](src/chan/bollinger_kelly.py) computes.
 [tests/test_bollinger_later.py](tests/test_bollinger_later.py) holds the
 band's one test on later years, copied from the sibling repository that ran it,
-so it checks the copy and cannot check the run. The blog post about it is the
+so it checks the copy and cannot check the run. It does work out here that
+the day count and the costs alone separate that repository's 0.95 on Chan's
+file from the script's 0.96. The blog post about it is the
 exception, and what it says that nothing here asserts is listed below.
 
 [tests/test_kelly_allocation.py](tests/test_kelly_allocation.py) does it for
@@ -5374,9 +5378,9 @@ Lesson 4 also reruns the band with its GLD leg in whole shares. Two sections
 follow the lessons. The first reports the band's one test on prices from
 2012-04-10 to 2026-09-03, which the trading platform in
 [ithildin-runtime](https://github.com/l3a0/ithildin-runtime) ran on 2026-12-28.
-The band's Sharpe ratio after costs was 0.08 against a bar of 0.40, so it
-failed. The result is exploratory and in-sample, because 23 earlier reads of
-those years were on record, so it can count against the band and never for it.
+The band's Sharpe ratio after costs was 0.08 against a pass mark of 0.40, so
+it failed. The result is exploratory and in-sample, because 23 earlier uses of
+prices from those years were on record, so it can count against the band and never for it.
 The second sizes the unit with the Kelly criterion, from
 [src/chan/bollinger_kelly.py](src/chan/bollinger_kelly.py).
 
@@ -5436,9 +5440,12 @@ Six groups of what it says are not pinned here.
    [tests/test_bollinger_later.py](tests/test_bollinger_later.py) holds the post
    to that copy, and nothing here can work a figure out again, because the
    saved run is private and the rules allowed one load of the prices. What the
-   post says about how the test ran, such as the day it ran, that its rules
-   came before the prices, how the platform sizes and refuses an order, and
-   what was decided afterwards, rests on the sibling's documents.
+   post says about how the test ran rests on the sibling's documents. That
+   covers the day it ran, that its rules came before the test loaded any price,
+   the first day of its prices, the 60 days of prices each decision reads, the
+   month its fees are taken from, the 10,000 redraws behind each 90 percent
+   range, how the platform sizes and refuses an order, and what was decided
+   afterwards.
 
 Every other number in the post traces to an assertion in
 [tests/test_bollinger.py](tests/test_bollinger.py), to
@@ -5524,7 +5531,7 @@ each draws rather than its bytes, for the reason given above for the regime map.
 
 The third, `bollinger_later_years.png`, draws the platform's backtest and its
 later test as two lines, each run's Sharpe ratio after costs with its 90 percent
-range, and the bar across the later one.
+range, and the pass mark across the later one.
 [src/chan/bollinger_later.py](src/chan/bollinger_later.py) draws it from the
 copied figures and reads no price, and
 [tests/test_bollinger_later.py](tests/test_bollinger_later.py) holds what it

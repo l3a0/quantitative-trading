@@ -6671,15 +6671,15 @@ above is in-sample.
 The trading platform in
 [ithildin-runtime](https://github.com/l3a0/ithildin-runtime) ran this band once
 on GLD and USO from 2012-04-10 to 2026-09-03, on 2026-12-28, under rules merged
-before it loaded those prices. Its Sharpe ratio after trading costs was 0.08,
-against a bar of 0.40, so it failed and the band was retired there.
+before the test loaded any price. Its Sharpe ratio after trading costs was
+0.08, against a pass mark of 0.40, so it failed and the band was retired there.
 
-The result is exploratory and in-sample. 23 earlier reads of those years were
-on record, so the test can count against the band and never for it. It is not a
+The result is exploratory and in-sample. 23 earlier uses of prices from those
+years were on record, so the test can count against the band and never for it. It is not a
 row of this entry, because nothing here can work it out again. The saved run
-holds a vendor's prices and stays private, and the rules allowed one load.
+holds Yahoo Finance's closes and stays private, and the rules allowed one load.
 [src/chan/bollinger_later.py](../src/chan/bollinger_later.py) copies the
-published figures with the commit they came from,
+published figures, with the commit they came from and the price files' hashes,
 [tests/test_bollinger_later.py](../tests/test_bollinger_later.py) holds the copy
 and the post's quotes of it, and
 [Entry 2 of the platform's research log](https://github.com/l3a0/ithildin-runtime/blob/main/docs/research-log.md#entry-2-the-one-test-of-chan_bollinger-on-2012-to-2026)
@@ -6688,6 +6688,8 @@ carries the result.
 The ratio to set beside 0.08 is the platform's own 0.95 on Chan's file, not row
 2's 0.964673. That run charges costs, sizes each position to one dollar amount,
 has limits that can refuse an order, and counts 1,461 days rather than 1,480.
+Only the costs and the day count move the ratio on Chan's file, which
+`TestTheDayCountAndTheCosts` works out here.
 
 ### What moves with this entry
 
