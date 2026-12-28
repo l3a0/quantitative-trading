@@ -48,7 +48,6 @@ from chan.bollinger_later import (
     EARLIER_SESSIONS,
     FIRST_DECISION,
     FIRST_PRICE,
-    GAP_TOO_LOW,
     LAST_DECISION,
     LATER,
     LATER_A_YEAR_RANGE,
@@ -130,7 +129,6 @@ class TestTheCopiedFigures:
         assert DECISIONS_SHRUNK == 2, SPEC
         assert (FIRST_PRICE, DECISION_READS, REDRAWS) == ("2012-04-10", 60, 10_000), SPEC
         assert (EARLIER_READS, SETTINGS_FROM_READS) == (23, 8), SPEC
-        assert GAP_TOO_LOW == {"GLD": 2931, "USO": 1939}, SPEC
         assert (PASSES_WITH_THE_EDGE, PASSES_WITH_HALF) == (0.9855, 0.6026), SPEC
         assert (SMALLEST_FOUND, RETIRING_LIMIT) == (0.62, 0.45), SPEC
 
@@ -163,7 +161,7 @@ class TestTheDayCountAndTheCosts:
 
 
 class TestThePostQuotesTheTest:
-    """One copy of each result the post takes from the platform's two runs.
+    """One copy of each result the post takes from the platform's figures.
 
     README lists what the post says about how they ran that nothing here reads.
     """
@@ -290,10 +288,6 @@ class TestThePostQuotesTheTest:
             "them"
         ) in TEXT
         assert f"One of the {EARLIER_READS} had worked out this pair’s 20-day z-scores" in TEXT
-        assert (
-            f"on {GAP_TOO_LOW['GLD']:,} of the {DECISIONS:,} days for GLD and on "
-            f"{GAP_TOO_LOW['USO']:,} for USO"
-        ) in TEXT
 
     def test_the_moved_settings(self) -> None:
         assert (
@@ -316,9 +310,8 @@ class TestThePostQuotesTheTest:
         low, high = LATER_A_YEAR_RANGE
         assert low < 0 < high
         assert (
-            f"The later run’s profit after costs, {_percent(LATER.a_year)} percent of the "
-            f"position’s size a year, has a 90 percent range from −{_percent(-low)} to "
-            f"{_percent(high)} percent. That range holds zero, where the Kelly size is zero too."
+            "The later prices do not pin the Kelly size down either, because the band’s average "
+            "return on them cannot be told from zero."
         ) in TEXT
 
     def test_the_habit(self) -> None:

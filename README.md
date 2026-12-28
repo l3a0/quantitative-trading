@@ -1072,11 +1072,12 @@ Kelly size and the runs at fractions of it, which
 [src/chan/bollinger_kelly.py](src/chan/bollinger_kelly.py) computes.
 [tests/test_bollinger_later.py](tests/test_bollinger_later.py) holds the
 figures copied from the sibling repository that made them: its own backtest of
-the band on Chan's file, that backtest with one setting moved, its simulations,
-and its one test on later years. So it checks the copy and cannot check the runs. It does work out here that
-the day count and the costs alone separate that repository's 0.95 on Chan's
-file from the script's 0.96. The blog post about Example 3.2 is the
-exception, and what it says that nothing here asserts is listed below.
+the band on Chan's file, that backtest with its lookback or one threshold
+moved, its simulations, and its one test on later years. So it checks the copy
+and cannot check the runs. It does work out here that the day count and the
+costs alone separate that repository's 0.95 on Chan's file from the script's
+0.96. The blog post about Example 3.2 is the exception, and what it says that
+nothing here asserts is listed below.
 
 [tests/test_kelly_allocation.py](tests/test_kelly_allocation.py) does it for
 the leverage examples. It pins Example 8.1's figures to the dollar and each
@@ -5438,19 +5439,18 @@ Six groups of what it says are not pinned here.
    [tests/test_bollinger_later.py](tests/test_bollinger_later.py) holds the post
    to that copy. Nothing here can work the later test's figures out again,
    because the saved run is private and the rules allowed one load of the
-   prices. Of the backtest's, only the ratio before costs is worked out here.
-   What the post says about how the runs were made rests on the sibling's
-   documents. That covers the day the test ran, that its rules came before it loaded any
-   price, the prices' vendor, download date and split adjustment, the month the
-   fees are taken from, how the platform sizes and refuses an order, that no
-   limit changed a trade on Chan's file, that the test applied no limit on the
-   fall, that borrowing and financing are not charged, that each trade fills at
-   the close its decision read, that the difference between a buyer's price and
-   a seller's was at least one cent, that the charge stands for half that
-   difference and an auction order may pay less, that the limit of 45 percent
-   was worked out before the test and for paper trading, that the ranges treat
-   positions as independent, what the earlier uses of those prices worked out,
-   and what was decided afterwards.
+   prices. Of the sibling's other figures, only the backtest's ratio before
+   costs is worked out here and compared with the copy. What the post says
+   about how the runs were made rests on the sibling's documents. That covers
+   the day the test ran, that its rules came before it loaded any price, the
+   prices' vendor, download date and split adjustment, the month the fees are
+   taken from, how the platform sizes and refuses an order, that no limit
+   changed a trade on Chan's file, that the test applied no limit on the fall,
+   that borrowing and financing are not charged, that each trade fills at the
+   close its decision read, that the assumed cost may be too low on part of the
+   later years, that the limit of 45 percent was worked out before the test and
+   for paper trading, that the ranges treat positions as independent, what the
+   earlier uses of those prices worked out, and what was decided afterwards.
 
 Every other number in the post traces to an assertion in
 [tests/test_bollinger.py](tests/test_bollinger.py), to

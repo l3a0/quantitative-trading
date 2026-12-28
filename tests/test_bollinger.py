@@ -7,9 +7,9 @@ The labels of its two charts of this file are held by ``tests/test_bollinger_fig
 two whiteboard sketches' labels by ``tests/test_bollinger_whiteboard.py``, and what the post
 says about the file itself, its 67 ETFs, by ``tests/test_series.py``. The post also quotes
 Example 3.1's figures, which ``tests/test_price_spread.py`` holds, and a sibling
-repository's figures for the band, from its backtest on Chan's file, that backtest with one
-setting moved, its simulations and its one test on later years. ``tests/test_bollinger_later.py``
-holds the copies.
+repository's figures for the band, from its backtest on Chan's file, that backtest with its
+lookback or one threshold moved, its simulations and its one test on later years.
+``tests/test_bollinger_later.py`` holds the copies.
 README lists what the post says that nothing asserts. ``docs/replication-log.md``
 carries the verdicts and points here row by row.
 

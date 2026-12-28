@@ -142,8 +142,6 @@ DECISIONS_SHRUNK = 2
 BAR, LEVEL = 0.4, 0.05
 #: ``earlier.reads`` and the length of ``earlier.settings``.
 EARLIER_READS, SETTINGS_FROM_READS = 23, 8
-#: ``gap_too_low``: the sessions on which a fund's own spread cost more than was charged.
-GAP_TOO_LOW = {"GLD": 2931, "USO": 1939}
 
 #: ``once.passes`` in ``figures.json``: how often a rule with no edge passes when both ETFs drift
 #: as they did in the earlier years, and when they drift the opposite way.
@@ -155,7 +153,8 @@ PASSES_WITH_THE_EDGE, PASSES_WITH_HALF, SMALLEST_FOUND = 0.9855, 0.6026, 0.62
 #: ``retiring.limit`` there: the fall that would switch the band off on paper.
 RETIRING_LIMIT = 0.45
 
-#: ``neighbours`` there: the earlier run's Sharpe ratio with one setting moved.
+#: ``neighbours`` there: the earlier run's Sharpe ratio with its lookback or one
+#: threshold moved.
 WINDOWS = {15: -0.20091136127269515, 25: 0.07042675430283543}
 THRESHOLDS = {
     "entry at 0.75": 0.9590584766291741,
