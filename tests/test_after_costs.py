@@ -118,11 +118,13 @@ class TestTheCharge:
 
 
 def test_the_report_labels_every_row_exploratory(capsys: pytest.CaptureFixture[str]) -> None:
-    row = Charged(daily=np.array([0.01, -0.002, 0.004]), traded=np.array([1.0, 0.0, 2.0]))
+    row = Charged(daily=np.array([0.01, -0.002, 0.004]), traded=np.array([1.0, 0.0, 2.75]))
     after_costs.report({"a row": row})
-    shown = ((row.before, 6), (row.after, 4), (1.0, 4))
+    shown = ((row.before, 6), (row.after, 4), (1.25, 4))
     out = capsys.readouterr().out
     assert "before and after 5 bp a side" in out
+    heads = ["Row", "Days", "Before", "After", "Traded", "Break-even"]
+    assert out.splitlines()[1].split() == heads
     printed = next(line for line in out.splitlines() if "a row" in line).split()
-    assert printed == ["a", "row", "3", *(f"{x:.{n}f}" for x, n in shown), "40.00", "bp"]
+    assert printed == ["a", "row", "3", *(f"{x:.{n}f}" for x, n in shown), "32.00", "bp"]
     assert "Exploratory." in out

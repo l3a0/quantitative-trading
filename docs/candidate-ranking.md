@@ -36,12 +36,17 @@ pins the arithmetic.
 row's data could be had, the owner's rule would put the short side of Entry 18
 first.** Every figure on the rows is exploratory and in-sample.
 
-1. **No row passes the pass mark.** A row passes with an after-cost t at 5 bp
-   a side of at least t\* = 5.200, on a span no search had loaded. The only
-   statistics in either repository on such a span are registered holdouts, and
-   the largest of them is a bound of 3.70 before costs, on a series whose
-   other bound is −4.96. Every other figure was computed on loaded data, so it
-   cannot pass whatever its size.
+Three terms come up throughout. A cost of 5 bp a side is 0.05 percent of the
+amount traded, paid on each buy and each sale. A holdout is one test on years
+nobody here has looked at. The pass mark is the score a rule has to reach there,
+and it is high because many rules were tried before it.
+
+1. **No row passes the pass mark.** It is t\* = 5.200, reached after costs on years
+   no search had loaded. A t counts how many standard errors a rule's average
+   return sits above zero. The only results on such years are
+   [the registered holdouts](#registered-holdouts), and none reaches it. Every
+   other figure was computed on data already read, so it cannot pass whatever its
+   size.
 2. **Ten of the fifteen rows that waited on an after-cost figure fall.** Each
    needs more years than its unread history holds.
 3. **Five rows still have the years at 5 bp a side.** The owner's rule ranks them
@@ -228,7 +233,8 @@ figure at 5 bp.
 ### Registered holdouts
 
 These are the only statistics in either repository computed on a span no
-search had loaded when they ran. Each span is loaded now, so column 4 is
+search had loaded when they ran. The largest is a bound of 3.70 before costs, on
+a series whose other bound is −4.96. Each span is loaded now, so column 4 is
 "none" throughout and is left out.
 
 **Table:** Registered holdouts
@@ -446,7 +452,7 @@ table says what would change if it did.
 | Row | A study of the same rule | A study of a different rule on the same effect |
 | --- | --- | --- |
 | Entry 19, Example 4.4 | Jegadeesh and Titman trade Lo and MacKinlay's weights weekly over 1963 to 1990 ([working paper](https://escholarship.org/uc/item/3qk5r820), section III). That leaves 1991 to 1994, 4.00 of the 4.06 years needed | not needed, since the row falls |
-| Entry 18, both sides | none found before 1999 | three studies of price reversals on the NYSE lie inside 1982 to 1989: [Stoll and Whaley](https://rpc.cfainstitute.org/sites/default/files/-/media/documents/book/rf-publication/1990/rf-v1990-n5-4429-pdf.pdf) on 1982 to 1986, Gosnell on 1983 to 1985, and Fabozzi and others on 1989. Dropping all eight years leaves 34.72, which is enough for both sides at 5 bp if opening prices reach back past 1982. The short side then needs them from July 1981 |
+| Entry 18, both sides | none found before 1999 | three studies of price reversals on the NYSE lie inside 1982 to 1989: [Stoll and Whaley](https://rpc.cfainstitute.org/sites/default/files/-/media/documents/book/rf-publication/1990/rf-v1990-n5-4429-pdf.pdf) on 1982 to 1986, Gosnell on 1983 to 1985, and Fabozzi and others on 1989. Dropping all eight years leaves 34.72, which is enough for both sides at 5 bp if opening prices reach back far enough. The short side then needs them from July 1981 and the buy side from September 1976 |
 | Entries 12 and 46, drift | none found, and none searched for beyond Bernard and Thomas | Bernard and Thomas cover 1974 to 1986, as [Wikipedia's article](https://en.wikipedia.org/wiki/Post%E2%80%93earnings-announcement_drift) gives it. Dropping those years leaves 29.72, and both rows fall |
 | Entry 32, the Kalman hedge | two write-ups that run past 2012. [One posted in 2018](https://letianzj.github.io/kalman-filter-pairs-trading.html) plots 2010 to 2018 and gives no exact start or end. [The other](https://medium.com/analytics-vidhya/implementing-a-simple-mean-reverting-pairs-trading-algorithm-in-the-quantconnect-platform-part-1-6f39c99e1233), whose page could not be opened, covers 2012 to 2021 by a search result. Dropping 2012-04-10 to 2021 leaves 14.85 years, and it needs 12.06 | Schizas, Thomakos and Wang trade pairs among 22 country funds over 1996 to 2009, as [Quantpedia](https://quantpedia.com/strategies/pairs-trading-with-country-etfs) gives it. Dropping those years as well leaves 4.74, and the row falls |
 
@@ -578,11 +584,13 @@ Four things follow.
 2. **The short side's odds turn on its exit.** Over those 24.56 years, with each
    price step counted by its years, its ratio is 0.90 if the exit pays the step and
    1.27 if it pays 5 bp. A holdout that long needs 1.05 for even odds. It would
-   pass about 23 times in 100 in the first case and 86 in the second.
+   pass about 23 times in 100 in the first case and 86 in the second. Leaving out
+   1982 to 1989 as well cuts that to 7 and 50.
 3. **The buy side does worse in both.** It would pass about 3 and 44 times in 100.
 4. **Both drift rows fall in both.** Each loses money through the eighths.
 
-These odds assume the ratio holds exactly, and they are rough. Many stocks quoted
+These odds assume the ratio holds exactly and that prices swung as much in those
+years as in 2006 to 2012, so they are rough. Many stocks quoted
 wider than one step and later commissions are left out, which would lower them.
 The prices are adjusted for later splits and dividends, which moves the charge
 too. These costs were also worked out after the rows' results were seen, so using
@@ -748,8 +756,8 @@ every row here.
    more rows the years, which `TestTheScreen::test_what_the_narrow_hurdle_adds`
    pins: Entry 19's Example 4.4, and Entries 25, 28, 31 and 35. Entry 31 has no
    after-cost figure. It would also let opens from June 1992 alone test Entry 18's
-   short side. Holding Entry 32 a day late is one variant more than N counts,
-   which does not move t\* at the precision given.
+   short side. The late close and the other checks added here are a handful of
+   variants more than N counts, and they do not move t\* at the precision given.
 3. **Whether a row that passed would be worth trading.** The owner's economic
    test, capacity at the owner's size and costs above 5 bp a side all sit
    outside this pass mark.

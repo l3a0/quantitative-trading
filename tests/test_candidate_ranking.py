@@ -625,28 +625,29 @@ class TestTheScreen:
             (1.6175, 0.0, date(1989, 7, 1)),
             (1.6175, YEARS_OF_STUDIES, date(1981, 7, 1)),
             (1.3359, 0.0, date(1984, 9, 1)),
+            (1.3359, YEARS_OF_STUDIES, date(1976, 9, 1)),
             (0.9237, 0.0, date(1968, 3, 1)),
             (0.8905, 0.0, date(1965, 10, 1)),
         ],
     )
     def test_how_far_back_a_row_needs_opening_prices(self, ratio, dropped, back_to) -> None:
         """The last month whose first day leaves enough years: the short gap rule, the
-        same without 1982 to 1989, the buy side, drift run B1 and Entry 12."""
+        same without 1982 to 1989, the buy side both ways, drift run B1 and Entry 12."""
         month_later = (back_to.replace(day=28) + timedelta(days=5)).replace(day=1)
         need = needed(ratio) + dropped
         assert years(back_to, GAP_END) >= need > years(month_later, GAP_END)
 
     @pytest.mark.parametrize(
-        ("row", "eighth", "sixteenth", "blended", "chance"),
+        ("row", "eighth", "sixteenth", "blended", "chance", "without_studies"),
         [
-            ("short, both sides", 0.8524, 1.3341, 0.90, 0.23),
-            ("short, entry only", 1.2446, 1.4778, 1.27, 0.86),
-            ("buy, both sides", 0.6357, 1.1049, 0.68, 0.03),
-            ("buy, entry only", 0.9984, 1.2226, 1.02, 0.44),
+            ("short, both sides", 0.8524, 1.3341, 0.90, 0.23, 0.07),
+            ("short, entry only", 1.2446, 1.4778, 1.27, 0.86, 0.50),
+            ("buy, both sides", 0.6357, 1.1049, 0.68, 0.03, 0.01),
+            ("buy, entry only", 0.9984, 1.2226, 1.02, 0.44, 0.16),
         ],
     )
     def test_the_gap_rules_at_the_costs_of_their_own_years(
-        self, row, eighth, sixteenth, blended, chance
+        self, row, eighth, sixteenth, blended, chance, without_studies
     ) -> None:
         """From May 1975, when fixed commissions ended. Each step's ratio counts by its
         years, as if volatility never moved. "Entry only" pays 5 bp at the close."""
@@ -655,6 +656,10 @@ class TestTheScreen:
         ratio = (eighth * eighths + sixteenth * (span - eighths)) / span
         assert ratio == pytest.approx(blended, abs=0.005)
         assert NORMAL.cdf(ratio * math.sqrt(span) - hurdle(N)) == pytest.approx(chance, abs=0.005)
+        short = span - YEARS_OF_STUDIES
+        ratio = (eighth * (eighths - YEARS_OF_STUDIES) + sixteenth * (span - eighths)) / short
+        odds = NORMAL.cdf(ratio * math.sqrt(short) - hurdle(N))
+        assert odds == pytest.approx(without_studies, abs=0.005)
 
     def test_the_years_the_gap_rules_have_after_fixed_commissions(self) -> None:
         span = years(MAY_DAY, GAP_END)
@@ -710,7 +715,7 @@ class TestTheScreen:
     def test_the_late_close_run_does_not_move_the_hurdle(self) -> None:
         """Holding Entry 32 a close late adds to N, and a handful of variants cannot
         move the hurdle at the precision given."""
-        assert hurdle(N + 1) == pytest.approx(hurdle(N), abs=1e-5)
+        assert hurdle(N + 20) == pytest.approx(hurdle(N), abs=5e-5)
 
     def test_the_roll_charge_decides_the_tu_row_and_not_the_vx_row(self) -> None:
         """Without the rolls, TU reads 1.4134 and VX against ES 1.3576."""
