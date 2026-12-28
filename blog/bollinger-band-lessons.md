@@ -337,7 +337,7 @@ The band’s Sharpe ratio on the later prices was 0.08, so it failed. Costs are 
 
 *Each run’s Sharpe ratio after trading costs, with its 90 percent range. The range comes from drawing the run’s own positions at random 10,000 times, so it shows how much luck in the order and mix of positions could move the ratio.*
 
-The later range holds zero and leaves out the backtest’s 0.95. The table sets the two runs side by side, with each amount of money as a share of the position’s size.
+The later range holds zero and leaves out the backtest’s 0.95. The table sets the two runs side by side. Profit and the deepest fall are shares of the position’s size, and the last row is what the five best positions made as a share of the whole profit.
 
 ```math
 \small\begin{array}{l|r|r}
@@ -345,8 +345,8 @@ The later range holds zero and leaves out the backtest’s 0.95. The table sets 
 \text{Profit a year} & 17.9\% & 1.5\% \\
 \text{Deepest fall} & 23.0\% & 58.2\% \\
 \text{Positions} & 77 & 191 \\
-\text{Positions that won} & 46 & 92 \\
-\text{Best five, of profit} & 64\% & 480\%
+\text{Won} & 46 & 92 \\
+\text{Best five} & 64\% & 480\%
 \end{array}
 ```
 

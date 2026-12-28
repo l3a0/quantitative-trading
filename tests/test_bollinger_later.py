@@ -183,8 +183,8 @@ class TestThePostQuotesTheTest:
             ("Profit a year", [f"{_percent(r.a_year)}\\%" for r in two]),
             ("Deepest fall", [f"{_percent(r.deepest_fall)}\\%" for r in two]),
             ("Positions", [str(r.positions) for r in two]),
-            ("Positions that won", [str(r.won) for r in two]),
-            ("Best five, of profit", [f"{_percent(r.best_five, 0)}\\%" for r in two]),
+            ("Won", [str(r.won) for r in two]),
+            ("Best five", [f"{_percent(r.best_five, 0)}\\%" for r in two]),
         ]
         table = " \\\\\n".join(f"\\text{{{name}}} & {a} & {b}" for name, (a, b) in rows)
         assert f"\\hline\n{table}\n\\end{{array}}" in TEXT
