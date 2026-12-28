@@ -39,22 +39,24 @@ standard errors a rule's average return sits above zero, and the mark is that hi
 because it allows for all 228,274 variants tried in both repositories
 ([how they were counted](candidate-ranking.md#how-the-variants-were-counted)).
 
-The closest rule buys closed-end funds that trade far below the value of what they hold,
-and shorts those that trade far above it. It has 14.75 unread years, all in decimal
-prices. At a middle guess of its costs it would pass about 42 times in 100 if its published
-edge held in full, and 2 times if the edge had shrunk by a quarter.
+The closest rule trades closed-end funds, whose price can sit well below or above the value
+of what they hold. It ranks each fund by how its own return has followed that gap, buys the
+top fifth and shorts the bottom fifth, once a month. It has at most 14.75 unread years, or
+10.75 if a study whose text could not be read ran the same rule. Its source names nobody who
+pays for the edge. At a middle guess of its costs it would pass about 42 times in 100 if its
+published edge held in full, and 2 times if the edge had shrunk by a quarter. A simpler
+version, which buys the deepest discounts, passes 14 times in 100 at full strength.
 
 **The owner has one decision to make now: should a rule's one test on unread years be judged
-by how many such tests have been run, rather than by every variant ever tried?** That would
-put the mark at 2.84 for the next test. This search recommends yes, because tries on other
-years cannot flatter a result on years they never touched. The present mark also shuts out
-nearly every rule with cheap unread years, and not only this one.
+by how many such tests have been registered, rather than by every variant ever tried?** That
+would put the mark at 2.84 for the next test. This search recommends yes, because tries on
+other years cannot flatter a result on years they never touched.
 [The proposal](#a-proposal-on-the-pass-mark) gives the case on both sides.
 
 **A yes would not make the closed-end fund rule a good bet by itself.** At 2.84 and the
 middle cost it passes about 98 times in 100 at full strength, 61 if the edge shrank by a
-quarter, and 8 if it halved. So the first step after a yes is to find out what these funds
-cost to trade, before paying for any data.
+quarter, and 8 if it halved. So the first steps after a yes are to read that study and find
+out what these funds cost to trade, before paying for any data.
 
 ### What a rule had to meet
 
@@ -169,9 +171,9 @@ full cost. The 26 percent is McLean and Pontiff's fall outside the original samp
 
 1. **Its costs are unknown for the years it would be tested on**, and the table above shows
    that they decide the result.
-2. **The regression version leads at only one of five settings.** The paper varies how many
-   months of history a fund needs, from 36 to 240 (table VIII). The regression version has the
-   higher t at 120, the setting quoted here, and the plain sort has it at the other four.
+2. **The regression version has the higher t at only one of five settings.** The paper varies
+   how many months of history a fund needs, from 36 to 240 (table VIII). That one is 120, the
+   setting quoted here.
 3. **Nobody is named as the one who pays**, which the first item of the bar asks for.
 4. **The short leg's supply and price are unknown.** Another Flynn paper says closed-end funds
    are [almost never held by the large lenders](https://www.vassar.edu/sites/default/files/2021-07/economics-VCEWP63.pdf)
@@ -184,7 +186,9 @@ full cost. The 26 percent is McLean and Pontiff's fall outside the original samp
 7. **It has been public since 2014**, so some of the edge has probably gone.
 8. **Another study may already cover part of the years.** Alexander and Peterson studied
    [short selling and fund premiums over 2010 to 2015](https://ideas.repec.org/a/eee/finmar/v33y2017icp124-142.html)
-   (abstract read, text refused). If it ran this rule, 10.75 years are left.
+   (abstract read, text refused). If it ran this rule, 10.75 years are left, and at 2.84 and
+   the middle cost the regression version passes 92, 43 and 5 times in 100 rather than 98, 61
+   and 8.
 9. **Different rules on the same discounts do cover the span.** Examples are
    [a long-only fund from 2012](https://fundresearch.fidelity.com/mutual-funds/summary/85520V434)
    (second-hand) and
@@ -315,12 +319,12 @@ approximation gives. It counted none of the searching that came before the test.
 
 ### What would change
 
-A rule tested once on unread years would be judged by the number of such tests ever run.
+A rule tested once on unread years would be judged by the number of such tests ever registered.
 The count is ten: the [eight registered holdouts](candidate-ranking.md#registered-holdouts),
 `chan_bollinger`'s test, and the next one. The mark becomes 2.84. Each further test raises
 it, to 3.05 at twenty and 3.32 at fifty. The count takes each registration once. Three rows of
-that table hold two tests each, and counting those apart gives thirteen and a mark of 2.92. The
-owner's ruling should say which count holds. A figure on years already searched keeps the
+that table hold two tests each, and counting those apart gives thirteen and a mark of 2.92. This proposal
+counts registrations. A figure on years already searched keeps the
 present mark.
 
 ### The case for it
@@ -356,18 +360,23 @@ board.
 
 ## What the owner decides
 
-**Should a rule's one test on unread years be judged by the number of such tests run, which
-puts the mark at 2.84 for the next one?**
+**Should a rule's one test on unread years be judged by the number of such tests registered,
+which makes the next one the tenth and puts its mark at 2.84?**
 
 - **If yes,** the closed-end fund rule is the first to look at, and it is not yet worth a test.
   The regression version has 3.1 times the years it needs at the middle cost, against 2.6 for the
   perpetual gap. At the harsh cost it has 1.6 times, and the perpetual gap leads. So the order of
   work is:
-  1. Settle what these funds cost to trade and borrow. Stop if the spread is near 1.3 percent.
-  2. Ask CEFData for its price guide and whether closed funds are kept. Stop if they are not.
-  3. The owner rules on buying and storing the data.
-  4. Register one version, chosen before any price is loaded, and run it once.
-- **If no,** nothing found here is worth registering. What would change that is a rule with a
+  1. Read the 2010 to 2015 study, and drop those years if it ran this rule.
+  2. Settle the spread these funds trade at. Stop if it is 1 percent or more, where the
+     regression version passes 35 times in 100 with a quarter off its edge. The borrowing fee
+     stays an assumption, because no seller of past fees was found.
+  3. Ask CEFData for its price guide and whether closed funds are kept. Stop if they are not.
+  4. The owner rules on buying and storing the data.
+  5. Register one version, chosen before any price is loaded, and run it once.
+- **If no,** nothing found here is worth registering, unless the closed-end fund rule's costs
+  turn out to be the kind case. There it passes 86 times in 100 at full strength and 22 with a
+  quarter off its edge. Otherwise what would change that is a rule with a
   Sharpe ratio after costs of at least 1.56 and fifteen cheap unread years, or waiting for
   years to pass.
 

@@ -22,8 +22,8 @@ import pytest
 
 from tests.test_candidate_ranking import NORMAL, SPAN_END, N, hurdle, needed, years
 
-#: How many one-time tests on unread years there will have been once one more
-#: runs: the ranking's eight registered holdouts, ``chan_bollinger``'s test in
+#: How many registrations of a one-time test on unread years there will have been
+#: with one more: the ranking's eight registered holdouts, ``chan_bollinger``'s test in
 #: ``l3a0/ithildin-runtime``, and the next.
 TESTS_RUN = 8 + 1 + 1
 
@@ -191,6 +191,12 @@ class TestTheClosedEndFundRule:
     def test_a_quarter_off_the_edge_at_the_pass_mark(self) -> None:
         kept = after_cost(REGRESSION, MIDDLE, 0.74)
         assert odds(kept, CLOSED_END, hurdle(N)) == pytest.approx(0.02, abs=5e-3)
+        kind = after_cost(REGRESSION, KIND, 0.74)
+        assert odds(kind, CLOSED_END, hurdle(N)) == pytest.approx(0.22, abs=5e-3)
+
+    def test_the_spread_at_which_the_work_stops(self) -> None:
+        net = after_cost(REGRESSION, (0.01, "one", 0.01), 0.74)
+        assert odds(net, CLOSED_END, hurdle(TESTS_RUN)) == pytest.approx(0.35, abs=5e-3)
 
     def test_the_spread_flynn_measured_at_deep_discounts(self) -> None:
         net = after_cost(REGRESSION, (0.023, "one", 0.01))
@@ -226,6 +232,11 @@ class TestTheClosedEndFundRule:
         """Alexander and Peterson's sample is 2010 to 2015, and its text was not read."""
         span = years(date(2016, 1, 1), SPAN_END)
         assert span == pytest.approx(10.75, abs=5e-3)
+        found = [
+            odds(after_cost(REGRESSION, MIDDLE, kept), span, hurdle(TESTS_RUN))
+            for kept in (1.0, 0.74, 0.5)
+        ]
+        assert found == pytest.approx([0.92, 0.43, 0.05], abs=5e-3)
 
 
 # He, Manela, Ross and von Wachter, arXiv 2212.06888 v7: the t of the average
