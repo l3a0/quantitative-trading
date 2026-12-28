@@ -661,6 +661,19 @@ class TestTheScreen:
         odds = NORMAL.cdf(ratio * math.sqrt(short) - hurdle(N))
         assert odds == pytest.approx(without_studies, abs=0.005)
 
+    def test_when_the_short_gap_rule_has_even_odds_at_the_costs_of_its_years(self) -> None:
+        """With the exit at 5 bp, opens from May 1983 are enough and from June are
+        not. With the exit paying the step, May 1975 is already too late."""
+
+        def t_at_the_end(start: date, eighth: float, sixteenth: float) -> float:
+            span, eighths = years(start, GAP_END), years(start, date(1997, 6, 23))
+            return (eighth * eighths + sixteenth * (span - eighths)) / math.sqrt(span)
+
+        may, june = date(1983, 5, 1), date(1983, 6, 1)
+        assert t_at_the_end(may, 1.2446, 1.4778) >= hurdle(N)
+        assert t_at_the_end(june, 1.2446, 1.4778) < hurdle(N)
+        assert t_at_the_end(MAY_DAY, 0.8524, 1.3341) < hurdle(N)
+
     def test_the_years_the_gap_rules_have_after_fixed_commissions(self) -> None:
         span = years(MAY_DAY, GAP_END)
         assert years(SP500[0][0], date(1975, 4, 30)) == pytest.approx(18.15, abs=0.005)

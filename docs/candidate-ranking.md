@@ -544,7 +544,8 @@ today neither drops it nor moves it
 **Take the short side of Entry 18, and spend nothing on it until two free
 questions are answered.** This is a proposal, and the owner has not ruled on it.
 
-1. Do true opening prices exist from before July 1989?
+1. How far back do true opening prices go? The rule needs them from July 1989 at 5 bp
+   a side, and from about 1983 at what those years cost to trade.
 2. What did it cost to buy a stock back at the close in the years they cover?
 
 The number that picks the row is the ratio of years available to years needed. It
@@ -584,8 +585,9 @@ Four things follow.
 2. **The short side's odds turn on its exit.** Over those 24.56 years, with each
    price step counted by its years, its ratio is 0.90 if the exit pays the step and
    1.27 if it pays 5 bp. A holdout that long needs 1.05 for even odds. It would
-   pass about 23 times in 100 in the first case and 86 in the second. Leaving out
-   1982 to 1989 as well cuts that to 7 and 50.
+   pass about 23 times in 100 in the first case and 86 in the second, if opening
+   prices reach back to May 1975. Leaving out 1982 to 1989 as well cuts that to 7
+   and 50.
 3. **The buy side does worse in both.** It would pass about 3 and 44 times in 100.
 4. **Both drift rows fall in both.** Each loses money through the eighths.
 
@@ -606,8 +608,8 @@ them is a new variant that a registration has to name.
    its stocks and assumes it sells them at that same price. Nothing here measures
    a fill a minute later.
 3. **Few days carry it.** At 5 bp a side ten days earn 53 percent of the profit,
-   and 2009 earns almost nothing. At half an eighth ten days earn 92 percent, and
-   2009 and 2012 lose. It holds a position on 338 of 1,500 days.
+   and 2009 earns almost nothing. At half an eighth on both sides ten days earn
+   92 percent, and 2009 and 2012 lose. It holds a position on 338 of 1,500 days.
 4. **Its stocks survived.** They are those that were still in the index in late
    2011.
 
@@ -623,7 +625,9 @@ pass almost surely at 5 bp. At half of that ratio it would pass 12 times in 100.
    previous close is not an open. Compute nothing about the rule. Under the
    owner's second ruling, reading a file with no statistic spends no years. If
    they start after July 1989 the row falls, and so do the other three that trade
-   at the open.
+   at the open. That date is the least that could do. At the costs of the years, even
+   odds need them from May 1983 if the exit pays 5 bp, and no start after May 1975
+   gives even odds if the exit pays the step.
 2. **Find out what an exit at the close cost in those years.** This is reading and
    not computing. If the exit paid the full spread, the short side is a poor bet
    and the row should stop here.
@@ -656,9 +660,10 @@ Entry 32, the Kalman hedge, is what remains, and it is weaker evidence.
 3. **It has 0.8 bp to spare.** Its span needs a ratio of 1.35, which the rule falls
    below between 5.8 and 5.9 bp a side. At 10 bp it reads 0.5673. It trades 73
    percent of its gross on an average day.
-4. **Its years before 2001 had the old price steps.** The 9.98 years after them are
-   too few at 5 bp, which needs 12.06. They are enough only if it trades at the
-   narrowest spread there is. At half of one cent a side the ratio is 1.9574, which
+4. **Its years before 2001 had the old price steps.** If its trades pay half a
+   sixteenth a side, the ratio is −0.4602. At half an eighth it is −3.9884. The
+   9.98 years after them are too few at 5 bp, which needs 12.06. They are enough
+   only if it trades at the narrowest spread there is. At half of one cent a side the ratio is 1.9574, which
    needs 7.06, and at half of two cents it is 1.5360, which needs 11.46.
 5. **Its settings are in dollars.** The filter's two variances are fixed numbers,
    so the same returns at prices 20 percent lower read 1.2881, below 1.35. A
@@ -683,7 +688,7 @@ barely move t\*.
 | Entry 18's short side, the two free questions | nothing | none | whether the row can be tested at all, and at what cost |
 | Entry 18's short side, past them | 49.99 dollars for the replay, then 433.13 dollars or more for the holdout | none until it passes | a pass or a fail on years nobody here has read |
 | Entry 18's buy side | the same prices | the same, without borrowing shares | the same, at worse odds |
-| Entry 32 | 49.99 dollars for a month, then daily closes from 1996 | a model that remembers its past, and two funds | whether an edge that faded by 2010 came back |
+| Entry 32 | 49.99 dollars for a month, then daily closes from 1996 | a model that remembers its past, and two funds | whether the edge held outside 2006 to 2012, mostly in 1996 to 2006 |
 | Look for a new rule | not known | not known | nothing yet |
 
 Storing any of these prices needs the owner's decision first. The design doc keeps
