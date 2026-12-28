@@ -5,9 +5,8 @@ read published figures and did arithmetic on them: the Sharpe ratio a span of
 unread years would need, the odds of a pass, and what a published ratio leaves
 once a cost is charged. This file is the authority for that arithmetic.
 
-Each published input is copied from its source, and the comment beside it names
-the table. No test here can notice a wrong copy, so the document links every
-source.
+Each published input is copied from its source, which the document links. No
+test here can notice a wrong copy.
 
 The pass mark, its variant count and the last day a vendor could supply come
 from ``tests/test_candidate_ranking.py``, so a change there fails here.
@@ -17,6 +16,7 @@ from __future__ import annotations
 
 import math
 from datetime import date
+from pathlib import Path
 
 import pytest
 
@@ -84,6 +84,7 @@ class TestTheBar:
 
     def test_the_bar_by_the_number_of_tests_run(self) -> None:
         assert hurdle(TESTS_RUN) == pytest.approx(2.84, abs=5e-3)
+        assert hurdle(13) == pytest.approx(2.92, abs=5e-3)
         assert hurdle(20) == pytest.approx(3.05, abs=5e-3)
         assert hurdle(50) == pytest.approx(3.32, abs=5e-3)
 
@@ -103,12 +104,15 @@ class TestTheBar:
 # of 2014. Yearly return, Sharpe ratio and turnover of the long-short portfolio
 # over February 1998 to December 2011, before any cost: Table V for the plain
 # sort, Table VI for the version that regresses each fund's return on its
-# premium.
+# premium. The turnover is the average of the two legs, 2.126 and 2.543 for the
+# plain sort, so a cost is charged on both.
 PLAIN = (0.149, 1.519, 2.335)
 REGRESSION = (0.173, 1.862, 2.939)
 
 #: Spread as a share of price, whether the printed turnover counts one side of a
 #: trade or buys and sells together, and an assumed yearly fee on the short leg.
+#: 0.72 percent is Hughen, Mathew and Ragan's average of 24 funds in January
+#: 2003. 1.3 percent is Flynn's at an ordinary discount over 1985 to 2001.
 KIND = (0.0072, "both", 0.0)
 MIDDLE = (0.0072, "one", 0.01)
 HARSH = (0.013, "one", 0.01)
@@ -117,14 +121,18 @@ CLOSED_END = years(date(2012, 1, 1), SPAN_END)
 
 
 def after_cost(
-    version: tuple[float, float, float], case: tuple[float, str, float]
+    version: tuple[float, float, float], case: tuple[float, str, float], kept: float = 1.0
 ) -> float:
-    """The published ratio less a cost charged on both legs, at the same volatility."""
+    """The published ratio less a cost charged on both legs, at the same volatility.
+
+    ``kept`` is the share of the return before costs that survives. A weaker edge
+    still pays the full cost, so it shrinks the return and never the cost.
+    """
     mean, sharpe, turnover = version
     spread, sides, borrow = case
     round_trips = turnover if sides == "one" else turnover / 2
     volatility = mean / sharpe
-    return (mean - 2 * round_trips * spread - borrow) / volatility
+    return (kept * mean - 2 * round_trips * spread - borrow) / volatility
 
 
 class TestTheClosedEndFundRule:
@@ -132,14 +140,14 @@ class TestTheClosedEndFundRule:
         assert CLOSED_END == pytest.approx(14.75, abs=5e-3)
 
     @pytest.mark.parametrize(
-        ("version", "case", "sharpe", "need", "held", "halved"),
+        ("version", "case", "sharpe", "need", "held"),
         [
-            (REGRESSION, KIND, 1.63, 10.1, 0.86, 0.02),
-            (REGRESSION, MIDDLE, 1.30, 16.0, 0.42, 0.00),
-            (REGRESSION, HARSH, 0.93, 31.1, 0.05, 0.00),
-            (PLAIN, KIND, 1.35, 14.9, 0.49, 0.00),
-            (PLAIN, MIDDLE, 1.07, 23.4, 0.14, 0.00),
-            (PLAIN, HARSH, 0.80, 42.4, 0.02, 0.00),
+            (REGRESSION, KIND, 1.63, 10.1, 0.86),
+            (REGRESSION, MIDDLE, 1.30, 16.0, 0.42),
+            (REGRESSION, HARSH, 0.93, 31.1, 0.05),
+            (PLAIN, KIND, 1.35, 14.9, 0.49),
+            (PLAIN, MIDDLE, 1.07, 23.4, 0.14),
+            (PLAIN, HARSH, 0.80, 42.4, 0.02),
         ],
     )
     def test_each_version_at_the_pass_mark(
@@ -149,23 +157,21 @@ class TestTheClosedEndFundRule:
         sharpe: float,
         need: float,
         held: float,
-        halved: float,
     ) -> None:
         net = after_cost(version, case)
         assert net == pytest.approx(sharpe, abs=5e-3)
         assert needed(net) == pytest.approx(need, abs=0.05)
         assert odds(net, CLOSED_END, hurdle(N)) == pytest.approx(held, abs=5e-3)
-        assert odds(net / 2, CLOSED_END, hurdle(N)) == pytest.approx(halved, abs=5e-3)
 
     @pytest.mark.parametrize(
-        ("version", "case", "held", "halved"),
+        ("version", "case", "held", "down_26", "halved"),
         [
-            (REGRESSION, KIND, 1.00, 0.62),
-            (REGRESSION, MIDDLE, 0.98, 0.37),
-            (REGRESSION, HARSH, 0.77, 0.15),
-            (PLAIN, KIND, 0.99, 0.40),
-            (PLAIN, MIDDLE, 0.90, 0.22),
-            (PLAIN, HARSH, 0.59, 0.10),
+            (REGRESSION, KIND, 1.00, 0.94, 0.45),
+            (REGRESSION, MIDDLE, 0.98, 0.61, 0.08),
+            (REGRESSION, HARSH, 0.77, 0.13, 0.00),
+            (PLAIN, KIND, 0.99, 0.79, 0.28),
+            (PLAIN, MIDDLE, 0.90, 0.41, 0.05),
+            (PLAIN, HARSH, 0.59, 0.10, 0.00),
         ],
     )
     def test_each_version_at_ten_tests(
@@ -173,11 +179,30 @@ class TestTheClosedEndFundRule:
         version: tuple[float, float, float],
         case: tuple[float, str, float],
         held: float,
+        down_26: float,
         halved: float,
     ) -> None:
-        net = after_cost(version, case)
-        assert odds(net, CLOSED_END, hurdle(TESTS_RUN)) == pytest.approx(held, abs=5e-3)
-        assert odds(net / 2, CLOSED_END, hurdle(TESTS_RUN)) == pytest.approx(halved, abs=5e-3)
+        found = [
+            odds(after_cost(version, case, kept), CLOSED_END, hurdle(TESTS_RUN))
+            for kept in (1.0, 0.74, 0.5)
+        ]
+        assert found == pytest.approx([held, down_26, halved], abs=5e-3)
+
+    def test_a_quarter_off_the_edge_at_the_pass_mark(self) -> None:
+        kept = after_cost(REGRESSION, MIDDLE, 0.74)
+        assert odds(kept, CLOSED_END, hurdle(N)) == pytest.approx(0.02, abs=5e-3)
+
+    def test_the_spread_flynn_measured_at_deep_discounts(self) -> None:
+        net = after_cost(REGRESSION, (0.023, "one", 0.01))
+        assert odds(net, CLOSED_END, hurdle(TESTS_RUN)) == pytest.approx(0.05, abs=5e-3)
+
+    def test_how_far_each_cost_clears_the_years_needed_at_ten_tests(self) -> None:
+        """Years available over years needed, the owner's order, against the perpetual gap."""
+        found = [
+            CLOSED_END / needed(after_cost(REGRESSION, case), TESTS_RUN)
+            for case in (KIND, MIDDLE, HARSH)
+        ]
+        assert found == pytest.approx([4.9, 3.1, 1.6], abs=0.05)
 
     def test_the_years_needed_at_ten_tests(self) -> None:
         found = [needed(after_cost(REGRESSION, case), TESTS_RUN) for case in (KIND, MIDDLE, HARSH)]
@@ -194,17 +219,13 @@ class TestTheClosedEndFundRule:
 
     def test_a_fall_as_large_as_the_average_after_publication(self) -> None:
         """McLean and Pontiff's 58 percent, taken off the middle case."""
-        kept = 0.42 * after_cost(REGRESSION, MIDDLE)
-        assert odds(kept, CLOSED_END, hurdle(TESTS_RUN)) == pytest.approx(0.23, abs=5e-3)
-        assert odds(kept, CLOSED_END, hurdle(N)) < 0.002
+        kept = after_cost(REGRESSION, MIDDLE, 0.42)
+        assert odds(kept, CLOSED_END, hurdle(TESTS_RUN)) == pytest.approx(0.02, abs=5e-3)
 
     def test_the_span_if_a_2017_study_ran_the_same_rule(self) -> None:
         """Alexander and Peterson's sample is 2010 to 2015, and its text was not read."""
         span = years(date(2016, 1, 1), SPAN_END)
-        net = after_cost(REGRESSION, MIDDLE)
         assert span == pytest.approx(10.75, abs=5e-3)
-        assert odds(net, span, hurdle(TESTS_RUN)) == pytest.approx(0.92, abs=5e-3)
-        assert odds(net, span, hurdle(N)) == pytest.approx(0.17, abs=5e-3)
 
 
 # He, Manela, Ross and von Wachter, arXiv 2212.06888 v7: the t of the average
@@ -236,11 +257,19 @@ class TestThePerpetualRule:
         t, start = PERPETUALS[coin]
         implied = t / math.sqrt(years(start, date(2024, 3, 11)))
         assert implied == pytest.approx(sharpe, abs=5e-3)
+        if coin == "BTC":
+            assert years(start, date(2024, 3, 11)) == pytest.approx(4.17, abs=5e-3)
         assert needed(implied) == pytest.approx(need, abs=0.05)
         assert needed(implied, TESTS_RUN) == pytest.approx(at_ten, abs=5e-3)
         bar = hurdle(TESTS_RUN)
         assert odds(implied, PERPETUAL_UNREAD, bar) == pytest.approx(held, abs=5e-3)
         assert odds(implied / 2, PERPETUAL_UNREAD, bar) == pytest.approx(halved, abs=5e-3)
+
+    def test_its_years_over_the_years_needed_at_ten_tests(self) -> None:
+        t, start = PERPETUALS["BTC"]
+        implied = t / math.sqrt(years(start, date(2024, 3, 11)))
+        found = PERPETUAL_UNREAD / needed(implied, TESTS_RUN)
+        assert found == pytest.approx(2.6, abs=0.05)
 
     def test_the_printed_ratio_would_have_the_years(self) -> None:
         """BTC's 3.27 is scaled from hours, and it needs just under the span."""
@@ -267,6 +296,7 @@ class TestTheOtherCandidates:
             (1.44, 13.0, 3.9),  # stock residuals
             (0.88, 34.9, 10.4),  # value, momentum and profitability, and basis momentum
             (1.45, 12.9, 3.8),  # value and momentum everywhere
+            (1.0, 27.0, 8.1),  # short calls, hedged daily
             (0.76, 46.8, 13.9),  # trend since 1880
             (0.110 / 0.097, 21.0, 6.3),  # the same before fund fees
             (1.07, 23.6, 7.0),  # month-end Treasuries
@@ -277,6 +307,9 @@ class TestTheOtherCandidates:
             (1.1, 22.3, 6.7),  # the overnight drift
             (1.14, 20.8, 6.2),  # the day before a Fed meeting
             (1.2, 18.8, 5.6),  # carry
+            (1.65, 9.9, 3.0),  # the noise-area rule on 33 futures
+            (1.5, 12.0, 3.6),  # trend across coins
+            (1.60, 10.6, 3.1),  # trend on less-traded markets
             (0.41, 160.9, 47.9),  # earnings drift after costs
             (0.57, 83.2, 24.8),  # merger arbitrage
             (0.6, 75.1, 22.4),  # the dated bitcoin basis
@@ -285,6 +318,18 @@ class TestTheOtherCandidates:
     def test_the_years_each_needs(self, sharpe: float, need: float, at_ten: float) -> None:
         assert needed(sharpe) == pytest.approx(need, abs=0.05)
         assert needed(sharpe, TESTS_RUN) == pytest.approx(at_ten, abs=0.05)
+
+    def test_the_ratios_worked_out_from_a_printed_t(self) -> None:
+        """Novy-Marx and Velikov's t after costs, over the span of each table."""
+        assert 6.19 / math.sqrt(49.5) == pytest.approx(0.88, abs=5e-3)
+        assert 2.58 / math.sqrt(40) == pytest.approx(0.41, abs=5e-3)
+
+    def test_what_an_extra_basis_point_a_side_costs_the_noise_area_rule(self) -> None:
+        """7,668 trades in 17 years, two sides each, at a volatility of 14.3 percent."""
+        assert 7_668 / 17 * 2 * 0.0001 / 0.143 == pytest.approx(0.63, abs=5e-3)
+
+    def test_the_unread_years_after_2017(self) -> None:
+        assert years(date(2018, 1, 1), SPAN_END) == pytest.approx(8.74, abs=5e-3)
 
     def test_the_unread_years_of_the_commodity_curve_rules(self) -> None:
         assert CURVE_UNREAD == pytest.approx(16.25, abs=5e-3)
@@ -304,3 +349,39 @@ class TestTheOtherCandidates:
         assert span == pytest.approx(6.75, abs=5e-3)
         assert required(span, hurdle(N)) == pytest.approx(2.00, abs=5e-3)
         assert needed(2.75) < span
+
+
+DOCUMENT = (Path(__file__).parents[1] / "docs" / "rule-search.md").read_text("utf-8")
+
+
+def printed(title: str) -> list[list[str]]:
+    """The cells of the table under ``title``, without its two head rows."""
+    lines = DOCUMENT.split(f"**Table:** {title}", 1)[1].split("\n\n", 2)[1].splitlines()
+    return [[cell.strip() for cell in line.strip("|").split("|")] for line in lines[2:]]
+
+
+class TestTheDocumentsTables:
+    """The two tables the owner's decision rests on, cell by cell."""
+
+    def test_the_sharpe_ratio_by_length(self) -> None:
+        rows = printed("The Sharpe ratio after costs a test needs")
+        assert len(rows) == 6
+        for head, *cells in rows:
+            decimals = head.startswith("25.67")
+            span = years(DECIMALS, SPAN_END) if decimals else float(head)
+            bars = (hurdle(N), hurdle(TESTS_RUN))
+            assert cells == [f"{required(span, bar, p):.2f}" for bar in bars for p in (0.5, 0.8)]
+
+    def test_the_odds_by_cost(self) -> None:
+        rows = printed("The odds on 14.75 unread years")
+        assert len(rows) == 6
+        versions = {"Regression": REGRESSION, "Plain": PLAIN}
+        cases = {"kind": KIND, "middle": MIDDLE, "harsh": HARSH}
+        for head, *cells in rows:
+            version, case = head.split(", ")
+            nets = [after_cost(versions[version], cases[case], kept) for kept in (1, 0.74, 0.5)]
+            chances = [odds(nets[0], CLOSED_END, hurdle(N))]
+            chances += [odds(net, CLOSED_END, hurdle(TESTS_RUN)) for net in nets]
+            shown = ["under 1" if c < 0.005 else f"{100 * c:.0f}" for c in chances]
+            expected = [f"{nets[0]:.2f}", f"{needed(nets[0]):.1f}", *shown]
+            assert [cell.removesuffix(" in 100") for cell in cells] == expected

@@ -779,7 +779,7 @@ barely move t\*.
 | Entry 18's short side at 5 bp | one message to Norgate, 49.99 dollars for the replay, then 433.13 dollars or more for the holdout | none until it passes | whether the pattern existed, and not whether anyone could have earned it |
 | Entry 18's buy side | the same prices | the same, without borrowing shares | the same, at worse odds |
 | Entry 32 | 49.99 dollars for a month, then daily closes from 1996 | a model that remembers its past, and two funds | whether the edge held outside 2006 to 2012, mostly in 1996 to 2006 |
-| Look for a new rule | [the search's answer](rule-search.md#what-the-data-costs) | [the search's list](rule-search.md#what-the-platform-would-have-to-add) | nothing until the owner rules on the pass mark, and paper's first sample waits |
+| Look for a new rule | [the search's answer](rule-search.md#what-the-data-costs) | [the search's list](rule-search.md#what-the-platform-would-have-to-add) | nothing yet, because no rule found is shown to reach the present pass mark, and paper's first sample waits |
 
 Storing any of these prices needs the owner's decision first. The design doc keeps
 licensed series in the owner's archive with their hashes committed, and says
