@@ -74,7 +74,7 @@ and it is high because many rules were tried before it.
 | Entry 32 | holds a Canadian stock fund, EWC, against an Australian one, EWA, and bets that an unusual gap between them closes | 1.4971 | 14.85 | 12.06 | 1.23 | daily closes from 1996, which no vendor page has been checked for |
 
 [The recommendation](#the-recommendation) says what to do next and what argues
-against the leader. Nothing is registered. The owner chooses.
+against the leader, which the owner dropped on 2026-12-28. Nothing is registered.
 
 The owner's private economic test applies on top of this one. A row that
 passed here would be necessary rather than sufficient.
@@ -573,8 +573,12 @@ today neither drops it nor moves it
 
 ## The recommendation
 
-**Do not buy data for the short side of Entry 18, and look for a new rule.** This is
-a proposal, and the owner has not ruled on it.
+**Do not buy data for the short side of Entry 18, and look for a new rule.** The owner
+dropped the row on 2026-12-28
+([the ruling](https://github.com/l3a0/quantitative-trading/issues/777#issuecomment-8160147657)),
+so no data is bought for it and no test of it is registered.
+[Issue 848](https://github.com/l3a0/quantitative-trading/issues/848) searched for the
+new rule, and [Search for a new rule](rule-search.md) records what it found.
 
 The number that decides it is the commission. Even with opens back to May 1975 and an
 exit that pays no spread, the short side has even odds only if a trade cost less than
@@ -760,8 +764,10 @@ on all of them. The first two points are the reason to pass it over.
 
 ### Why the next step is a new rule
 
-**No row here is recommended for a test.** What has to change is the list of candidates,
-not the pass mark. A better candidate trades less often, so that cost matters
+**No row here is recommended for a test.** This ranking first said that
+what has to change is the list of candidates, not the pass mark. The search it asked for
+then found no published rule shown to reach the mark, and
+[puts the mark to the owner](rule-search.md#a-proposal-on-the-pass-mark) as a proposal. A better candidate trades less often, so that cost matters
 less, or has its unread years after 2001, when prices were in decimals. The price
 of a new rule is the research and an unread span to test it on. More variants
 barely move t\*.
@@ -773,7 +779,7 @@ barely move t\*.
 | Entry 18's short side at 5 bp | one message to Norgate, 49.99 dollars for the replay, then 433.13 dollars or more for the holdout | none until it passes | whether the pattern existed, and not whether anyone could have earned it |
 | Entry 18's buy side | the same prices | the same, without borrowing shares | the same, at worse odds |
 | Entry 32 | 49.99 dollars for a month, then daily closes from 1996 | a model that remembers its past, and two funds | whether the edge held outside 2006 to 2012, mostly in 1996 to 2006 |
-| Look for a new rule | not known | not known | nothing until one is found, and paper's first sample waits |
+| Look for a new rule | [the search's answer](rule-search.md#what-the-data-costs) | [the search's list](rule-search.md#what-the-platform-would-have-to-add) | nothing until the owner rules on the pass mark, and paper's first sample waits |
 
 Storing any of these prices needs the owner's decision first. The design doc keeps
 licensed series in the owner's archive with their hashes committed, and says
