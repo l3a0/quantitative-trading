@@ -59,7 +59,7 @@ and it is high because many rules were tried before it.
 5. **The four that trade at the open are poor bets at the costs of their own years.**
    The gap rules lose money at
    [the commissions of 1991 to 1996](#what-the-unread-years-cost-to-trade), and the
-   drift rows lose it to the old price steps alone. Entry 32 is passed over for
+   drift rows lose it through the eighths on the spread alone. Entry 32 is passed over for
    [other reasons](#what-is-left-without-it): it loses its edge one close later, and
    it loses from 2010 on.
 
@@ -510,7 +510,7 @@ and one vendor claims real opens from 1985.
 | CSI Data | [US stocks since 1962](https://www.csidata.com/?page_id=136), on its page for commercial buyers. [Individual plans](https://www.csidata.com/?page_id=450) give 5 to 30 years, with more history and delisted stocks at extra cost and no price shown. Nothing on early opens | primary, silent |
 | Tiingo and EODHD | [both](https://www.tiingo.com/products/end-of-day-stock-price-data) [start in 1962](https://eodhd.com/financial-apis/api-for-historical-data-and-volumes), nothing on early opens | primary, silent |
 | Fitch's trade file | the opening trade's time, price and volume for each NYSE common stock, 1982 to 1986, as [Stoll and Whaley](https://rpc.cfainstitute.org/sites/default/files/-/media/documents/book/rf-publication/1990/rf-v1990-n5-4429-pdf.pdf) used it | second-hand, and no seller found |
-| ISSM | every NYSE and AMEX trade from 1983, through a university only | primary, not for sale to an individual |
+| ISSM | every NYSE and AMEX trade from 1983 to 1992. [Its page](https://wrds-www.wharton.upenn.edu/pages/about/data-vendors/issm/) names someone to ask about prices, and does not say whether an individual can buy it | primary |
 | NYSE's own file (TAQ), Tick Data, Sharadar | start in [1993](https://www.nyse.com/publicdocs/nyse/data/NYSE_Historical_Market_Data_Pricing.pdf), [1993](https://tickdata.com/product/us-equities) and [1997](https://sharadar.com/prices) | primary, too late |
 
 Fitch and ISSM show that true opens were recorded from 1982 on. The forum thread shows how a vendor's file can hide a gap: a user's file from an unnamed vendor gave IBM an open equal to a close on every
@@ -712,7 +712,8 @@ pass almost surely at 5 bp. At half of that ratio it would pass 12 times in 100.
 1. **Settle the cost with the owner.** Without a ruling that a holdout is charged
    5 bp, nothing below is worth doing.
 2. **Settle the opens.** Ask Norgate where its opens before 1992 come from, which
-   needs the owner to write. Kibot's free guest login would show, on a few long-listed
+   needs the owner to write. ISSM's contact could say whether an individual can buy its
+   trades from 1983. Kibot's free guest login would show, on a few long-listed
    stocks, the share of days whose open is zero or repeats the previous close. Under
    the owner's second ruling, reading a file with no statistic spends no years. If
    true opens start after July 1989 the row falls.
