@@ -234,6 +234,8 @@ says.
   - [The verdicts](#the-verdicts-24)
   - [What the entry concludes](#what-the-entry-concludes-25)
   - [What this entry cannot say](#what-this-entry-cannot-say-23)
+  - [The band's one test on later years, run elsewhere](#the-bands-one-test-on-later-years-run-elsewhere)
+  - [What moves with this entry](#what-moves-with-this-entry)
 - [Entry 27: spot and roll returns of five futures, Chan's *Algorithmic Trading*](#entry-27-spot-and-roll-returns-of-five-futures-chans-algorithmic-trading)
   - [What the book printed](#what-the-book-printed-24)
   - [What this repo computed](#what-this-repo-computed-26)
@@ -6676,6 +6678,10 @@ before the test loaded any price. Its Sharpe ratio after trading costs was
 
 The result is exploratory and in-sample. 23 earlier uses of prices from those
 years were on record, so the test can count against the band and never for it.
+Borrowing and financing are not charged, and each trade fills at the close its
+decision read. A rule with half the backtest's edge would fail this test about
+4 times in 10, so the failure does not show that the band has no edge.
+
 It is not a row of this entry, because nothing here can work it out again. The
 saved run holds Yahoo Finance's closes and stays private, and the rules allowed one load.
 [src/chan/bollinger_later.py](../src/chan/bollinger_later.py) copies the
@@ -6702,7 +6708,8 @@ redraw of Figure 3.3 and each rule's drawdown, which
 whiteboard sketches, one of a long turning short on 2006-08-11 and one of the
 short the run divided by n opens on 2007-05-29, which
 `uv run python -m chan.bollinger_whiteboard` redraws through the same
-`read_sources` and `example_three_two`.
+`read_sources` and `example_three_two`. The post's third chart moves with the
+copied figures, and `uv run python -m chan.bollinger_later` redraws it.
 
 ## Entry 27: spot and roll returns of five futures, Chan's *Algorithmic Trading*
 

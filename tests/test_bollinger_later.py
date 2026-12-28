@@ -12,21 +12,22 @@ allowed one load of the prices. So this file does three things.
 
 - **Source.** ``research/chan_bollinger/figures.json`` for the earlier run and
   ``research/chan_bollinger/later_figures.json`` for the later one, in l3a0/ithildin-runtime at
-  the commit :data:`chan.bollinger_later.SOURCE_COMMIT` names.
+  the commit :data:`chan.bollinger_later.SOURCE_COMMIT` names. ``FIRST_PRICE`` and
+  ``DECISION_READS`` come from the two settings files their comments name.
 - **Vintage.** Chan's ``inputData_ETF.mat``, saved 2012-04-10, for the earlier run. For the later
   one, Yahoo Finance's daily closes of GLD and USO from 2012-04-10 to 2026-09-03, in the two
-  files downloaded on 2026-11-22 that :mod:`chan.bollinger_later` names, which stay private.
+  files downloaded on 2026-11-22 that :mod:`chan.bollinger_later` names, adjusted for USO's
+  one-for-eight reverse split of 2020-04-29. The files stay private.
 - **Specification.** Chan's thresholds and 20-day lookback, one fixed dollar size, the platform's
   assumed trading costs, and the Sharpe ratio of the daily result times √252.
 
-Exploratory and in-sample: 23 earlier reads of the later years were on record, so the test can
-count against the band and never support it.
+Exploratory and in-sample: 23 earlier uses of prices from the later years were on record, so the
+test can count against the band and never support it.
 """
 
 from __future__ import annotations
 
 import re
-from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -35,7 +36,6 @@ from matplotlib.colors import same_color
 
 from chan import bollinger_later as module
 from chan.bollinger import ENTRY_ZSCORE, EXIT_ZSCORE
-from chan.bollinger_kelly import kelly_size as kelly_of_returns
 from chan.bollinger_later import (
     BAR,
     DECISION_READS,
@@ -55,6 +55,8 @@ from chan.bollinger_later import (
     LATER_FIGURE,
     LEVEL,
     PASSES_WITH_HALF,
+    PASSES_WITH_THE_DRIFT,
+    PASSES_WITH_THE_DRIFT_REVERSED,
     PASSES_WITH_THE_EDGE,
     REDRAWS,
     RETIRING_LIMIT,
@@ -65,7 +67,6 @@ from chan.bollinger_later import (
     THRESHOLDS,
     WINDOWS,
     PlatformRun,
-    kelly_size,
     make_later_figure,
     signed,
 )
@@ -120,27 +121,10 @@ class TestTheCopiedFigures:
             "exit at 0.25": 0.9302502103201963,
         }, SPEC
 
-    def test_the_later_run(self) -> None:
-        assert signed(LATER.sharpe) == "0.08", SPEC
-        assert (signed(LATER.low), signed(LATER.high)) == ("−0.43", "0.58"), SPEC
-        assert signed(LATER.before_cost) == "0.11", SPEC
-        assert (_percent(LATER.a_year), _percent(LATER.cost_a_year)) == ("1.5", "0.5"), SPEC
-        assert [_percent(x) for x in LATER_A_YEAR_RANGE] == ["-7.8", "11.2"], SPEC
-        assert _percent(LATER.deepest_fall) == "58.2", SPEC
-        assert (LATER.positions, LATER.won, f"{LATER.best_five:.1f}") == (191, 92, "4.8"), SPEC
-
-    def test_the_earlier_run(self) -> None:
-        assert signed(EARLIER.sharpe) == "0.95", SPEC
-        assert (signed(EARLIER.low), signed(EARLIER.high)) == ("0.33", "1.59"), SPEC
-        assert signed(EARLIER.before_cost) == "0.97", SPEC
-        assert (_percent(EARLIER.a_year), _percent(EARLIER.cost_a_year)) == ("17.9", "0.5"), SPEC
-        assert _percent(EARLIER.deepest_fall) == "23.0", SPEC
-        assert (EARLIER.positions, EARLIER.won) == (77, 46), SPEC
-        assert f"{EARLIER.best_five:.2f}" == "0.64", SPEC
-        assert EARLIER_SESSIONS == 1461, SPEC
-
     def test_the_rules_and_the_reads(self) -> None:
         assert (BAR, LEVEL) == (0.4, 0.05), SPEC
+        assert EARLIER_SESSIONS == 1461, SPEC
+        assert (PASSES_WITH_THE_DRIFT, PASSES_WITH_THE_DRIFT_REVERSED) == (0.0088, 0.1744), SPEC
         assert (FIRST_DECISION, LAST_DECISION) == ("2012-07-03", "2026-09-03"), SPEC
         assert (DECISIONS, DECISIONS_MADE, DECISIONS_NEEDED) == (3563, 3535, 3385), SPEC
         assert DECISIONS_SHRUNK == 2, SPEC
@@ -149,15 +133,6 @@ class TestTheCopiedFigures:
         assert GAP_TOO_LOW == {"GLD": 2931, "USO": 1939}, SPEC
         assert (PASSES_WITH_THE_EDGE, PASSES_WITH_HALF) == (0.9855, 0.6026), SPEC
         assert (SMALLEST_FOUND, RETIRING_LIMIT) == (0.62, 0.45), SPEC
-
-    def test_the_moved_settings(self) -> None:
-        assert {k: signed(v) for k, v in WINDOWS.items()} == {15: "−0.20", 25: "0.07"}, SPEC
-        assert {k: signed(v) for k, v in THRESHOLDS.items()} == {
-            "entry at 0.75": "0.96",
-            "entry at 1.25": "0.78",
-            "exit at -0.25": "1.05",
-            "exit at 0.25": "0.93",
-        }, SPEC
 
     def test_the_outcome_is_a_fail(self) -> None:
         """The written rule: enough decisions made, and a ratio under the bar."""
@@ -185,22 +160,6 @@ class TestTheDayCountAndTheCosts:
         assert (
             "The day count lifts it from 0.96 to 0.97, and the costs bring it down to 0.95."
         ) in TEXT
-
-
-class TestTheKellySize:
-    def test_two_published_figures_give_the_size_the_returns_give(self) -> None:
-        """On the band's own daily returns the shortcut equals ``m / s²``."""
-        from chan.bollinger import example_three_two
-        from chan.price_spread import read_sources
-
-        band = example_three_two(read_sources()[1]).bollinger
-        size = kelly_of_returns(band.daily)
-        run = replace(EARLIER, sharpe=band.sharpe, a_year=252 * size.mean)
-        assert kelly_size(run) == pytest.approx(size.leverage, rel=1e-12)
-
-    def test_the_later_size_is_about_0_4(self) -> None:
-        assert f"{kelly_size(LATER):.2f}" == "0.42", SPEC
-        assert f"{kelly_size(EARLIER):.2f}" == "4.99", SPEC
 
 
 class TestThePostQuotesTheTest:
@@ -234,6 +193,11 @@ class TestThePostQuotesTheTest:
             f"{BAR:.2f} by luck {LEVEL * 100:.0f} percent of the time."
         ) in TEXT
         assert (
+            f"It would be {PASSES_WITH_THE_DRIFT * 100:.0f} percent if both drifted as they did "
+            f"from 2006 to 2012, and {PASSES_WITH_THE_DRIFT_REVERSED * 100:.0f} percent if they "
+            "drifted the opposite way."
+        ) in TEXT
+        assert (
             f"A rule with an edge of {signed(EARLIER.sharpe)}, the platform’s own result on Chan’s "
             f"file, passes {PASSES_WITH_THE_EDGE * 100:.0f} percent of the time. A rule with half "
             f"that edge passes only {PASSES_WITH_HALF * 100:.0f} percent of the time."
@@ -258,10 +222,6 @@ class TestThePostQuotesTheTest:
             f"The band’s Sharpe ratio on the later prices was {signed(LATER.sharpe)}, so it "
             "failed. Costs are not the reason, because the ratio before costs was "
             f"{signed(LATER.before_cost)}, still below {BAR:.2f}."
-        ) in TEXT
-        assert LATER.low < 0 and LATER.high < EARLIER.sharpe
-        assert (
-            f"The later range holds zero and leaves out the backtest’s {signed(EARLIER.sharpe)}."
         ) in TEXT
         assert LATER.low < 0 < LATER.high < EARLIER.sharpe
         assert (
@@ -294,7 +254,11 @@ class TestThePostQuotesTheTest:
         assert LATER.deepest_fall > RETIRING_LIMIT > EARLIER.deepest_fall
         assert "is more than twice the backtest’s." in TEXT
         assert (
-            f"a fall of {RETIRING_LIMIT * 100:.0f} percent at closing prices, would have switched"
+            f"That was {RETIRING_LIMIT * 100:.0f} percent of the position’s size, measured at "
+            "closing prices, and the later run fell past it."
+        ) in TEXT
+        assert (
+            f"The last of the backtest’s {EARLIER.positions} was still open when Chan’s file ends."
             in TEXT
         )
         assert LATER.best_five > 1
@@ -315,8 +279,9 @@ class TestThePostQuotesTheTest:
         )
         words = {8: "Eight"}
         assert (
-            f"the platform had {EARLIER_READS} earlier uses of prices from those years on record. "
-            f"{words[SETTINGS_FROM_READS]} of the band’s settings on the platform came from them"
+            f"the platform’s records listed {EARLIER_READS} earlier uses of prices from those "
+            f"years. {words[SETTINGS_FROM_READS]} of the band’s settings on the platform came from "
+            "them"
         ) in TEXT
         assert f"One of the {EARLIER_READS} had worked out this pair’s 20-day z-scores" in TEXT
         assert (
@@ -332,34 +297,22 @@ class TestThePostQuotesTheTest:
         ) in TEXT
         assert WINDOWS[15] < 0
         assert "One run on Chan’s own file with a 15-day lookback lost money after costs." in TEXT
-        assert "a lookback of 15 days turned the platform’s run into a loss" in TEXT
+        assert (
+            "entering at ±0.75 rather than ±1, left the Sharpe ratio almost unchanged, at "
+            f"{signed(THRESHOLDS['entry at 0.75'])} against {signed(EARLIER.sharpe)}."
+        ) in TEXT
+        assert WINDOWS[25] < 0.1 * EARLIER.sharpe
+        assert "moving the lookback five days either way removed most or all of the" in TEXT
         assert "Moving either threshold by 0.25 changed it by less than 0.2." in TEXT
         assert max(abs(v - EARLIER.sharpe) for v in THRESHOLDS.values()) < 0.2
-        assert (
-            "while moving either threshold by 0.25 changed its Sharpe ratio by less than 0.2."
-        ) in TEXT
 
     def test_the_kelly_section(self) -> None:
         low, high = LATER_A_YEAR_RANGE
         assert low < 0 < high
         assert (
-            f"about {kelly_size(LATER):.1f} times the bankroll. The formula’s answer is also the "
-            "square of the Sharpe ratio divided by the average yearly return. After costs those "
-            f"are {signed(LATER.sharpe)} and {_percent(LATER.a_year)} percent of the position’s "
-            f"size. The 90 percent range of that average runs from −{_percent(-low)} to "
-            f"{_percent(high)} percent."
-        ) in TEXT
-        assert DECISIONS > 2 * EARLIER_SESSIONS
-        assert "The later run is also more than twice as long, which by itself" in TEXT
-        at_the_top = high / (LATER.a_year / LATER.sharpe) ** 2
-        assert (
-            f"It holds zero, where the Kelly size is zero too. Its top end, with daily swings of "
-            f"the same size, would give about {at_the_top:.1f}."
-        ) in TEXT
-        assert (
-            f"the deepest fall went from {_percent(EARLIER.deepest_fall)} percent of the "
-            f"position’s size on these years to {_percent(LATER.deepest_fall)} percent on the "
-            "later ones."
+            "After costs, the 90 percent range of the average yearly return on them runs from "
+            f"−{_percent(-low)} to {_percent(high)} percent of the position’s size. That range "
+            "holds zero, where the Kelly size is zero too."
         ) in TEXT
 
     def test_the_habit(self) -> None:
@@ -369,6 +322,7 @@ class TestThePostQuotesTheTest:
         )
 
     def test_the_post_calls_the_test_exploratory_and_never_a_holdout(self) -> None:
+        """The words are banned even in a denial, so the check needs no reading of its own."""
         section = TEXT.split("## The band on later prices", 1)[1].split("\n## ", 1)[0]
         assert "the result counts as exploratory and in-sample." in section
         assert (

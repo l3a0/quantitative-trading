@@ -10,7 +10,8 @@ prices, so it stays private. The rules allowed one load of the window, and it is
 module copies the summary figures the sibling committed, at full precision, and computes nothing
 from a price. No GLD or USO price after 2012-04-09 is read here.
 
-Each figure comes from one of two files there, both read at :data:`SOURCE_COMMIT`.
+Each figure of a run comes from one of two files there, both read at :data:`SOURCE_COMMIT`. Two
+settings, :data:`FIRST_PRICE` and :data:`DECISION_READS`, come from the files their comments name.
 
 1. :data:`EARLIER` is ``research/chan_bollinger/figures.json``, the platform's own backtest on
    Chan's file, 2006-06-21 to 2012-04-09.
@@ -30,7 +31,8 @@ fills at the close its decision read.
 
 **The vintage.** The earlier run read this repository's ``inputdata_etf/gld.csv`` and ``uso.csv``.
 The later one read Yahoo Finance's daily closes in two files downloaded on 2026-11-22, which stay
-private. ``src/ithildinruntime/data/held_out.toml`` there names both.
+private. Both are adjusted for USO's one-for-eight reverse split of 2020-04-29.
+``src/ithildinruntime/data/held_out.toml`` there names both.
 
 1. ``gld_daily_yahoo_2026-11-22.csv``, SHA-256
    ``b6675ed455acf0174854377f8a51061fb18c0b1bf0a9a0f7632ac557b6fcb4f9``.
@@ -38,8 +40,8 @@ private. ``src/ithildinruntime/data/held_out.toml`` there names both.
    ``72bb286f57f637c9ef517b98631a68f7e8f2d7869af4935441b555b11f60d561``.
 
 Every figure is **exploratory and in-sample**. Chan chose the rule on the earlier years, and 23
-earlier reads of the later ones were on record when the test ran. So the test can count against
-the band and can never support it.
+earlier uses of prices from the later ones were on record when the test ran. So the test can count
+against the band and can never support it.
 
 :func:`make_later_figure` draws the one chart, each run's Sharpe ratio with its range and the pass
 mark the later run had to reach::
@@ -125,7 +127,8 @@ LATER_A_YEAR_RANGE = (-0.07814871296032457, 0.11243870155806915)
 
 #: ``first`` of the window in ``held_out.toml``, the day after Chan's file ends.
 FIRST_PRICE = "2012-04-10"
-#: ``data.lookback``: the sessions of prices each decision reads.
+#: ``data.lookback`` in ``src/ithildinruntime/strategies/chan_bollinger.toml``: the sessions of
+#: prices each decision reads in the test.
 DECISION_READS = 60
 #: ``saved.runs``: the redraws of whole positions behind each 90 percent range.
 REDRAWS = 10_000
@@ -140,6 +143,10 @@ BAR, LEVEL = 0.4, 0.05
 EARLIER_READS, SETTINGS_FROM_READS = 23, 8
 #: ``gap_too_low``: the sessions on which a fund's own spread cost more than was charged.
 GAP_TOO_LOW = {"GLD": 2931, "USO": 1939}
+
+#: ``once.passes`` in ``figures.json``: how often a rule with no edge passes when both ETFs drift
+#: as they did in the earlier years, and when they drift the opposite way.
+PASSES_WITH_THE_DRIFT, PASSES_WITH_THE_DRIFT_REVERSED = 0.0088, 0.1744
 
 #: ``once`` in ``figures.json``: how often a rule with the earlier edge, and with half of it,
 #: passes the later test, and the smallest edge that passes 4 times in 5.
@@ -157,15 +164,6 @@ THRESHOLDS = {
 }
 
 
-def kelly_size(run: PlatformRun) -> float:
-    """The Kelly size of ``run``, from its two published figures alone.
-
-    The size is ``m / s²``, with ``m`` the average year and ``s`` its standard deviation. The
-    Sharpe ratio is ``m / s``, so the size is the ratio squared over ``m``. Both are after cost.
-    """
-    return run.sharpe**2 / run.a_year
-
-
 #: Each row of the chart, from the top: its gid, its run, its label, its colour and its height.
 ROWS = (
     ("earlier", EARLIER, "2006 to 2012,\nChan's file", GOOD, 1.0),
@@ -180,7 +178,7 @@ def signed(value: float) -> str:
 
 @_plain_text
 def make_later_figure(out: Path | None = None) -> Figure:
-    """Each run's Sharpe ratio after cost with its 90 percent range, and the later run's bar."""
+    """Each run's Sharpe ratio after cost with its 90 percent range, and the later pass mark."""
     fig = Figure(figsize=(10, 4.4), dpi=130)
     fig.patch.set_facecolor(SURFACE)
     ax = fig.subplots()
@@ -200,7 +198,7 @@ def make_later_figure(out: Path | None = None) -> Figure:
             gid=gid,
         )
         ax.plot(run.sharpe, height, "o", color=colour, ms=11, gid=f"{gid}-ratio")
-        for name, x, size in (("low", run.low, 10), ("high", run.high, 10)):
+        for name, x in (("low", run.low), ("high", run.high)):
             ax.annotate(
                 signed(x),
                 (x, height),
@@ -209,7 +207,7 @@ def make_later_figure(out: Path | None = None) -> Figure:
                 ha="right" if name == "low" else "left",
                 va="center",
                 color=colour,
-                fontsize=size,
+                fontsize=10,
                 gid=f"{gid}-{name}-label",
             )
         ax.annotate(

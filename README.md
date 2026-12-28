@@ -1071,8 +1071,9 @@ on synthetic arrays, since no real day sits exactly on one.
 Kelly size and the runs at fractions of it, which
 [src/chan/bollinger_kelly.py](src/chan/bollinger_kelly.py) computes.
 [tests/test_bollinger_later.py](tests/test_bollinger_later.py) holds the
-band's one test on later years, copied from the sibling repository that ran it,
-so it checks the copy and cannot check the run. It does work out here that
+figures of two runs copied from the sibling repository that made them, its own
+backtest of the band on Chan's file and its one test on later years. So it
+checks the copy and cannot check the runs. It does work out here that
 the day count and the costs alone separate that repository's 0.95 on Chan's
 file from the script's 0.96. The blog post about Example 3.2 is the
 exception, and what it says that nothing here asserts is listed below.
@@ -5375,14 +5376,10 @@ post's Lesson 5 and draws five lessons from Entry 26 of the replication log.
 5. An exact reproduction checks the arithmetic and not the edge.
 
 Lesson 4 also reruns the band with its GLD leg in whole shares. Two sections
-follow the lessons. The first reports the band's one test on prices from
-2012-04-10 to 2026-09-03, which the trading platform in
-[ithildin-runtime](https://github.com/l3a0/ithildin-runtime) ran on 2026-12-28.
-The band's Sharpe ratio after costs was 0.08 against a pass mark of 0.40, so
-it failed. The result is exploratory and in-sample, because 23 earlier uses of
-prices from those years were on record. So it can count against the band and
-never for it.
-The second sizes the unit with the Kelly criterion, from
+follow the lessons. The first reports the band's one test on 2012 to 2026
+prices, which it failed. Item 26 under [Status](#status) gives the result, which
+is exploratory and in-sample. The second sizes the unit with the
+Kelly criterion, from
 [src/chan/bollinger_kelly.py](src/chan/bollinger_kelly.py).
 
 Six groups of what it says are not pinned here.
@@ -5441,11 +5438,14 @@ Six groups of what it says are not pinned here.
    [tests/test_bollinger_later.py](tests/test_bollinger_later.py) holds the post
    to that copy, and nothing here can work a figure out again, because the
    saved run is private and the rules allowed one load of the prices. What the
-   post says about how the test ran rests on the sibling's documents. That
-   covers the day it ran, that its rules came before the test loaded any price,
-   the month its fees are taken from, how the platform sizes and refuses an
-   order, what the earlier uses of those prices worked out, and what was
-   decided afterwards.
+   post says about how the two runs were made rests on the sibling's documents.
+   That covers the day the test ran, that its rules came before it loaded any
+   price, the prices' vendor, download date and split adjustment, the month the
+   fees are taken from, how the platform sizes and refuses an order, that no
+   limit changed a trade on Chan's file, that the test applied no limit on the
+   fall, that the gap between a buyer's price and a seller's was at least one
+   cent, what the earlier uses of those prices worked out, and what was decided
+   afterwards.
 
 Every other number in the post traces to an assertion in
 [tests/test_bollinger.py](tests/test_bollinger.py), to
@@ -5458,7 +5458,7 @@ charts' own numbers, to
 [tests/test_bollinger_kelly.py](tests/test_bollinger_kelly.py) for the Kelly
 section's, to
 [tests/test_bollinger_later.py](tests/test_bollinger_later.py) for the copy of
-the later test's, or to
+the platform's two runs, or to
 [tests/test_bollinger_whiteboard.py](tests/test_bollinger_whiteboard.py) for
 the whiteboard sketches'. Seven of the reproduction's own had no pin before it.
 [tests/test_bollinger.py](tests/test_bollinger.py) now pins the first six, and
