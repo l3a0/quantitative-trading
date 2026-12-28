@@ -32,8 +32,9 @@
 # docs/design.md's `## Considered and rejected` says why, what it costs, and
 # that an admin's push or merge through the bypass skips it.
 #
-# The live ruleset changes only when this script runs again after the ruleset
-# file changes.
+# Merging a change to the ruleset file does not change the live ruleset. This
+# script applies it, and overwrites any change made on GitHub by hand, so
+# compare the two before a run.
 
 set -euo pipefail
 
