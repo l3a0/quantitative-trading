@@ -183,6 +183,7 @@ MUST_BE_SWEPT = frozenset(
         "docs/candidate-ranking.md",
         "docs/design.md",
         "docs/replication-log.md",
+        "docs/rule-search.md",
         "data/README.md",
         "blog/aud-cad-johansen-lessons.md",
         "blog/aud-cad-rollover-lessons.md",
@@ -1139,6 +1140,7 @@ CITING_DOCUMENTS = (
     "docs/replication-log.md",
     "data/README.md",
     "docs/candidate-ranking.md",
+    "docs/rule-search.md",
 )
 
 

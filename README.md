@@ -63,6 +63,10 @@ fifteen more rows 5 bp a side, through `uv run python -m chan.after_costs`. On
 those exploratory, in-sample figures five still have the years a holdout test
 needs. The short side of Entry 18's gap rule ranks first. The ranking recommends
 against testing it, because its trades lose money at the commissions individuals paid in the early 1990s.
+The owner dropped it on 2026-12-28.
+[docs/rule-search.md](docs/rule-search.md) records the search for a new rule that followed. It found
+none shown to reach the pass mark, which is unchanged, and proposes a different mark for one-time
+tests for the owner to rule on.
 
 ## Status
 
