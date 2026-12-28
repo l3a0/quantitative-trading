@@ -316,9 +316,9 @@ class TestThePostQuotesTheTest:
         low, high = LATER_A_YEAR_RANGE
         assert low < 0 < high
         assert (
-            "After costs, the 90 percent range of the average yearly return on them runs from "
-            f"−{_percent(-low)} to {_percent(high)} percent of the position’s size. That range "
-            "holds zero, where the Kelly size is zero too."
+            f"The later run’s profit after costs, {_percent(LATER.a_year)} percent of the "
+            f"position’s size a year, has a 90 percent range from −{_percent(-low)} to "
+            f"{_percent(high)} percent. That range holds zero, where the Kelly size is zero too."
         ) in TEXT
 
     def test_the_habit(self) -> None:
