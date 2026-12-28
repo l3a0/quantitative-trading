@@ -643,12 +643,14 @@ class TestTheScreen:
         ("row", "eighth", "sixteenth", "from_1975", "from_1985"),
         [
             ("short, no commission", 1.3341, 1.5643, 0.94, 0.53),
+            ("short, 1 bp", 1.2984, 1.5299, 0.91, 0.48),
             ("short, 8 bp", 1.0440, 1.2831, 0.54, 0.15),
             ("short, 9 bp", 1.0070, 1.2471, 0.46, 0.12),
             ("short, 12 bp", 0.8953, 1.1381, 0.26, 0.05),
             ("short, 66 bp", -1.1829, -0.9457, 0.00, 0.00),
             ("buy, no commission", 1.1049, 1.3260, 0.65, 0.21),
             ("buy, 12 bp", 0.5875, 0.8217, 0.01, 0.00),
+            ("buy, 66 bp", -1.7129, -1.4800, 0.00, 0.00),
         ],
     )
     def test_the_gap_rules_with_an_exit_at_the_closing_print(
@@ -663,11 +665,16 @@ class TestTheScreen:
             assert odds == pytest.approx(chance, abs=0.005)
 
     def test_the_short_gap_rule_at_5_bp_with_opens_from_1985(self) -> None:
-        """If the ratio held exactly, and if half of it did."""
+        """If the ratio held exactly, if half of it did, and without the years to the end
+        of 1989, when the reversal studies stop."""
         span = years(NORGATE_EXAMPLE, GAP_END)
         assert span == pytest.approx(14.81, abs=0.005)
+        assert needed(1.6175) < span < needed(1.3359)
         odds = [NORMAL.cdf(k * 1.6175 * math.sqrt(span) - hurdle(N)) for k in (1, 0.5)]
         assert odds == pytest.approx([0.85, 0.02], abs=0.005)
+        after = years(date(1990, 1, 1), GAP_END)
+        assert after == pytest.approx(9.89, abs=0.005) and after < needed(1.6175)
+        assert NORMAL.cdf(1.6175 * math.sqrt(after) - hurdle(N)) == pytest.approx(0.46, abs=0.005)
 
     def test_the_years_the_gap_rules_have_after_fixed_commissions(self) -> None:
         span = years(MAY_DAY, GAP_END)

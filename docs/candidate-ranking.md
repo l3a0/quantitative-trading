@@ -32,10 +32,10 @@ pins the arithmetic.
 
 ## The result
 
-**No row passes, and none is worth a holdout test at what its unread years cost
-to trade.** The owner's rule puts the short side of Entry 18 first. At the
-commissions individuals paid in those years, it loses money. Every figure on the
-rows is exploratory and in-sample.
+**No row passes, and this ranking recommends testing none of them.** The owner's
+rule puts the short side of Entry 18 first. Charged what individuals paid in
+commission in the early 1990s, its trades of 2006 to 2012 lose money. Every figure
+on the rows is exploratory and in-sample.
 
 Three terms come up throughout. A cost of 5 bp a side is 0.05 percent of the
 amount traded, paid on each buy and each sale. A holdout is one test on years
@@ -54,12 +54,14 @@ and it is high because many rules were tried before it.
    by years available over years needed.
 4. **None of the five has its data confirmed.** Four trade at the open.
    [CRSP, the academic price file, has no opens from June 1962 to June 1992](#how-far-back-true-opening-prices-go),
-   and no vendor that sells to individuals says how good its own are. The fifth
-   needs daily closes back to 1996.
-5. **None of the five is a good bet at the costs of its own years.** All four that
-   trade at the open lose money once
-   [commissions of the time](#what-the-unread-years-cost-to-trade) are charged, and
-   Entry 32 has too few years after price steps shrank to a cent.
+   and no vendor page read says when its own true ones begin. The fifth needs daily
+   closes back to 1996.
+5. **The four that trade at the open are poor bets at the costs of their own years.**
+   The gap rules lose money at
+   [the commissions of 1991 to 1996](#what-the-unread-years-cost-to-trade), and the
+   drift rows lose it to the old price steps alone. Entry 32 is passed over for
+   [other reasons](#what-is-left-without-it): it loses its edge one close later, and
+   it loses from 2010 on.
 
 **Table:** The five rows that keep the years, in the owner's order
 
@@ -467,7 +469,8 @@ and Entry 32 fall, and Entry 18 keeps its place.
 **Some results on unread years were seen in passing.** Search results described
 what Stoll and Whaley and the other NYSE studies found, that early moves tend to
 reverse, and how the EWA and EWC pair did in part of 2012 to 2021. No figure from
-there is used here. The later reading on costs also met
+there is used here. The monograph was opened later, to find where its opening prices
+came from. The reading on costs also met
 [Harris's finding](https://ideas.repec.org/a/cup/jfinqa/v24y1989i01p29-45_01.html)
 that the day's last trade on the NYSE tended to rise. A registration should say so,
 and dropping 1982 to 1989 is the stricter choice for Entry 18.
@@ -502,24 +505,23 @@ and one vendor claims real opens from 1985.
 | Source | What it says about opens | Kind of evidence |
 | --- | --- | --- |
 | CRSP | opens after June 15, 1992, and for NYSE stocks from December 1925 to June 1962. That is the gap this ranking had only second-hand | primary: CRSP's file guide, as [IIM Indore reproduces it](https://iimidr.ac.in/wp-content/uploads/2025/10/User-Guide-CRSP.pdf) under `DlyOpen` |
-| Norgate | [the open is the first trade reported from any venue](https://norgatedata.com/data-package-faq.php), and NYSE coverage is excellent back to 1950. Neither page dates its early opens. In 2006 [Richard Dale of Norgate](https://forum.metastock.com/posts/m148207-Opening-vs-Closing-prior-to-1991) wrote that a sister product had opens back to 1985 that do not repeat the previous close. He gave two IBM days, one of them dated a Saturday | primary for the definition, a staff member's forum post for 1985 |
+| Norgate | [the open is the first trade reported from any venue](https://norgatedata.com/data-package-faq.php), with no word on when true opens begin. In 2006 [Richard Dale of Norgate](https://forum.metastock.com/posts/m148207-Opening-vs-Closing-prior-to-1991) wrote that a sister product had opens back to 1985 that do not repeat the previous close. He gave two IBM days, one of them dated a Saturday | primary for the definition, a staff member's forum post for 1985 |
 | Kibot | [daily bars from 1962](https://www.kibot.com/support.aspx), some delisted stocks missing, nothing on early opens | primary, silent on the question |
-| CSI Data | [US stocks since 1962](https://www.csidata.com/?page_id=136), with [delisted stocks as a paid extra](https://www.csidata.com/?page_id=450) and no price shown. Nothing on early opens | primary, silent |
+| CSI Data | [US stocks since 1962](https://www.csidata.com/?page_id=136), on its page for commercial buyers. [Individual plans](https://www.csidata.com/?page_id=450) give 5 to 30 years, with more history and delisted stocks at extra cost and no price shown. Nothing on early opens | primary, silent |
 | Tiingo and EODHD | [both](https://www.tiingo.com/products/end-of-day-stock-price-data) [start in 1962](https://eodhd.com/financial-apis/api-for-historical-data-and-volumes), nothing on early opens | primary, silent |
 | Fitch's trade file | the opening trade's time, price and volume for each NYSE common stock, 1982 to 1986, as [Stoll and Whaley](https://rpc.cfainstitute.org/sites/default/files/-/media/documents/book/rf-publication/1990/rf-v1990-n5-4429-pdf.pdf) used it | second-hand, and no seller found |
 | ISSM | every NYSE and AMEX trade from 1983, through a university only | primary, not for sale to an individual |
-| NYSE's own file, Tick Data, Sharadar | start in [1993](https://www.nyse.com/publicdocs/nyse/data/NYSE_Historical_Market_Data_Pricing.pdf), [1993](https://tickdata.com/product/us-equities) and [1997](https://sharadar.com/prices) | primary, too late |
+| NYSE's own file (TAQ), Tick Data, Sharadar | start in [1993](https://www.nyse.com/publicdocs/nyse/data/NYSE_Historical_Market_Data_Pricing.pdf), [1993](https://tickdata.com/product/us-equities) and [1997](https://sharadar.com/prices) | primary, too late |
 
-True opens were recorded, since Fitch and ISSM hold them. So the gap is in what is
-sold rather than in what existed. The same forum thread shows how a vendor can fill
-it: a user's file from an unnamed vendor gave IBM an open equal to a close on every
+Fitch and ISSM show that true opens were recorded from 1982 on. The forum thread shows how a vendor's file can hide a gap: a user's file from an unnamed vendor gave IBM an open equal to a close on every
 day before November 1991. Nothing useful was found for First Rate Data, Global
 Financial Data, Yahoo, Stooq, Datastream or Compustat, and whether newspapers of the
 time printed opens is not settled.
 
 **What it means for the years.** Opens from June 1992 leave 7.44 years, and no row
 here qualifies on that. Opens from 1985-01-31, the date of Norgate's example, would
-leave 14.81, enough for the short side at 5 bp a side and for no other row.
+leave 14.81, enough for the short side at 5 bp a side and for no other row. Dropping
+the years of the reversal studies as well leaves 9.89, which is not enough.
 
 ### The owner's rulings
 
@@ -574,14 +576,14 @@ today neither drops it nor moves it
 **Do not buy data for the short side of Entry 18, and look for a new rule.** This is
 a proposal, and the owner has not ruled on it.
 
-The number that decides it is the commission. The short side has even odds only if a
-trade cost less than 9 bp a side in commission, and the individuals measured in 1991
-to 1996 paid 66 to 77.
+The number that decides it is the commission. Even with opens back to May 1975 and an
+exit that pays no spread, the short side has even odds only if a trade cost less than
+9 bp a side in commission. The individuals measured in 1991 to 1996 paid 66 to 77.
 
-One reading keeps the row alive. Charge the unread years 5 bp a side, near what a
-trade costs today, and ask only whether the pattern existed. The odds are then 85 in
-100 with opens from 1985, if the ratio held exactly, and 2 in 100 at half of it. The
-case against is what a pass would mean. A pattern that cost more to trade than it
+One reading keeps the row alive. Charge the unread years 5 bp a side, as the ranking
+charges every row, and ask only whether the pattern existed. If the ratio held
+exactly, the odds are then 85 in 100 with opens from 1985, or 46 without the years of
+the reversal studies. At half the ratio the 85 becomes 2. The case against is what a pass would mean. A pattern that cost more to trade than it
 earned could last because nobody could profit from it, so a pass would not show that
 it lasts once trading is cheap.
 
@@ -600,25 +602,27 @@ from August 1990.** Such an order was a market order to be filled
 buyers was filled at the offer, and that fill set the closing price for everyone. No
 size limit was found.
 
-- The procedure covered about fifty large stocks on expiration days from September
-  1986, and ordinary days from 3 August 1990.
+- The procedure began in September 1986, for about fifty large stocks on expiration
+  days. It reached ordinary days on 3 August 1990, and the paper names no limit on
+  which stocks that covered.
 - Before that, by the same paper, these orders were filled against waiting orders
   instead. What a small buyer then paid against the closing price was not found, so
   half a spread is the safe assumption.
 - Nasdaq had [no official closing price until April 2003](https://www.govinfo.gov/content/pkg/FR-2003-04-17/pdf/03-9476.pdf),
   so its few index members had no such order.
 
-**For an individual, commissions cost more than the spread until the late 1990s.** The
-ranking had left them out.
+**For a small order, the commission cost more than half the spread.** The ranking had
+left commissions out. Each figure below covers the years and trades its source did, not
+the whole period.
 
-**Table:** What one side of a trade in a large NYSE stock cost an individual
+**Table:** What one side of a trade cost, by period
 
-| Years | Half the quoted spread | Commission an individual paid |
+| Years | Half the quoted spread, large NYSE stocks | Commission an individual paid, any stock |
 | --- | --- | --- |
-| May 1975 to 1983 | about 30 bp on Dow stocks, whose spreads were [near 0.60 percent in the 1980s](https://business.columbia.edu/sites/default/files-efs/pubfiles/4048/A%20century%20of%20Market%20Liquidity%20and%20Trading%20Costs.pdf) (Jones, pages 5 and 6) | not found. The average over all NYSE trades was 90 bp in 1974 and then halved every seven or eight years (Jones, page 9) |
+| May 1975 to 1983 | not found for these years alone. About 30 bp on Dow stocks in the 1980s, when their spreads were [near 0.60 percent](https://business.columbia.edu/sites/default/files-efs/pubfiles/4048/A%20century%20of%20Market%20Liquidity%20and%20Trading%20Costs.pdf) (Jones, pages 5 and 6) | not found. The average over all NYSE trades was 90 bp in 1974 and then halved every seven or eight years (Jones, page 9) |
 | 1983 to 1992 | [30 bp](https://www.bauer.uh.edu/rsusmel/phd/lot_1999RFS.pdf) for the largest tenth of stocks in 1988 to 1990 (Lesmond, Ogden and Trzcinka, table 1) | 80 to 210 bp: 25 to 64 dollars on 100 shares at 30 dollars in 1984, by a [newspaper](https://csmonitor.com/1984/0316/031612.html) seen only as a search result |
 | 1992 to June 1997 | [9 cents a share](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr207.pdf), measured over 1988 to June 1997 (table 1) | [77 bp to buy and 66 bp to sell](https://faculty.haas.berkeley.edu/odean/Papers%20current%20versions/Individual_Investor_Performance_Final.pdf) at one large discount broker in 1991 to 1996, weighted by trade size (Barber and Odean, table I) |
-| June 1997 to January 2001 | 6 cents a share, from the same table | [7.50 to 47 dollars for 100 shares](https://pages.stern.nyu.edu/%7Ebakos/ebrokers.pdf) in the summer of 1999, which is 19 to 118 bp at 40 dollars a share |
+| June 1997 to January 2001 | 6 cents a share, from the same table | [7.50 to 47 dollars for 100 shares](https://pages.stern.nyu.edu/%7Ebakos/ebrokers.pdf) in the summer of 1999. That is 19 to 118 bp at 40 dollars a share, and less on a larger order where the fee was flat |
 
 Large institutions paid less. Jones cites 20 bp for 1991 to 1993 and 12 bp for 1997,
 the lowest figure found.
@@ -657,6 +661,7 @@ the entry pays half a price step, and both pay a commission.
 | Short side | 66 bp, the lower discount-broker rate of 1991 to 1996 | −1.1829 | −0.9457 | none | none |
 | Buy side | none | 1.1049 | 1.3260 | 65 | 21 |
 | Buy side | 12 bp | 0.5875 | 0.8217 | 1 | none |
+| Buy side | 66 bp | −1.7129 | −1.4800 | none | none |
 
 Four things follow.
 
@@ -665,16 +670,19 @@ Four things follow.
    [1 to 2 percent of a trade](https://en.wikipedia.org/wiki/1975_Stock_Brokerage_Commission_Deregulation),
    by a secondary source, and the short side breaks even at 48 bp a side. Those
    years are 18.15 of the 42.72, which leaves 24.56.
-2. **Commissions sink the short side, whatever its exit pays.** With opens back to
-   May 1975 it has even odds only up to a commission between 8 and 9 bp a side, and
-   through the eighths it earns nothing at 35. No average found for those years is
-   as low as 9 bp, and the individuals measured in 1991 to 1996 paid about twice 35.
+2. **Commissions sink the short side even when its exit pays no spread.** With opens
+   back to May 1975 it has even odds only up to a commission between 8 and 9 bp a
+   side, and with opens from 1985 only below 1 bp. Through the eighths it earns
+   nothing at 35 bp. No average found for those years is as low as 9 bp, and the
+   individuals measured in 1991 to 1996 paid about twice 35.
 3. **The buy side does worse.** It falls with the short side.
-4. **Both drift rows lose money through the eighths** on the spread alone.
+4. **Both drift rows lose money through the eighths** on the spread alone. No
+   commission was charged to them.
 
 These odds assume the ratio holds exactly and that prices swung as much in those
 years as in 2006 to 2012, so they are rough. Many stocks quoted
-wider than one step, which would lower them.
+wider than one step, which would lower them. One commission is applied to every year,
+and the years before the 1990s cost more.
 The prices are adjusted for later splits and dividends, which moves the charge
 too. These costs were also worked out after the rows' results were seen, so using
 them is a new variant that a registration has to name.
@@ -751,7 +759,7 @@ on all of them. The first two points are the reason to pass it over.
 
 ### Why the next step is a new rule
 
-**No row is worth its test.** What has to change is the list of candidates,
+**No row here is recommended for a test.** What has to change is the list of candidates,
 not the pass mark. A better candidate trades less often, so that cost matters
 less, or has its unread years after 2001, when prices were in decimals. The price
 of a new rule is the research and an unread span to test it on. More variants

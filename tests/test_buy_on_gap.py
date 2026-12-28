@@ -241,12 +241,14 @@ class TestAfterCosts:
         ("name", "commission", "eighth", "sixteenth"),
         [
             ("short", 0.0, 1.3341, 1.5643),
+            ("short", 0.0001, 1.2984, 1.5299),
             ("short", 0.0008, 1.0440, 1.2831),
             ("short", 0.0009, 1.0070, 1.2471),
             ("short", 0.0012, 0.8953, 1.1381),
             ("short", 0.0066, -1.1829, -0.9457),
             ("long", 0.0, 1.1049, 1.3260),
             ("long", 0.0012, 0.5875, 0.8217),
+            ("long", 0.0066, -1.7129, -1.4800),
         ],
     )
     def test_with_an_exit_at_the_closing_print_and_a_commission(
