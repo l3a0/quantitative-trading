@@ -16,8 +16,8 @@ allowed one load of the prices. So this file does three things.
   ``DECISION_READS`` come from the two settings files their comments name.
 - **Vintage.** Chan's ``inputData_ETF.mat``, saved 2012-04-10, for the earlier run. For the later
   one, Yahoo Finance's daily closes of GLD and USO from 2012-04-10 to 2026-09-03, in the two
-  files downloaded on 2026-11-22 that :mod:`chan.bollinger_later` names, adjusted for USO's
-  one-for-eight reverse split of 2020-04-29. The files stay private.
+  files downloaded on 2026-11-22 that :mod:`chan.bollinger_later` names. USO's is adjusted for
+  that fund's one-for-eight reverse split of 2020-04-29. The files stay private.
 - **Specification.** Chan's thresholds and 20-day lookback, one fixed dollar size, the platform's
   assumed trading costs, and the Sharpe ratio of the daily result times √252.
 
@@ -72,7 +72,7 @@ from chan.bollinger_later import (
 )
 from chan.paths import REPO_ROOT
 from chan.price_spread import LOOKBACK
-from chan.regime_figure import ACCENT, GOOD, LOST
+from chan.regime_figure import ACCENT, GOOD, LOST, MUTED
 
 SPEC = f"l3a0/ithildin-runtime at {SOURCE_COMMIT[:7]}, exploratory and in-sample"
 TEXT = (REPO_ROOT / "blog" / "bollinger-band-lessons.md").read_text("utf-8")
@@ -193,6 +193,7 @@ class TestThePostQuotesTheTest:
             f"{BAR:.2f} by luck {LEVEL * 100:.0f} percent of the time."
         ) in TEXT
         assert (
+            "That rate assumes that neither ETF drifts up or down on average. "
             f"It would be {PASSES_WITH_THE_DRIFT * 100:.0f} percent if both drifted as they did "
             f"from 2006 to 2012, and {PASSES_WITH_THE_DRIFT_REVERSED * 100:.0f} percent if they "
             "drifted the opposite way."
@@ -235,6 +236,10 @@ class TestThePostQuotesTheTest:
             ("Won", [str(r.won) for r in two]),
             ("Best five", [f"{_percent(r.best_five, 0)}\\%" for r in two]),
         ]
+        assert (
+            "Profit is after costs. Profit and the deepest fall are percentages of the position’s "
+            "size, which stays fixed, so both add up daily results without compounding."
+        ) in TEXT
         header = " & \\text{2006 to 2012} & \\text{2012 to 2026} \\\\ \\hline"
         table = " \\\\\n".join(f"\\text{{{name}}} & {a} & {b}" for name, (a, b) in rows)
         assert f"{header}\n{table}\n\\end{{array}}" in TEXT
@@ -274,7 +279,9 @@ class TestThePostQuotesTheTest:
         assert LATER.low < EARLIER.sharpe / 2 < LATER.high
         assert f"the later range still holds half of {signed(EARLIER.sharpe)}." in TEXT
         assert (
-            f"An edge has to be about {SMALLEST_FOUND} before the test finds it 4 times in 5."
+            f"An edge has to be about {SMALLEST_FOUND} before the test finds it 4 times in 5. So the "
+            "failure speaks against an edge that large, though the test would still miss it 1 time in "
+            "5."
             in TEXT
         )
         words = {8: "Eight"}
@@ -372,21 +379,26 @@ class TestTheChart:
         assert ticks == {row[4]: row[2] for row in ROWS}
 
     def test_every_mark_and_label_shows(self, drawn) -> None:
-        """Hiding any one of them changes the picture, so none is drawn invisible."""
+        """Hiding any one of them changes the picture, so none is drawn too faint to see.
+
+        A pixel counts once it moves by more than 30 levels of 255. The axis's "0" moves the fewest
+        that far, 57 of them on the committed chart, and a mark at 2 percent opacity moves none.
+        """
         (ax,) = drawn.axes
         canvas = FigureCanvasAgg(drawn)
 
         def picture() -> np.ndarray:
             canvas.draw()
-            return np.asarray(canvas.buffer_rgba()).copy()
+            return np.asarray(canvas.buffer_rgba()).astype(int)
 
         whole = picture()
-        for artist in (*_by_gid(ax.lines).values(), *_by_gid(ax.texts).values()):
+        words = (*ax.get_yticklabels(), *ax.get_xticklabels(), ax.xaxis.label)
+        for artist in (*_by_gid(ax.lines).values(), *_by_gid(ax.texts).values(), *words):
             shown = artist.get_visible()
             artist.set_visible(False)
-            changed = np.any(picture() != whole, axis=-1).sum()
+            changed = (np.abs(picture() - whole).max(axis=-1) > 30).sum()
             artist.set_visible(shown)
-            assert changed > 50, artist.get_gid()
+            assert changed > 20, artist
 
     def test_the_axis_reads_as_the_ratio_after_costs(self, drawn) -> None:
         (ax,) = drawn.axes
@@ -428,6 +440,7 @@ class TestTheChart:
         assert label.get_text() == f"the pass mark, {BAR:.2f}"
         zero = _by_gid(ax.lines)["zero"]
         assert set(zero.get_xdata()) == {0} and zero.get_linewidth() > 0
+        assert same_color(zero.get_color(), MUTED)
 
     def test_every_mark_and_label_sits_inside_the_axis(self, drawn) -> None:
         (ax,) = drawn.axes

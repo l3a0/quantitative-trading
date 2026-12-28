@@ -31,7 +31,7 @@ fills at the close its decision read.
 
 **The vintage.** The earlier run read this repository's ``inputdata_etf/gld.csv`` and ``uso.csv``.
 The later one read Yahoo Finance's daily closes in two files downloaded on 2026-11-22, which stay
-private. Both are adjusted for USO's one-for-eight reverse split of 2020-04-29.
+private. The USO file is adjusted for that fund's one-for-eight reverse split of 2020-04-29.
 ``src/ithildinruntime/data/held_out.toml`` there names both.
 
 1. ``gld_daily_yahoo_2026-11-22.csv``, SHA-256
@@ -130,7 +130,8 @@ FIRST_PRICE = "2012-04-10"
 #: ``data.lookback`` in ``src/ithildinruntime/strategies/chan_bollinger.toml``: the sessions of
 #: prices each decision reads in the test.
 DECISION_READS = 60
-#: ``saved.runs``: the redraws of whole positions behind each 90 percent range.
+#: ``inputs.runs`` in ``figures.json`` and ``saved.runs`` in ``later_figures.json``: the redraws of
+#: whole positions behind each 90 percent range.
 REDRAWS = 10_000
 #: ``first``, ``last``, ``sessions``, ``decisions.made`` and ``decisions.needed``.
 FIRST_DECISION, LAST_DECISION = "2012-07-03", "2026-09-03"

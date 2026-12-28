@@ -265,7 +265,7 @@ Position changes are also far rarer. The band’s units change on 162 days, agai
 
 The count of 162 understates how much the band trades. One unit holds `−h` shares of GLD for each share of USO, and `h` is refitted every day. So a held unit’s GLD leg is resized every day, even on a day the unit count stands still. The reproduction charges neither rule a cost for any of it.
 
-On p. 112 Chan adds that a shorter lookback and smaller thresholds bring “more round trip trades and generally higher profits”. Nothing here tests that sentence properly. That would take a search over lookbacks and thresholds, followed by a check of its findings on data the search had not seen. One run on Chan’s own file with a 15-day lookback lost money after costs. Another, entering at ±0.75 rather than ±1, left the Sharpe ratio almost unchanged, at 0.96 against 0.95. A separate trading platform made both runs, and the section on later prices describes it.
+On p. 112 Chan adds that a shorter lookback and smaller thresholds bring “more round trip trades and generally higher profits”. Nothing here tests that sentence properly. That would take a search over lookbacks and thresholds, followed by a check of its findings on data the search had not seen. One run on Chan’s own file with a 15-day lookback lost money after costs. Another, entering at ±0.75 rather than ±1, left the Sharpe ratio almost unchanged, at 0.96 against 0.95. A separate trading platform made both runs. It charges costs and counts fewer days, so its own run at ±1 scores 0.95 rather than the 0.96 above. The section on later prices describes it.
 
 ### One unit in whole shares
 
@@ -476,7 +476,7 @@ One way to choose is by the drawdown. Set the deepest fall that would be bearabl
 - **A fall of 30 percent** allowed 0.27 of Kelly, or 1.4 times the bankroll.
 - **A fall of 50 percent** allowed 0.49 of Kelly, or 2.5 times the bankroll.
 
-These limits fit one history, the same days the size was computed from. The same days in another order would have a different deepest fall. So a limit that held here can be broken later, even if future days resemble these. The later prices brought a deeper one, as the section above shows.
+These limits fit one history, the same days the size was computed from. The same days in another order would have a different deepest fall. So a limit that held here can be broken later, even if future days resemble these. The later prices brought a deeper fall, as the section on later prices shows.
 
 ### Why the fraction should be smaller still
 
@@ -513,7 +513,7 @@ One habit for each lesson, and one for the test after them.
 3. **Find every place a z-score meets a fixed threshold.** A rule that compares a z-score with a fixed threshold can trade on different days when the divisor of its standard deviation changes, so a transcription into another language has to use the helper its script called.
 4. **Count what a position change hides.** A unit held unchanged can still trade one of its legs every day, so a count of changed units is the least the rule trades, not all of it.
 5. **Treat an exact reproduction as a check on arithmetic.** Whether the band pays needs costs, thresholds and a lookback fixed in writing before the test, and data the rule has not seen.
-6. **Write the pass mark down before the test, along with what a miss leads to.** Here it was a Sharpe ratio of 0.40, the band scored 0.08, and the written rules held its paper trading back until a decision was made to retire it.
+6. **Write the pass mark down before the test, along with what a miss leads to.** Here it was a Sharpe ratio of 0.40, the band scored 0.08, and the written rules held its paper trading back until a decision was made, which was to retire it.
 
 ## References
 

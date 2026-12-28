@@ -5444,8 +5444,10 @@ Six groups of what it says are not pinned here.
    fees are taken from, how the platform sizes and refuses an order, that no
    limit changed a trade on Chan's file, that the test applied no limit on the
    fall, that the gap between a buyer's price and a seller's was at least one
-   cent, what the earlier uses of those prices worked out, and what was decided
-   afterwards.
+   cent, that the charge stands for half that gap and an auction order may pay
+   less, that the limit of 45 percent was worked out before the test and for
+   paper trading, that the ranges treat positions as independent, what the
+   earlier uses of those prices worked out, and what was decided afterwards.
 
 Every other number in the post traces to an assertion in
 [tests/test_bollinger.py](tests/test_bollinger.py), to
