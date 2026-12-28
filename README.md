@@ -61,12 +61,13 @@ no row passes and none is registered yet.
 [Issue 777](https://github.com/l3a0/quantitative-trading/issues/777) charged
 fifteen more rows 5 bp a side, through `uv run python -m chan.after_costs`. On
 those exploratory, in-sample figures five still have the years a holdout test
-needs. The short side of Entry 18's gap rule ranks first. The ranking recommends
+needs at that mark. The short side of Entry 18's gap rule ranks first. The ranking recommends
 against testing it, because its trades lose money at the commissions individuals paid in the early 1990s.
 The owner dropped it on 2026-12-28.
 [docs/rule-search.md](docs/rule-search.md) records the search for a new rule that followed. It found
-none shown to reach the pass mark, which is unchanged, and proposes a different mark for one-time
-tests for the owner to rule on.
+none shown to reach that pass mark, a t of 5.200. The owner then ruled that a rule's one test on
+unread years is judged by how many such tests have run. Seven have, so the next one's mark is 2.77.
+No rule is registered for it yet.
 
 ## Status
 
