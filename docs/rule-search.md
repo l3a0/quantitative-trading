@@ -6,9 +6,12 @@ rule worth one registered test on years nobody here has read. The owner asked fo
 on 2026-12-28, after dropping the last candidate in
 [the ranking](candidate-ranking.md#the-recommendation). It was done on that day, from
 published figures alone. No price was loaded and no candidate's return was computed.
+[Issue 854](https://github.com/l3a0/quantitative-trading/issues/854) then looked up two facts
+about the closest rule, under the same limits.
 
 [tests/test_rule_search.py](../tests/test_rule_search.py) pins the arithmetic. `TestTheBar`
 holds the pass marks and `TestTheClosedEndFundRule` the closest rule's odds.
+`TestWhatTheLookUpsFound` holds what the later look-ups added.
 `TestThePerpetualRule` and `TestTheOtherCandidates` hold the rest. Every
 other figure links its source and says how it was read:
 
@@ -53,8 +56,8 @@ with the highest forecasts and shorts the fifth with the lowest. This is the reg
 version. A simpler one, the plain sort, buys the deepest discounts and shorts the highest
 premiums. Their source names nobody who pays for the edge.
 
-It has at most 14.75 unread years, or 10.75 if a study whose text could not be read ran the
-same rule.
+It has at most 14.75 unread years. A study of 2010 to 2015 appears to have tested something
+else, but its full text could not be read. If it ran this rule too, 10.75 years are left.
 
 **Table:** The chance in 100 that the closest rule passes, at a middle guess of its costs
 
@@ -66,9 +69,10 @@ same rule.
 | Plain sort, all of it | 14 | 5 | 91 | 78 |
 
 **The new mark does not make this rule a good bet by itself**, because an edge that shrank
-by a quarter would leave it between 46 and 64 chances in 100. So the next steps are to read
-that study and find out what these funds cost to trade, before paying for any data.
-[What comes next](#what-comes-next) gives the order.
+by a quarter would leave it between 46 and 64 chances in 100. Its spread turned out well under
+the 1 percent at which the search would stop, and its borrowing fee may be higher than the guess
+([what the look-ups found](#what-the-look-ups-found)). So the next step is to ask a data seller
+two questions, before paying for any data. [What comes next](#what-comes-next) gives the order.
 
 ### What a rule had to meet
 
@@ -142,8 +146,9 @@ without guessing.
 
 ### What it costs to trade
 
-The paper charges nothing, and no spread was found for 2012 or later. So the costs below
-are three guesses built on older measurements.
+The paper charges nothing. The search found no spread for 2012 or later, so the three cases
+below are guesses built on older measurements.
+[The next section](#what-the-look-ups-found) sets later figures beside them.
 
 - **Spread.** Twenty-four funds averaged
   [0.72 percent on 15 January 2003](https://hughen.com/research/NAV2005.pdf) (read), which
@@ -152,7 +157,7 @@ are three guesses built on older measurements.
   about 30 percent ([working paper](https://www.vassar.edu/sites/default/files/2021-07/economics-VCEWP69.pdf), read).
 - **Turnover.** The paper does not say whether its figure counts one side of a trade or
   buys and sells together. That doubles or halves the cost.
-- **Borrowing the short leg.** No fee was found. The 1 percent a year used here is an
+- **Borrowing the short leg.** The search found no fee. The 1 percent a year used here is an
   assumption.
 - **Commission.** Fidelity charges
   [nothing on online US stock trades](https://www.fidelity.com/trading/commissions-margin-rates)
@@ -184,33 +189,96 @@ free flatters it. With the assumed 1 percent fee it needs 11.6 years rather than
 in 100 becomes 75. With a quarter off its edge it passes 22 times in 100 borrowing for free, and
 12 with the fee.
 
+### What the look-ups found
+
+**These funds trade at a spread well under 1 percent, and borrowing them may cost more than the
+1 percent a year assumed above.** The two pull in opposite directions. At the spread and the fee
+of the average fund they cancel, so the middle case stays as the middle guess.
+
+US exchanges must publish what orders paid, stock by stock, under the SEC's Rule 605.
+[Cboe's reports](https://www.cboe.com/markets/us/equities/regulation/605/bzx) (read) give the
+average effective spread in cents, which is twice the gap between the price paid and the middle
+of the quote. They hold no share price. The figures below cover 220 funds on two of Cboe's
+exchanges, BZX and EDGX, in January and July from July 2018 to July 2026. They count orders of
+100 shares or more that asked to trade at once.
+
+**Table:** The spread paid on closed-end funds, averaged over the months of 2018 to 2026
+
+| Fund | Cents a share | Share price below which that is 1 percent |
+| --- | --- | --- |
+| The middle fund | 2.0 | 2.03 dollars |
+| The average fund | 2.8 | 2.82 dollars |
+| Dearer than nine in ten | 5.3 | 5.29 dollars |
+
+So a fund priced at 10 dollars pays 0.28 percent at the average. Two second-hand figures are also
+under 1 percent.
+
+- [A public research project](https://github.com/8W9aG/open-familyoffice/tree/83fe98a7b40b0a8ff4ff184052016a4920acae1d/registry/tickers)
+  lists a spread for each of the same 220 funds, averaging 0.24 percent. One of its pages calls
+  that half the spread, which would make it 0.48. It does not say which months it used. Its other
+  pages print results of a discount rule on the unread years, so whoever writes a registration
+  should not open them.
+- A later draft of the rule's own paper gives a median of 0.678 percent for its sample, which
+  ends in 2011. The file is no longer online.
+
+The same project copies the borrowing fees Interactive Brokers listed for 2026-12-27
+(second-hand). They average 3.6 percent a year with a median of 1.4, and 42 of the 220 funds cost
+5 percent or more. The rule shorts the funds with the lowest forecasts, and nobody has checked
+whether those are the dear ones.
+
+**Table:** The chance in 100 that the regression version passes at 2.77, by spread and borrowing fee
+
+| Spread | Fee a year | 14.75 years, full edge | 14.75 years, edge down 26 percent | 14.75 years, edge halved | 10.75 years, edge down 26 percent |
+| --- | --- | --- | --- | --- | --- |
+| 0.28 percent | 1 percent | 100 | 92 | 39 | 79 |
+| 0.48 percent | 1 percent | 100 | 83 | 22 | 66 |
+| 0.72 percent, the middle case | 1 percent | 99 | 64 | 9 | 46 |
+| 0.28 percent | 3.6 percent | 99 | 64 | 9 | 46 |
+| 0.48 percent | 3.6 percent | 96 | 45 | 3 | 30 |
+| 0.72 percent | 3.6 percent | 87 | 24 | 1 | 16 |
+
+Every row reads the turnover as one side. Five limits apply.
+
+1. The months from 2012 to June 2018 were not measured.
+2. All 220 funds still trade. Funds that closed may have cost more.
+3. Traders pick moments when the spread is narrow, and a rule that must trade at month end may
+   pay more.
+4. Funds at deep discounts cost more. Flynn's two older figures above differ by a factor of 1.77,
+   which would take 0.48 percent to 0.85.
+5. The fees are one day's list, years after most of the span a test would use.
+
 ### What argues against it
 
-1. **Its costs are unknown for the years it would be tested on**, and the table above shows
-   that they decide the result.
+1. **Its borrowing fee is unknown for the years it would be tested on**, and the tables above
+   show that costs decide the result. The spread is measured only from July 2018, on funds that
+   survived.
 2. **The regression version has the higher t at only one of five settings.** The paper varies
    how many months of history a fund needs, from 36 to 240 (table VIII). That one is 120, the
    setting quoted here.
 3. **Nobody is named as the one who pays**, which the first item of the bar asks for.
 4. **The short leg's supply and price are unknown.** Another Flynn paper says closed-end funds
    are [almost never held by the large lenders](https://www.vassar.edu/sites/default/files/2021-07/economics-VCEWP63.pdf)
-   (read), though it still found heavy short selling, and more of it at premiums.
+   (read), though it still found heavy short selling, and more of it at premiums. The one list of
+   fees found covers a single day in 2026.
 5. **The paper trades at a price nobody could act on.** It reads the month-end gap and trades
    at that same month-end price, while a fund publishes its asset value after the close. This is
    the search's reading of the method.
 6. **Its own tables disagree.** The regression version returns 17.3 percent in table VI
    and 15.8 percent at the same setting in table VIII.
 7. **It has been public since 2014**, so some of the edge has probably gone.
-8. **Another study may already cover part of the years.** Alexander and Peterson studied
+8. **Another study may still cover part of the years.** Alexander and Peterson studied
    [short selling and fund premiums over 2010 to 2015](https://ideas.repec.org/a/eee/finmar/v33y2017icp124-142.html)
-   (abstract read, text refused). If it ran this rule, 10.75 years are left, and at 2.77 and
-   the middle cost the regression version passes 93, 46 and 6 times in 100 rather than 99, 64
-   and 9.
+   (abstract read). The abstract asks what heavy short selling does to a fund's premium over the
+   next five days, which is a different test. The text sits behind
+   [the publisher's login](https://doi.org/10.1016/j.finmar.2016.08.001), so a side test of this
+   rule is still possible. In that case 10.75 years are left, and at 2.77 and the middle cost the
+   regression version passes 93, 46 and 6 times in 100 rather than 99, 64 and 9.
 9. **Different rules on the same discounts do cover the span.** Examples are
    [a long-only fund from 2012](https://fundresearch.fidelity.com/mutual-funds/summary/85520V434)
-   (second-hand) and
+   (second-hand),
    [a study of 1995 to 2023](https://jfi-aof.org/index.php/jfi/article/download/10610/11385)
-   (read). If "the same rule" were read that widely, nothing would be unread.
+   (read), and the public project above, which ran its own weekly rule through December 2026. If
+   "the same rule" were read that widely, nothing would be unread.
 10. **It holds little money.** The funds the regression version traded averaged about 307
     million dollars (table VI).
 
@@ -370,7 +438,8 @@ of the first's,
    nothing. The answer is that the owner ruled before any price was loaded, and that the
    ruling applies to every later test.
 2. **This search has already seen results on these years.** Search pages showed figures for two
-   related closed-end fund rules after 2011, before this rule was put first. That weakens the
+   related closed-end fund rules after 2011, before this rule was put first, and the later look-ups
+   saw others ([the list of what was seen](#what-this-search-cannot-say)). That weakens the
    independence the case above rests on, by an unknown amount.
 3. **Past years are not truly unseen by anyone.** Harvey, Liu and Zhu warn that
    [data everybody can already look at](https://people.duke.edu/%7Echarvey/Research/Published_Papers/P118_and_the_cross.PDF)
@@ -388,23 +457,28 @@ board.
 **The closed-end fund rule is the first of this search's rules to look at, and it is not yet
 worth a test.** The owner orders rules by unread years over the years needed. At the middle
 cost the regression version has 3.3 times the years it needs, against 2.7 for the perpetual
-gap. The perpetual gap goes first instead in either of these cases.
+gap. The perpetual gap goes first instead in any of these cases.
 
-1. The 2010 to 2015 study ran the same rule. The closed-end fund rule then has 2.4 times.
+1. The 2010 to 2015 study ran the same rule. The closed-end fund rule then has 2.4 times. Its
+   abstract describes a different test.
 2. These funds' spread is 0.9 percent or more, with the turnover read as one side and the 1
-   percent borrowing fee kept. The harsh case, at 1.3 percent, has 1.7 times.
+   percent borrowing fee kept. The harsh case, at 1.3 percent, has 1.7 times. The spreads found
+   since are lower.
+3. Borrowing costs more than about 4.6 percent a year at a spread of 0.28 percent, 3.4 at 0.48 or
+   2.0 at 0.72. The one list of fees averages 3.6, so this case is open.
 
-So the order of work is this. The first two steps are
-[issue 854](https://github.com/l3a0/quantitative-trading/issues/854).
+[Issue 854](https://github.com/l3a0/quantitative-trading/issues/854) did the two free look-ups
+that came first, and neither stops the rule. So the order of work is this.
 
-1. Read the 2010 to 2015 study, and drop those years if it ran this rule.
-2. Settle the spread these funds trade at. Stop if it is 1 percent or more, where the
-   regression version passes 38 times in 100 with a quarter off its edge. The borrowing fee
-   stays an assumption, because no seller of past fees was found.
-3. Ask CEFData for its price guide and whether closed funds are kept. Stop if they are not.
-4. The owner rules on buying and storing the data.
-5. If the owner approves the test, register one version, chosen before any price is loaded, and
-   run it once.
+1. Ask CEFData for its price guide and whether closed funds are kept. Stop if they are not. This
+   is the owner's to ask.
+2. The owner rules on buying and storing the data.
+3. If the owner approves the test, register one version, chosen before any price is loaded, and
+   run it once. The registration fixes the borrowing fee it charges, because no seller of past fees
+   was found.
+
+Reading the 2010 to 2015 study would settle its case. It takes a library login or the price of
+one article, which was not checked.
 
 **The new mark also gives more of the ranking's own rows enough unread years.** One or two of them
 rank ahead of the closed-end fund rule, and
@@ -431,10 +505,14 @@ search. If the closed-end fund rule were chosen and passed, this work would foll
    ScienceDirect, Quantpedia, CEF Connect, and several papers at NBER and CEPR. Two leads were
    left there: the overnight reversal in futures by Della Corte and co-authors, and price moves
    around changes to European stock indices.
-3. **Some results on unread years were seen in passing.** Search pages showed figures for a
-   long-only closed-end fund strategy after 2011 and a different closed-end fund rule over 2004
-   to 2026. Neither is the rule above, and neither figure was used. A registration should
-   disclose them.
+3. **Some results on unread years were seen in passing.** None is a result of the rule above,
+   and none was used. A registration should disclose them.
+   1. Search pages showed figures for a long-only closed-end fund strategy after 2011 and a
+      different closed-end fund rule over 2004 to 2026.
+   2. The later look-ups saw the public project's results for its own discount rule through
+      December 2026, the five-day result of the 2010 to 2015 study, and a finding on municipal
+      funds in January. [The issue](https://github.com/l3a0/quantitative-trading/issues/854#issuecomment-8165414435)
+      lists them without the figures.
 4. **Unread means unread as far as this search found.** A study nobody here came across would
    shorten a span.
 5. **The odds assume the published ratio and a normal distribution.** Both flatter a rule whose
