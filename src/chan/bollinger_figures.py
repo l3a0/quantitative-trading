@@ -3,7 +3,8 @@
 ``blog/bollinger-band-lessons.md`` teaches what Entry 26 of the replication log
 found, and [issue 430](https://github.com/l3a0/quantitative-trading/issues/430)
 chose one figure for it. :func:`make_bollinger_figure` draws three panels that
-share the date axis over the 1,480 rows ``bollinger.m`` trades.
+share the date axis over the 1,480 rows ``bollinger.m`` trades. The post's chart
+of the later test is :mod:`chan.bollinger_later`'s.
 
 1. The price spread's 20-day z-score, with lines at −1, 0 and 1. A long enters
    below −1 and a short above 1, and each exits when the z-score crosses 0.
