@@ -6,7 +6,10 @@ numbers: the variant count N, the hurdle t* that Bonferroni sets at that N, a
 t converted from a Sharpe ratio and its span, and the product of a Sharpe
 ratio and the root of a span's length that decides whether a holdout test
 could reach t*. This file is the authority for those. The method they follow
-was posted on issue 774 before any row was filled in.
+was posted on issue 774 before any row was filled in. The owner's ruling of
+2026-12-28 on issue 852 judges a rule's one test on unread years by the number of
+such tests run, so ``UNREAD_TESTS_RUN`` names each one and ``NEXT_TEST`` is the count
+the next is judged at.
 
 Each input below is copied from the assertion that pins it, and the comment
 beside it names that assertion. The price of copying is that a re-pin there
@@ -27,6 +30,7 @@ from __future__ import annotations
 import math
 import sys
 from datetime import date, timedelta
+from pathlib import Path
 from statistics import NormalDist
 
 import numpy as np
@@ -149,6 +153,68 @@ def t_from_sharpe(sharpe: float, days: int) -> float:
 
 N = sum(REPO_VARIANTS.values()) + SIBLING_VARIANTS
 N_NARROW = sum(REPO_VARIANTS.values()) - ENTRY_34_SCANS + SIBLING_NARROW
+
+
+#: Every one-time test on unread years that has run, as the document's table names
+#: them, with where each was written down first. The document says what a test needs
+#: to count and why others were left out.
+UNREAD_TESTS_RUN = {
+    "Example 7.6": "issue 329",
+    "Example 7.7": "issue 336",
+    "Entry 49": "issue 526",
+    "Entry 51": "issue 607",
+    "Sibling, selling puts": "prereg_vol_premium.md",
+    "Sibling, selling put credit spreads": "prereg_put_credit_spread.md",
+    "`chan_bollinger`": "l3a0/ithildin-runtime issue 922",
+}
+
+#: The count the next such test is judged at, itself included.
+NEXT_TEST = len(UNREAD_TESTS_RUN) + 1
+
+DOCUMENT = (Path(__file__).parents[1] / "docs" / "candidate-ranking.md").read_text("utf-8")
+
+
+def table(document: str, title: str) -> list[list[str]]:
+    """The cells of the table under ``title``, without its two head rows."""
+    lines = document.split(f"**Table:** {title}", 1)[1].split("\n\n", 2)[1].splitlines()
+    return [[cell.strip() for cell in line.strip("|").split("|")] for line in lines[2:]]
+
+
+class TestTheUnreadTestCount:
+    def test_the_next_test_is_the_eighth(self) -> None:
+        assert len(UNREAD_TESTS_RUN) == 7
+        assert NEXT_TEST == 8
+
+    def test_the_document_names_each_test_and_its_registration(self) -> None:
+        rows = table(DOCUMENT, "The seven tests that count")
+        assert len(rows) == len(UNREAD_TESTS_RUN)
+        for (name, *_), (test, where) in zip(rows, UNREAD_TESTS_RUN.items(), strict=True):
+            assert name.startswith(f"{test},") or name.startswith(f"{test} on ")
+            registered = next(row[1] for row in rows if row[0] == name)
+            assert f"[{where}]" in registered or f"/{where})" in registered
+
+    @pytest.mark.parametrize(
+        ("count", "mark"),
+        [
+            (7, "2.72"),
+            (NEXT_TEST, "2.77"),
+            (9, "2.80"),
+            (10, "2.84"),
+            (11, "2.87"),
+            (20, "3.05"),
+            (50, "3.32"),
+        ],
+    )
+    def test_the_mark_at_each_count(self, count: int, mark: str) -> None:
+        """Ten is the count the owner was told, and the list settles it at eight."""
+        assert f"{hurdle(count):.2f}" == mark
+        assert mark in DOCUMENT
+
+    def test_only_one_bound_of_the_seven_is_above_the_new_mark(self) -> None:
+        """The high reading of Example 7.6, before costs. ``chan_bollinger`` is a ratio."""
+        printed = (3.70, -0.11, -0.4974, 0.2670, 0.09, 0.91, -2.26, -2.51)
+        assert [t for t in printed if t > hurdle(NEXT_TEST)] == [3.70]
+        assert 0.08 * math.sqrt(14.4) < hurdle(NEXT_TEST)
 
 
 class TestTheVariantCount:
@@ -798,6 +864,58 @@ class TestTheScreen:
         monkeypatch.setattr(sys.modules[__name__], "SCREEN", losing)
         assert available(SP500) >= needed(-4.0)
         assert reaching(N, after_costs=True) == []
+
+    def test_the_rows_with_the_years_at_the_next_tests_mark(self) -> None:
+        """Every row the document lists, in the owner's order, cell by cell."""
+        rows = {row: available(sp) / needed(s, NEXT_TEST) for row, (s, _, sp) in SCREEN.items()}
+        found = sorted(
+            reaching(NEXT_TEST, True) + reaching(NEXT_TEST, False), key=rows.get, reverse=True
+        )
+        assert [row for row in found if not SCREEN[row][1]] == [
+            "31 CL reversal and momentum",
+            "41 VX against ES on roll",
+            "33 TU momentum",
+        ]
+        printed = table(DOCUMENT, "The rows of the screen with enough unread years at 2.77")
+        assert len(printed) == len(found) == 18
+        for (name, sharpe, net, had, need, ratio), row in zip(printed, found, strict=True):
+            value, after_costs_too, spans = SCREEN[row]
+            assert name.startswith(f"Entry {row.split()[0]},")
+            assert float(sharpe) == value
+            assert (net == "yes") is after_costs_too
+            assert had == f"{available(spans):.2f}"
+            assert need == f"{needed(value, NEXT_TEST):.2f}"
+            assert ratio == f"{rows[row]:.2f}"
+
+    def test_the_rows_pinned_as_a_t_at_the_next_tests_mark(self) -> None:
+        found = [
+            r
+            for r, (t, y, sp) in T_SCREEN.items()
+            if available(sp) >= needed_from_t(t, y, NEXT_TEST)
+        ]
+        assert found == ["48 low beta, second ceiling"]
+        t, measured, _ = T_SCREEN[found[0]]
+        assert needed_from_t(t, measured, NEXT_TEST) == pytest.approx(36.06, abs=0.005)
+
+    def test_the_kalman_and_gap_rules_at_the_next_tests_mark(self) -> None:
+        """The commission that leaves the short gap rule even odds, read off a straight
+        line between the 12 and 66 bp ratios ``tests/test_buy_on_gap.py`` pins."""
+        root = math.sqrt(available(EWA_EWC))
+        chance = [NORMAL.cdf(k * 1.4971 * root - hurdle(NEXT_TEST)) for k in (1, 0.5)]
+        assert chance == pytest.approx([1.00, 0.55], abs=0.005)
+        span, eighths = years(MAY_DAY, GAP_END), years(MAY_DAY, date(1997, 6, 23))
+
+        def blend(eighth: float, sixteenth: float) -> float:
+            return (eighth * eighths + sixteenth * (span - eighths)) / span
+
+        at_12, at_66 = blend(0.8953, 1.1381), blend(-1.1829, -0.9457)
+        even = hurdle(NEXT_TEST) / math.sqrt(span)
+        assert 12 + 54 * (at_12 - even) / (at_12 - at_66) == pytest.approx(21, abs=0.5)
+
+    def test_the_forward_years_table(self) -> None:
+        for _, sharpe, now, one_time in table(DOCUMENT, "Years of forward data each row needs"):
+            assert now == f"{needed(float(sharpe)):.1f}"
+            assert one_time == f"{needed(float(sharpe), NEXT_TEST):.1f}"
 
     def test_what_the_narrow_hurdle_adds(self) -> None:
         assert reaching(N_NARROW, after_costs=False) == ["31 CL reversal and momentum"]
