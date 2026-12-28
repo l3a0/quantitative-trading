@@ -61,7 +61,7 @@ from chan.paths import FIGURES_DIR
 from chan.regime_figure import ACCENT, GOOD, INK, LOST, MUTED, RULE, SURFACE
 
 #: The commit of l3a0/ithildin-runtime both files were read at.
-SOURCE_COMMIT = "c610b42599e4c1f11586b26e3388d61568d097ab"
+SOURCE_COMMIT = "bdf30964d28260e2c69c87d781adac965d311ff5"
 
 LATER_FIGURE = "bollinger_later_years.png"
 LATER_TITLE = "On later prices the band misses its pass mark, and its range holds zero"
