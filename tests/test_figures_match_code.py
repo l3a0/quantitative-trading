@@ -134,6 +134,7 @@ DRAWS: dict[str, Callable[[Path], object]] = {
     "aud_cad_johansen.png": lambda out: aud_cad_johansen_figures.make_aud_cad_figure(out=out),
     "aud_cad_rollover.png": lambda out: aud_cad_rollover_figures.make_rollover_figure(out=out),
     "bollinger_band.png": lambda out: bollinger_figures.make_bollinger_figure(out=out),
+    "bollinger_drawdown.png": lambda out: bollinger_figures.make_drawdown_figure(out=out),
     "buy_on_gap_cumulative_returns.png": lambda out: buy_on_gap_figures.make_cumulative_figure(
         out=out
     ),

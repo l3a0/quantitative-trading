@@ -613,7 +613,7 @@ Entry 14's rows 3 to 9, Entry 15's rows 3 to 14, Entry 16's rows 6 to 11,
 Entry 17's rows 10 and 11, Entry 18's rows 8 to 12, Entry 19's rows 9 to 11,
 Entry 20's rows 11 to 13, Entry 21's rows 9 to 11, Entry 22's rows 8 to 10,
 Entry 23's rows 15 to 20, Entry 24's rows 10 to 17, Entry 25's rows 5 to 7,
-Entry 26's rows 4 to 8, Entry 27's rows 15 to 18, Entry 28's rows 5 to 11,
+Entry 26's rows 4 to 10, Entry 27's rows 15 to 18, Entry 28's rows 5 to 11,
 Entry 29's rows 7 to 15, Entry 30's rows 6 to 8, Entry 31's rows 3 to 14,
 Entry 32's rows 5 to 7, Entry 33's rows 11 to 15, Entry 34's rows 10 to 12,
 Entry 35's rows 4 to 9, Entry 36's rows 7 to 14, Entry 37's rows 6 to 8,
@@ -6535,8 +6535,9 @@ script `bollinger.m` the example names. Shipped under
 location numbers are that book's, in
 [research/book-notes/algorithmic-trading.md](../research/book-notes/algorithmic-trading.md).
 
-Eight rows, all derivable from
-[tests/test_bollinger.py](../tests/test_bollinger.py).
+Ten rows, the first nine derivable from
+[tests/test_bollinger.py](../tests/test_bollinger.py) and the tenth from
+[tests/test_bollinger_kelly.py](../tests/test_bollinger_kelly.py).
 
 **Both figures `bollinger.m` prints reproduce to six digits on Chan's own
 file, and the band beats Example 3.1's linear rule on both.** Entry 21's linear
@@ -6586,7 +6587,7 @@ in a comment on the next line, and location 1559 rounds both.
 | 1 | APR | 0.178249, and "17.8 percent" | `bollinger.m`, location 1559 |
 | 2 | Sharpe ratio | 0.964673, and "0.96" | `bollinger.m`, location 1559 |
 | 3 | The band improves on the linear rule | "quite an improvement", a claim | location 1559 |
-| 4 to 8 | the divisor, the first position, the `lag` padding, the band at its edges and the trades one and two closes later | none, the book prints no such figures | n/a |
+| 4 to 10 | the divisor, the first position, the `lag` padding, the band at its edges, the trades one and two closes later, the GLD leg in whole shares and the Kelly size | none, the book prints no such figures | n/a |
 
 ### What this repo computed
 
@@ -6602,6 +6603,8 @@ in a comment on the next line, and location 1559 rounds both.
 | 6 | the run with `lag` padding 0 rather than NaN | the same returns, exactly | `TestWhatMovesNothing` |
 | 7 | the units on synthetic arrays: a z-score of exactly −1 or 1, exactly 0, NaN, and a long turning short or a short turning long in one day | enters nothing, exits nothing, holds yesterday's units, and turns in one day | `TestBandUnits` |
 | 8 | rows 1 and 2 with each close's share counts traded at the next close, and at the close after that, instead of at that close, an exploratory check on the timing | One close later 0.187184 and 1.015744, moved by +0.008935 and +0.051071, with a paired t-statistic of 0.22 on the mean daily return difference, against a null of no difference and treating days as independent. Two closes later 0.091706 and 0.564122, with a paired t-statistic of −1.65. | `TestTradedLater` |
+| 9 | rows 1 and 2 with a fixed number of USO shares in each unit and `−h` times that many GLD shares, rounded to whole shares every day, an exploratory check on the rounding | 1 share 0.303890 and 1.166332, 10 shares 0.185074 and 0.988697, 38 shares 0.179456 and 0.970705, 100 shares 0.178020 and 0.963912, 1,000 shares 0.178250 and 0.964729 | `TestInWholeShares` |
+| 10 | `mean(ret) / var(ret)`, the Kelly leverage with no risk-free rate, and the band run at fractions of it, with the position reset to that multiple of capital every day, an exploratory check on the size | 5.1186, with a standard error of 2.1895. Full Kelly grows at 0.587218 a year with a drawdown of −0.811420, and half at 0.417511 with −0.505683 | `tests/test_bollinger_kelly.py` |
 
 ### The verdicts
 
@@ -6617,6 +6620,8 @@ in a comment on the next line, and location 1559 rounds both.
 | 6 | none | none, not a replication | Neither mirror holds `lag.m`. A NaN pad makes the first row's return NaN. A zero pad divides by a price of 0, so the first row's profit is NaN over zero gross dollars, and either NaN is set to 0. |
 | 7 | none | none, not a replication | No kept row of the real data has a z-score of exactly −1, 0 or 1, which `TestTheFigures::test_no_kept_row_sits_exactly_on_a_band` holds, so only synthetic arrays reach the edges of the band. |
 | 8 | none | none, not a replication | The book prints no such figure, and `bollinger.m` trades at the close it reads. Two delays were tried. One close later, the mean daily return moves by less than chance would at the usual bar of a t-statistic of about 2, so the sample neither shows nor rules out a cost of the same-close trade. At a 5 percent level and 80 percent power, 1,480 days detect a change of about 0.09 a year in the mean daily return, about half the band's own mean. Two closes later, the fall is not distinguishable from chance either. The Sharpe ratio's change is not tested separately. A day is not the few minutes a live order needs, which the file's daily closes cannot measure. |
+| 9 | none | none, not a replication | The book prints no such figure. Five sizes were tried, so the row says how much rounding moves the figures and not which size is best. At 38 USO shares and above, the APR moves by less than 0.0013 and the Sharpe ratio by less than 0.0061. At one share, GLD rounds to zero on 685 of the 1,146 days a unit is held, so that run is mostly USO with no hedge. |
+| 10 | none | none, not a replication | Example 3.2 sizes nothing by Kelly. The size is computed from the days it is then run on, before costs, so the growth and the drawdowns are in-sample. The mean alone leaves a 95 percent range of 0.8272 to 9.4099, treating days as independent, so the file does not pin the size. |
 
 ### What the entry concludes
 
@@ -6664,8 +6669,9 @@ above is in-sample.
 Nothing checks this entry against the suite, for the reason Entry 1 states. A
 change to any assertion named above moves this entry in the same commit, and
 [blog/bollinger-band-lessons.md](../blog/bollinger-band-lessons.md) moves with
-it, since that post quotes most of these figures. So does its one figure,
-which `uv run python -m chan.bollinger_figures` redraws, and its two
+it, since that post quotes most of these figures. So do its two charts, the
+redraw of Figure 3.3 and each rule's drawdown, which
+`uv run python -m chan.bollinger_figures` redraws, and its two
 whiteboard sketches, one of a long turning short on 2006-08-11 and one of the
 short the run divided by n opens on 2007-05-29, which
 `uv run python -m chan.bollinger_whiteboard` redraws through the same

@@ -383,8 +383,11 @@ where they were first built. The other forty-five were built here.
     improvement the book claims. Unlike item 21, the run depends on the
     moving deviation's divisor: n in place of the script's n − 1 gives
     0.183306 and 0.984872. Traded one close later, the band's mean daily
-    return moves by too little to tell from chance. Every figure is
-    exploratory.
+    return moves by too little to tell from chance. Rounding the GLD leg to
+    whole shares hardly moves either figure once a unit holds 38 USO shares
+    or more. The band's Kelly leverage, with no
+    risk-free rate, is 5.12, and the uncertainty in its mean return alone
+    gives a 95 percent range from 0.8 to 9.4. Every figure is exploratory.
 27. The spot and roll returns of *Algorithmic Trading*'s Example 5.3, on
     Chan's own strips of BR, corn, CL, HG and TU. Eight of Table 5.1's ten
     cells reproduce, and HG's and TU's spot returns do not: HG's 0.050567
@@ -1057,8 +1060,11 @@ It pins both figures `bollinger.m` prints at six decimals and again at eight,
 the book's rounding beside them, and the claim that the band improves on the
 linear rule. It also pins the run with the deviation divided by n, which moves
 both figures here, and the runs that trade each decision one and two closes
-later. It holds the band's edges on synthetic arrays, since no
-real day sits exactly on one. The blog post about it is the exception, and
+later and the run with the GLD leg in whole shares. It holds the band's edges
+on synthetic arrays, since no real day sits exactly on one.
+[tests/test_bollinger_kelly.py](tests/test_bollinger_kelly.py) pins the band's
+Kelly size and the runs at fractions of it, which
+[src/chan/bollinger_kelly.py](src/chan/bollinger_kelly.py) computes. The blog post about it is the exception, and
 what it says that nothing here asserts is listed below.
 
 [tests/test_kelly_allocation.py](tests/test_kelly_allocation.py) does it for
@@ -5358,6 +5364,10 @@ post's Lesson 5 and draws five lessons from Entry 26 of the replication log.
    GLD leg is still resized every day.
 5. An exact reproduction checks the arithmetic and not the edge.
 
+Lesson 4 also reruns the band with its GLD leg in whole shares. A section after
+the lessons sizes the unit with the Kelly criterion, from
+[src/chan/bollinger_kelly.py](src/chan/bollinger_kelly.py).
+
 Five groups of what it says are not pinned here.
 
 1. Chan's words, cited by Kindle page in the post and traced here by Kindle
@@ -5393,8 +5403,9 @@ Five groups of what it says are not pinned here.
    record counts, rest on no committed data.
 3. Arithmetic no test asserts: that a z-score such as 0.99 moves beyond 1
    once multiplied by 1.0260, and that the factor cancels from the linear
-   rule's return, which the Example 3.1 post shows. The factor itself is pinned
-   on every day, and the post's equation and the two fractions in the paragraph
+   rule's return, which the Example 3.1 post shows, and that a loss of
+   10 percent then a gain of 10 percent end at 99 percent of the start. The
+   factor itself is pinned on every day, and the post's equation and the two fractions in the paragraph
    before it are read from the post.
 4. The book's Figure 3.3, which the post's figure redraws from the script's
    `plot` call and which nothing compares with the book's own. The alt text's
@@ -5415,7 +5426,9 @@ book figure of 10.9 percent against its script's 10.8, the file's 1,500 days
 and the hedge ratio's 334 days below zero, to
 [tests/test_series.py](tests/test_series.py) for the file's 67 ETFs, to
 [tests/test_bollinger_figures.py](tests/test_bollinger_figures.py) for the
-figure's own numbers, or to
+charts' own numbers, to
+[tests/test_bollinger_kelly.py](tests/test_bollinger_kelly.py) for the Kelly
+section's, or to
 [tests/test_bollinger_whiteboard.py](tests/test_bollinger_whiteboard.py) for
 the whiteboard sketches'. Seven had no pin before it.
 [tests/test_bollinger.py](tests/test_bollinger.py) now pins the first six, and
@@ -5449,7 +5462,7 @@ seventh.
    opposite orders, so they still differ by less than 1e-13.
 6. That the hedge ratio changes on all 1,479 steps between the 1,480 days, so a
    held unit's GLD leg is resized every day.
-7. The figure's own lines and labels.
+7. The two charts' own lines and labels.
 
 `TestThePostQuotesThePins` in
 [tests/test_bollinger.py](tests/test_bollinger.py) reads one copy of each
@@ -5464,23 +5477,27 @@ comment, that comment's APR as 10.8 percent, and the book's about 10.9 percent
 and about 0.59 are not read, and
 [tests/test_price_spread.py](tests/test_price_spread.py) holds them.
 
-Its one figure is drawn from the committed file by
+Its two charts are drawn from the committed file by
 [src/chan/bollinger_figures.py](src/chan/bollinger_figures.py), which reads it
 through the same `read_sources` and `example_three_two` as
-`python -m chan.bollinger`, scale-break guard included. It draws three panels
-on one date axis, for Lessons 1 to 4.
+`python -m chan.bollinger`, scale-break guard included. The first draws three
+panels on one date axis, for Lessons 1 to 4.
 
 1. The 20-day z-score, with the band's lines at −1, 0 and 1.
 2. The units held, −1, 0 or 1.
 3. The band's cumulative return, the book's Figure 3.3, beside the linear
    rule's, with the band divided by n dashed as a diagnostic.
 
+The second draws each rule's drawdown on every day for Lesson 2, with a dot at
+each trough and a bar under each rule's longest spell below a high. The one
+command redraws both.
+
 ```bash
 uv run python -m chan.bollinger_figures
 ```
 
 [tests/test_bollinger_figures.py](tests/test_bollinger_figures.py) holds what
-it draws rather than its bytes, for the reason given above for the regime map.
+each draws rather than its bytes, for the reason given above for the regime map.
 
 The post also carries two looping whiteboard sketches, drawn by
 [src/chan/bollinger_whiteboard.py](src/chan/bollinger_whiteboard.py) on the

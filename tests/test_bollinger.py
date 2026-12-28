@@ -2,7 +2,7 @@
 
 This file is the single authority for every number any prose surface quotes
 about Example 3.2, with three exceptions, all in
-``blog/bollinger-band-lessons.md``. Its figure's labels are held by
+``blog/bollinger-band-lessons.md``. Its two charts' labels are held by
 ``tests/test_bollinger_figures.py``, its two whiteboard sketches' labels by
 ``tests/test_bollinger_whiteboard.py``, and what the post says about the file
 itself, its 67 ETFs, by ``tests/test_series.py``. The post also quotes Example
@@ -57,10 +57,12 @@ from chan.bollinger import (
     band_units,
     bollinger_band,
     example_three_two,
+    in_whole_shares,
     main,
     run,
     traded_later,
 )
+from chan.khandani_lo import TRADING_DAYS
 from chan.matlab_helpers import (
     calculate_max_dd,
     drawdown_path,
@@ -72,6 +74,9 @@ from chan.price_spread import (
     LOOKBACK,
     SCRIPT_PRICE_SPREAD,
     SOURCE_FILE,
+    X_SYMBOL,
+    Y_SYMBOL,
+    daily_returns,
     read_sources,
     zscore,
 )
@@ -509,6 +514,62 @@ class TestTradedLater:
             traded_later(result.bollinger, closes=0)
 
 
+class TestInWholeShares:
+    """The band with GLD rounded to whole shares, an exploratory check on the rounding.
+
+    Five sizes of unit were tried on the sample the rule was already run on, before costs, so
+    the check says how much rounding moves the figures and not which size is best.
+    """
+
+    @pytest.mark.parametrize(
+        ("y_shares", "apr", "sharpe"),
+        [
+            (1, "0.303890", "1.166332"),
+            (10, "0.185074", "0.988697"),
+            (38, "0.179456", "0.970705"),
+            (100, "0.178020", "0.963912"),
+            (1000, "0.178250", "0.964729"),
+        ],
+    )
+    def test_the_figures_at_each_size(
+        self, result: ExampleThreeTwo, y_shares: int, apr: str, sharpe: str
+    ) -> None:
+        rounded = in_whole_shares(result.bollinger, y_shares)
+        assert (f"{rounded.apr:f}", f"{rounded.sharpe:f}") == (apr, sharpe), SPEC
+
+    def test_every_leg_is_whole_and_within_half_a_share(self, result: ExampleThreeTwo) -> None:
+        band = result.bollinger
+        shares = in_whole_shares(band, 38).positions / band.signal.prices
+        np.testing.assert_allclose(shares, np.round(shares), atol=1e-9)
+        exact = 38 * band.positions / band.signal.prices
+        np.testing.assert_allclose(shares[:, 1], exact[:, 1], atol=1e-9)
+        gap = np.abs(shares[:, 0] - exact[:, 0]).max()
+        assert 0.4 < gap <= 0.5 + 1e-9
+
+    def test_one_share_holds_no_gld_on_685_of_the_1146_held_days(
+        self, result: ExampleThreeTwo
+    ) -> None:
+        band = result.bollinger
+        held = band.units != 0
+        no_gld = in_whole_shares(band, 1).positions[:, 0] == 0
+        assert (int((held & no_gld).sum()), int(held.sum())) == (685, 1146), SPEC
+        np.testing.assert_array_equal(held & no_gld, held & (np.abs(band.signal.hedge) < 0.5))
+
+    @pytest.mark.parametrize("y_shares", [0, -1, 1.5])
+    def test_a_size_that_is_not_whole_or_is_below_one_is_refused(
+        self, result: ExampleThreeTwo, y_shares: float
+    ) -> None:
+        with pytest.raises(ValueError, match="whole number"):
+            in_whole_shares(result.bollinger, y_shares)
+
+    def test_a_run_with_no_hedge_ratio_is_refused(self, sources) -> None:
+        _, closes = sources
+        x, y = closes[X_SYMBOL].to_numpy(dtype=float), closes[Y_SYMBOL].to_numpy(dtype=float)
+        run_, _ = bollinger_band(price_spread.ratio(closes.index, x, y))
+        with pytest.raises(ValueError, match="hedge ratio"):
+            in_whole_shares(run_, 38)
+
+
 class TestWhatMovesNothing:
     def test_lag_padding_with_0_or_nan_gives_the_same_returns(self, sources, result) -> None:
         """Neither mirror holds ``lag.m``. A NaN pad makes the first row's return NaN, and
@@ -809,16 +870,125 @@ class TestThePostQuotesThePins:
             f"{days[first_return - 1].date()}, earn nothing"
         ) in self.text
 
-    def test_the_size_the_cap_bounds(self, result: ExampleThreeTwo) -> None:
-        band, linear = result.bollinger, result.linear
-
-        def peak(run) -> float:
-            return float(np.nanmax(np.abs(run.positions).sum(axis=1)))
-
+    def test_the_formulas_for_the_apr_and_the_sharpe_ratio(self, result: ExampleThreeTwo) -> None:
+        band = result.bollinger
+        daily, year = band.daily, TRADING_DAYS
+        days = len(daily)
+        growth = float(np.prod(1 + daily))
+        mean, deviation = float(daily.mean()), float(daily.std(ddof=1))
+        # The two equations as the post writes them, against what the run computes.
+        assert growth ** (year / days) - 1 == pytest.approx(band.apr, abs=1e-12), SPEC
+        assert np.sqrt(year) * mean / deviation == pytest.approx(band.sharpe, abs=1e-12), SPEC
+        assert f"`N` is the number of days, {days:,} on Chan’s file" in self.text
+        assert f"The script takes a year as {year} trading days." in self.text
+        assert f"(1 + r_t) \\right)^{{{year}/N}} - 1" in self.text
+        assert f"\\text{{Sharpe}} &= \\sqrt{{{year}}} \\cdot \\frac{{\\bar{{r}}}}{{s}}" in self.text
+        assert "s &= \\sqrt{\\frac{1}{N-1} \\sum_{t=1}^{N} (r_t - \\bar{r})^2}" in self.text
         assert (
-            f"On Chan’s file the z-score reaches {np.nanmax(np.abs(result.zscore)):.2f} in size, "
-            f"and the linear rule’s gross position peaks at \\${peak(linear):.0f} against the "
-            f"band’s \\${peak(band):.0f}, for a unit of one USO share."
+            f"\\$1 grows to \\${growth:.4f} over the {days:,} days, which is about "
+            f"{days / year:.2f} years. Raising {growth:.4f} to the power `{year}/{days}` and "
+            f"subtracting 1 gives {band.apr:.3f}, the {band.apr:.1%}".replace("%", " percent.")
+        ) in self.text
+        assert (
+            f"the daily returns average {mean * 100:.4f} percent, and their standard deviation is "
+            f"{deviation * 100:.4f} percent. The first divided by the second is "
+            f"{mean / deviation:.4f}, and multiplying by `√{year}`, about "
+            f"{np.sqrt(year):.2f}, gives {band.sharpe:.2f}."
+        ) in self.text
+
+    def test_the_square_root_of_a_year(self, result: ExampleThreeTwo) -> None:
+        daily, year = result.bollinger.daily, TRADING_DAYS
+        yearly, deviation = year * daily.mean(), np.sqrt(year) * daily.std(ddof=1)
+        assert yearly / deviation == pytest.approx(result.bollinger.sharpe, abs=1e-12), SPEC
+        assert f"### Why the Sharpe ratio multiplies by `√{year}`\n" in self.text
+        assert f"\\text{{yearly return}} &= {year} \\cdot \\bar{{r}}" in self.text
+        assert f"&= \\sqrt{{{year} \\cdot s^2}} \\\\\n&= \\sqrt{{{year}}} \\cdot s\n" in self.text
+        assert (
+            f"leaves `{year}/√{year}` in front of `r̄/s`, and that fraction equals `√{year}`."
+        ) in self.text
+        assert (
+            f"the yearly return is {year} times the daily average, or {yearly * 100:.2f} percent, "
+            f"and the yearly standard deviation is `√{year}` times the daily one, or "
+            f"{deviation * 100:.2f} percent. Their ratio is the same {yearly / deviation:.2f}."
+        ) in self.text
+
+    def test_lesson_4_s_whole_shares(self, result: ExampleThreeTwo) -> None:
+        band = result.bollinger
+        day = band.signal.days.get_loc("2008-05-21")
+        hedge = band.signal.hedge[day]
+        x, y = band.signal.prices[day]
+        assert f"On {band.signal.days[day].date()} it was {hedge:.4f}. An account" in self.text
+        one, some = round(hedge), round(38 * hedge)
+        assert (
+            f"the GLD leg rounds from {hedge:.2f} shares to {one}, which is off by "
+            f"{abs(one / hedge - 1) * 100:.0f} percent."
+        ) in self.text
+        assert (
+            f"it rounds from {38 * hedge:.2f} shares to {some}, which is off by "
+            f"{abs(some / (38 * hedge) - 1) * 100:.1f} percent. That bundle’s gross value was "
+            f"\\${38 * y + some * x:,.0f}"
+        ) in self.text
+        rows = [("Not rounded", band)]
+        rows += [(f"{size:,}", in_whole_shares(band, size)) for size in (1000, 100, 38, 10, 1)]
+        table = " \\\\\n".join(
+            f"\\text{{{label}}} & {run_.apr * 100:.1f}\\% & {run_.sharpe:.2f}"
+            for label, run_ in rows
+        )
+        assert f"\\hline\n{table}\n\\end{{array}}" in self.text
+        held = band.units != 0
+        no_gld = in_whole_shares(band, 1).positions[:, 0] == 0
+        assert (
+            f"that happens on {int((held & no_gld).sum())} of the {int(held.sum()):,} days the "
+            "band holds a unit."
+        ) in self.text
+
+    def test_a_turn_to_the_other_side(self, result: ExampleThreeTwo) -> None:
+        band = result.bollinger
+        units, days = band.units, band.signal.days
+        turns = np.flatnonzero(np.abs(np.diff(units)) == 2) + 1
+        day = turns[0]
+        # The sketch draws the sixteen days from 2006-07-27 and rings the twelfth.
+        assert day - days.get_loc("2006-07-27") == 11
+        assert (units[day - 1], units[day]) == (1, -1)
+        uso = 100
+        before, after = (round(uso * band.signal.hedge[i]) for i in (day - 1, day))
+        assert (
+            f"On {days[day].date()}, the day the sketch above rings, the band turned from long to "
+            f"short. With a unit of {uso} USO shares, it held {uso} USO long and {before} GLD "
+            f"short after the close before. It wanted {uso} USO short and {after} GLD long, so "
+            "the orders were:"
+        ) in self.text
+        assert (
+            f"- **USO:** sell {2 * uso} shares. The first {uso} close the long, and the next "
+            f"{uso} open a short,"
+        ) in self.text
+        assert (
+            f"- **GLD:** buy {before + after} shares. The first {before} close the short, and the "
+            f"next {after} open a long."
+        ) in self.text
+        assert f"Chan’s file has {len(turns)} such turns in {len(units):,} days." in self.text
+
+    def test_the_size_the_cap_bounds(self, result: ExampleThreeTwo) -> None:
+        band = result.bollinger
+        assert set(np.unique(band.units)) == {-1.0, 0.0, 1.0}
+        assert "The band only ever holds −1, 0 or 1 unit." in self.text
+        day = band.signal.days.get_loc("2008-05-21")
+        z, milder = result.zscore.copy(), -1.5
+        assert band.units[day] == 1
+        # The same day at a milder z-score still past the entry holds the same unit.
+        z[day] = milder
+        with np.errstate(invalid="ignore"):
+            units = band_units(
+                z < -ENTRY_ZSCORE, z > -EXIT_ZSCORE, z > ENTRY_ZSCORE, z < EXIT_ZSCORE
+            )
+        assert units[day] == band.units[day]
+        size = f"{abs(result.zscore[day]):.2f}"
+        assert result.zscore[day] < 0
+        assert (
+            f"On {band.signal.days[day].date()}, for example, the z-score was −{size} and the band "
+            f"held one unit. At a z-score of −{abs(milder):.2f} it would have held the same one "
+            "unit. That unit’s gross value, the dollar size of its two legs added together, was "
+            f"\\${np.abs(band.positions[day]).sum():.0f}."
         ) in self.text
 
     def test_lesson_2_s_comparison(self, result: ExampleThreeTwo) -> None:
@@ -861,15 +1031,16 @@ class TestThePostQuotesThePins:
     def test_lesson_3_s_divisor(self, result: ExampleThreeTwo, by_n: ExampleThreeTwo) -> None:
         n = LOOKBACK
         assert (
-            f"Over {n} days, the standard deviation with divisor n equals the one with divisor "
-            f"n − 1 multiplied by √({n - 1}/{n})."
+            f"Over {n} days, the standard deviation with divisor `n` equals the one with divisor "
+            f"`n − 1` multiplied by `√({n - 1}/{n})`."
         ) in self.text
         assert (
-            "so every z-score built with divisor n is the one built with n − 1 multiplied by "
-            f"√({n}/{n - 1})."
+            "so every z-score built with divisor `n` is the one built with `n − 1` multiplied by "
+            f"`√({n}/{n - 1})`."
         ) in self.text
         assert (
-            f"z^{{(n)}}_t = \\sqrt{{\\tfrac{{{n}}}{{{n - 1}}}}}\\; z^{{(n-1)}}_t "
+            f"&= \\frac{{\\sqrt{{{n}}}}}{{\\sqrt{{{n - 1}}}}}\\; z^{{(n-1)}}_t \\\\\n"
+            f" &= \\sqrt{{\\tfrac{{{n}}}{{{n - 1}}}}}\\; z^{{(n-1)}}_t "
             f"\\approx {np.sqrt(n / (n - 1)):.4f}\\, z"
         ) in self.text
 
@@ -879,7 +1050,7 @@ class TestThePostQuotesThePins:
         assert (
             f"the z-score exists on {int(np.isfinite(result.zscore).sum()):,} of the "
             f"{len(result.zscore):,} days. It sits beyond ±1 on {beyond(result.zscore)} of them "
-            f"with divisor n − 1 and on {beyond(by_n.zscore)} with divisor n."
+            f"with divisor `n − 1` and on {beyond(by_n.zscore)} with divisor `n`."
         ) in self.text
         days = result.bollinger.signal.days
         n_less_1, n = _exit_rows(result.bollinger.units), _exit_rows(by_n.bollinger.units)
@@ -887,8 +1058,9 @@ class TestThePostQuotesThePins:
         held = by_n.bollinger.units[:extra]
         entered = int(np.flatnonzero(held != held[-1])[-1]) + 1
         assert (
-            f"All {len(n_less_1)} exits with divisor n − 1 fall on the same days with divisor n, "
-            f"but the run with divisor n has a {len(n)}th, on {days[extra].date()}. It closes a "
+            f"All {len(n_less_1)} exits with divisor `n − 1` fall on the same days with "
+            f"divisor `n`, but the run with divisor `n` has a {len(n)}th, on {days[extra].date()}. "
+            f"It closes a "
             f"short entered on {days[entered].date()}"
         ) in self.text
         finite = np.isfinite(result.zscore)
@@ -898,7 +1070,7 @@ class TestThePostQuotesThePins:
         already = int((by_n.bollinger.units[only_n - 1] == side_n).sum())
         words = {12: "Twelve"}
         assert (
-            f"on {beyond(by_n.zscore)} with divisor n. {words[already]} of the {len(only_n)} "
+            f"on {beyond(by_n.zscore)} with divisor `n`. {words[already]} of the {len(only_n)} "
             "extra days fall while a unit is already held on the side they would enter, so they "
             "change nothing."
         ) in self.text
@@ -909,17 +1081,17 @@ class TestThePostQuotesThePins:
         assert not result.bollinger.units[opened].any()
         words = {9: "nine"}
         assert (
-            f"On each of the other {words[len(opened)]}, the run with divisor n opens a "
-            "position from flat while the run with divisor n − 1 stays flat that day."
+            f"On each of the other {words[len(opened)]}, the run with divisor `n` opens a "
+            "position from flat while the run with divisor `n − 1` stays flat that day."
         ) in self.text
         differ = int((result.bollinger.units != by_n.bollinger.units).sum())
         short = extra - entered
         words = {7: "seven", 8: "eight"}
         assert (
-            f"The units differ on {differ} days. On {words[short]} of them, the run with divisor n "
-            f"holds that short. On the other {words[differ - short]}, it enters a position one day "
-            f"before the run with divisor n − 1 does. Those {differ} days are enough to move both "
-            "figures."
+            f"The units differ on {differ} days. On {words[short]} of them, the run with "
+            f"divisor `n` holds that short. On the other {words[differ - short]}, it enters a "
+            f"position one day before the run with divisor `n − 1` does. Those {differ} days are "
+            "enough to move both figures."
         ) in self.text
         band, moved = result.bollinger, by_n.bollinger
         assert (
@@ -929,6 +1101,67 @@ class TestThePostQuotesThePins:
         assert (
             f"**The Sharpe ratio** becomes {moved.sharpe:.6f}, up by "
             f"{moved.sharpe - band.sharpe:.6f}. The book would print {moved.sharpe:.2f}."
+        ) in self.text
+
+    def test_lesson_3_s_factor_cancels(
+        self, result: ExampleThreeTwo, by_n: ExampleThreeTwo
+    ) -> None:
+        n, less_1, with_n = LOOKBACK, result.linear, by_n.linear
+        factor = np.sqrt(n / (n - 1))
+        # The equations as the post writes them, against what the two linear runs hold and earn.
+        assert np.allclose(less_1.units, -result.zscore, rtol=1e-12, equal_nan=True), SPEC
+        assert np.allclose(with_n.units, factor * less_1.units, rtol=1e-9, equal_nan=True), SPEC
+        prices, one_unit = less_1.signal.prices, less_1.signal.unit_dollars
+        profit = (one_unit[:-1] * (prices[1:] / prices[:-1] - 1)).sum(axis=1)
+        gross = np.abs(one_unit[:-1]).sum(axis=1)
+        for run_ in (less_1, with_n):
+            held = run_.units[:-1]
+            traded = np.isfinite(held)
+            assert traded.sum() > 1_400
+            earned = held[traded] * profit[traded] / (np.abs(held[traded]) * gross[traded])
+            assert np.allclose(run_.daily[1:][traded], earned, atol=1e-12), SPEC
+        assert np.allclose(with_n.daily, less_1.daily, atol=1e-12), SPEC
+        root = f"\\sqrt{{\\tfrac{{{n}}}{{{n - 1}}}}}"
+        assert (
+            "u^{(n)}_t &= -z^{(n)}_t \\\\\n"
+            f" &= -{root}\\; z^{{(n-1)}}_t \\\\\n"
+            f" &= {root}\\; u^{{(n-1)}}_t \\\\\n"
+            "r^{(n)}_t &= \\frac{u^{(n)}_{t-1}\\, P_t}"
+            "{\\left|u^{(n)}_{t-1}\\right| G_{t-1}} \\\\\n"
+            f" &= \\frac{{{root}\\; u^{{(n-1)}}_{{t-1}}\\, P_t}}"
+            f"{{{root}\\, \\left|u^{{(n-1)}}_{{t-1}}\\right| G_{{t-1}}}} \\\\\n"
+            " &= \\frac{u^{(n-1)}_{t-1}\\, P_t}"
+            "{\\left|u^{(n-1)}_{t-1}\\right| G_{t-1}} \\\\\n"
+            " &= r^{(n-1)}_t\n"
+        ) in self.text
+
+    def test_lesson_3_s_absolute_value(self, result: ExampleThreeTwo) -> None:
+        # The invented example, through the code that computes the return: one ETF, held short.
+        units, gross, gain = -2, 250, 5
+        prices = np.array([[gross], [gross + gain]], dtype=float)
+        loss = daily_returns(units * prices, prices)[1]
+        assert loss == pytest.approx(units * gain / (abs(units) * gross), abs=1e-15)
+        assert loss == pytest.approx(-0.02, abs=1e-15)
+        assert units * gain / (units * gross) == abs(units * gain) / (abs(units) * gross) == 0.02
+        assert (
+            f"Suppose the rule is two units short, one unit’s gross dollars are \\${gross}, and "
+            f"one unit then gains \\${gain}. The position loses \\${-units * gain} on "
+            f"\\${-units * gross}, a return of −{-loss * 100:.0f} percent. With no absolute value, "
+            f"−{-units * gain} divided by −{-units * gross} would show that loss as a gain of "
+            f"{-loss * 100:.0f} percent."
+        ) in self.text
+        # On Chan's file, the linear rule earns the sign of its units times one unit's return.
+        run_ = result.linear
+        one_unit = daily_returns(run_.signal.unit_dollars, run_.signal.prices)[1:]
+        held = run_.units[:-1]
+        traded = np.isfinite(held)
+        assert {-1, 1} == set(np.sign(held[traded]))
+        assert np.allclose(
+            run_.daily[1:][traded], np.sign(held[traded]) * one_unit[traded], atol=1e-12
+        ), SPEC
+        assert (
+            "\\frac{u_{t-1}\\, P_t}{\\left|u_{t-1}\\right| G_{t-1}} = "
+            "\\operatorname{sign}(u_{t-1})\\, \\frac{P_t}{G_{t-1}}\n"
         ) in self.text
 
     def test_lesson_3_s_averages(self, by_n: ExampleThreeTwo) -> None:
