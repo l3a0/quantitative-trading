@@ -6,7 +6,7 @@ allowed one load of the prices. So this file does three things.
 
 1. It pins each run's copied figures in full, and the others as written, with their source beside
    them, so a changed digit in the module fails here. Nothing here can check
-   :data:`chan.bollinger_later.SOURCE_COMMIT` itself.
+   :data:`chan.bollinger_later.SOURCE_COMMIT` or the price files' hashes.
 2. It reads the post and checks each figure it quotes against the module.
 3. It checks what the chart draws and what its alt text says.
 
@@ -30,6 +30,7 @@ from dataclasses import replace
 
 import numpy as np
 import pytest
+from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.colors import same_color
 
 from chan import bollinger_later as module
@@ -226,6 +227,9 @@ class TestThePostQuotesTheTest:
         assert f"at the close, and reads {DECISION_READS} days of prices each time." in TEXT
         assert f"So the first of the {DECISIONS:,} decisions falls on {FIRST_DECISION}." in TEXT
         assert (
+            f"The band had to reach a Sharpe ratio of {BAR:.2f}. A rule’s **edge** here"
+        ) in TEXT
+        assert (
             f"In simulations built from the 2006 to 2012 results, a rule with no edge reaches "
             f"{BAR:.2f} by luck {LEVEL * 100:.0f} percent of the time."
         ) in TEXT
@@ -237,6 +241,9 @@ class TestThePostQuotesTheTest:
 
     def test_the_platform_s_backtest(self) -> None:
         assert f"got a Sharpe ratio of {signed(EARLIER.sharpe)} after costs." in TEXT
+        assert (
+            f"### The figure to compare with is {signed(EARLIER.sharpe)}, not Chan’s 0.96" in TEXT
+        )
         assert _percent(EARLIER.cost_a_year) == _percent(LATER.cost_a_year) == "0.5"
         assert "they take about 0.5 percent of the position’s size a year." in TEXT
         assert "at about 0.5 percent of the position’s size a year." in TEXT
@@ -299,6 +306,7 @@ class TestThePostQuotesTheTest:
     def test_what_the_failure_says(self) -> None:
         assert round(10 * (1 - PASSES_WITH_HALF)) == 4
         assert "would fail this test about 4 times in 10" in TEXT
+        assert "**It does not prove that the band has no edge.**" in TEXT
         assert LATER.low < EARLIER.sharpe / 2 < LATER.high
         assert f"the later range still holds half of {signed(EARLIER.sharpe)}." in TEXT
         assert (
@@ -341,6 +349,8 @@ class TestThePostQuotesTheTest:
             f"size. The 90 percent range of that average runs from −{_percent(-low)} to "
             f"{_percent(high)} percent."
         ) in TEXT
+        assert DECISIONS > 2 * EARLIER_SESSIONS
+        assert "The later run is also more than twice as long, which by itself" in TEXT
         at_the_top = high / (LATER.a_year / LATER.sharpe) ** 2
         assert (
             f"It holds zero, where the Kelly size is zero too. Its top end, with daily swings of "
@@ -394,6 +404,7 @@ class TestTheChart:
                 assert (label.get_text(), label.xy) == (signed(value), (value, height))
             dot, line = lines[f"{gid}-ratio"], lines[gid]
             assert dot.get_marker() == "o" and dot.get_markersize() > 0
+            assert same_color(dot.get_markerfacecolor(), colour)
             assert line.get_linewidth() > 0 and line.get_alpha() > 0
             for artist in (dot, *(texts[f"{gid}-{n}-label"] for n in ("low", "high", "ratio"))):
                 assert same_color(artist.get_color(), colour)
@@ -405,6 +416,23 @@ class TestTheChart:
             zip(ax.get_yticks(), (t.get_text() for t in ax.get_yticklabels()), strict=True)
         )
         assert ticks == {row[4]: row[2] for row in ROWS}
+
+    def test_every_mark_and_label_shows(self, drawn) -> None:
+        """Hiding any one of them changes the picture, so none is drawn invisible."""
+        (ax,) = drawn.axes
+        canvas = FigureCanvasAgg(drawn)
+
+        def picture() -> np.ndarray:
+            canvas.draw()
+            return np.asarray(canvas.buffer_rgba()).copy()
+
+        whole = picture()
+        for artist in (*_by_gid(ax.lines).values(), *_by_gid(ax.texts).values()):
+            shown = artist.get_visible()
+            artist.set_visible(False)
+            changed = np.any(picture() != whole, axis=-1).sum()
+            artist.set_visible(shown)
+            assert changed > 50, artist.get_gid()
 
     def test_the_axis_reads_as_the_ratio_after_costs(self, drawn) -> None:
         (ax,) = drawn.axes
@@ -495,7 +523,7 @@ class TestTheChartsWords:
         assert "after trading costs, with its 90 percent range." in caption
         assert f"rebuilt each run {REDRAWS:,} times out of its own positions" in caption
 
-    def test_the_alt_text_says_what_the_chart_draws(self) -> None:
+    def test_the_alt_text_says_what_the_chart_draws(self, drawn) -> None:
         (alt,) = [p for p in self.paragraphs if p.endswith(f"/{LATER_FIGURE})")]
         for label in (row[2].replace("\n", " ") for row in ROWS):
             assert f"“{label}”" in alt
@@ -504,3 +532,6 @@ class TestTheChartsWords:
         assert f"with a dot at {signed(LATER.sharpe)}." in alt
         assert f"“the pass mark, {BAR:.2f}”" in alt
         assert f"“{module.LATER_TITLE}”" in alt
+        first, *_, last = [t.get_text() for t in drawn.axes[0].get_xticklabels()]
+        assert f"marked from {first} to {last}. A thin vertical line marks 0." in alt
+        assert EARLIER.low > 0 and "all to the right of 0." in alt
