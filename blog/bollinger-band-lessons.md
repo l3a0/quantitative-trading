@@ -14,6 +14,8 @@ The reason is the cap. The band only ever holds −1, 0 or 1 unit. The z-score d
 
 His Example 3.2 trades the GLD and USO spread with that band and reports an **APR** of 17.8 percent and a **Sharpe ratio** of 0.96, “quite an improvement from the linear mean reversal strategy” (Chan, 2013, p. 114). The APR is the compounded annual return. The Sharpe ratio divides the average daily return by its standard deviation and scales it to a year, so it measures return per unit of risk.
 
+The band later failed a test on prices from 2012 to 2026. Its Sharpe ratio after trading costs was 0.08, against a pass mark of 0.40 written down before any of those prices was loaded. That test has a section of its own after the five lessons.
+
 ### How the APR and the Sharpe ratio are computed
 
 Both figures start from the daily returns. Write `rₜ` for day `t`’s return, which is that day’s profit divided by the gross dollars held at the previous close. `N` is the number of days, 1,480 on Chan’s file, and a day with no position counts as a return of zero. The script takes a year as 252 trading days.
@@ -80,7 +82,7 @@ Chan published the script, `bollinger.m`, and the data file it reads. The reposi
 
 **Every result here is exploratory.** Chan chose the pair, the thresholds and the 20-day lookback, which he calls “near-optimal” with “the benefit of hindsight” (Chan, 2013, p. 108), and the reproduction tests them on the same days he did. It can say whether his numbers follow from his file and nothing about whether the trade pays today.
 
-The five lessons below say what the reproduction does teach, and a section after them asks how many dollars to put behind the band. The code is open source at [l3a0/quantitative-trading](https://github.com/l3a0/quantitative-trading).
+The five lessons below say what the reproduction does teach. Two sections follow them. The first tests the band on later prices, and the second asks how many dollars to put behind it. The code is open source at [l3a0/quantitative-trading](https://github.com/l3a0/quantitative-trading).
 
 ## The rule and the file
 
@@ -263,7 +265,7 @@ Position changes are also far rarer. The band’s units change on 162 days, agai
 
 The count of 162 understates how much the band trades. One unit holds `−h` shares of GLD for each share of USO, and `h` is refitted every day. So a held unit’s GLD leg is resized every day, even on a day the unit count stands still. The reproduction charges neither rule a cost for any of it.
 
-On p. 112 Chan adds that a shorter lookback and smaller thresholds bring “more round trip trades and generally higher profits”. Nothing here tests that sentence. It would take a search over lookbacks and thresholds, followed by a check of its findings on data the search had not seen.
+On p. 112 Chan adds that a shorter lookback and smaller thresholds bring “more round trip trades and generally higher profits”. Nothing here tests that sentence properly. That would take a search over lookbacks and thresholds, followed by a check of its findings on data the search had not seen. One run with a shorter lookback, in the section on later prices, lost money.
 
 ### One unit in whole shares
 
@@ -297,15 +299,77 @@ That the APR and the Sharpe ratio match to six digits says the code, the data an
 1. **Nothing shows the parameters were fixed before these days were seen.** On p. 112 Chan calls the entry threshold “a free parameter to be optimized in a training set”, and says the lookback “can be a free parameter to be optimized, or it can be set equal to the half-life of mean reversion”. The half-life is how long the spread takes, on average, to close half of its distance from its mean. On p. 114 Chan sets the thresholds at 1 and 0 without saying how they were chosen. The 20-day lookback is the one Chan says on p. 108 was set with “the benefit of hindsight”.
 2. **No cost is charged.** The band trades less often than the linear rule, but Lesson 4 shows it still resizes its GLD leg on every day it holds a unit.
 3. **The pair shows no cointegration.** A cointegration test asks whether some fixed mix of two prices is stationary, meaning it keeps returning to the same average rather than wandering off. The [post on testing a price spread](https://github.com/l3a0/quantitative-trading/blob/main/blog/price-spread-mean-reversion.md) explains how it works. The Example 3.1 post found that GLD and USO fail it on Chan’s file and that the 20-day hedge ratio changes sign. The band trades the same spread, so its profit too rests on a 20-day fit rather than on a relationship known to persist.
-4. **A confirming test needs rules fixed first.** Reproducing Chan’s figures on the days he used tests his arithmetic. A result that could confirm the edge would need thresholds and a lookback fixed in writing first, and data the rule had never seen.
+4. **A confirming test needs rules fixed first.** Reproducing Chan’s figures on the days he used tests his arithmetic. A result that could confirm the edge would need thresholds and a lookback fixed in writing first, and data the rule had never seen. The next section describes a test that had the first and lacked the second.
 
-So the result is exploratory. It shows that Chan’s figures follow from his file and his script, and that the band beats the linear rule on the sample where their shared lookback was chosen.
+So the reproduction is exploratory. It shows that Chan’s figures follow from his file and his script, and that the band beats the linear rule on the sample where their shared lookback was chosen.
+
+## The band on later prices: one test, and it failed
+
+The band was due to be the first strategy on [ithildin-runtime](https://github.com/l3a0/ithildin-runtime), the trading platform this project is building. It would have spent years in **paper trading**, which sends real decisions to an account that holds no real money. Prices for the years after Chan’s file already existed, so one test on them came first. It ran on 2026-12-28, and the band failed.
+
+### What was fixed before any price was loaded
+
+[The written rules](https://github.com/l3a0/ithildin-runtime/blob/main/research/chan_bollinger/later_years.md) went into the platform’s public repository before the test loaded any price. They fixed four things.
+
+1. **The rule.** It is Chan’s, unchanged: a 20-day hedge ratio, a 20-day z-score, entries at ±1 and exits at 0.
+2. **The prices.** They are the daily closes of GLD and USO from 2012-04-10, the day after Chan’s file ends, to 2026-09-03, and the test could load them once. The platform reads 60 days of prices for each decision, so the first of the 3,563 decisions falls on 2012-07-03.
+3. **The measure.** It is the Sharpe ratio after trading costs, with a day that holds nothing counted as zero.
+4. **The bar, or pass mark.** The band had to reach a Sharpe ratio of 0.40. In simulations built from the 2006 to 2012 results, a rule with no edge gets that far 5 percent of the time.
+
+The bar has to come first because a bar chosen afterwards can always be set just below the score. Setting it early also shows how often the test would be wrong about a rule that works. In the same simulations, a rule as good as the backtest passes 99 percent of the time, and one with half that edge passes only 60 percent.
+
+### The backtest to compare it with is not Chan’s 0.96
+
+Before the test, the platform ran the band on Chan’s own file and got a Sharpe ratio of 0.95 after costs. That is the figure to set beside the later one. It is close to Chan’s 0.96, but it comes from a run that differs in four ways.
+
+1. **It charges costs.** They are the fees expected in January 2027 and an assumed gap between the quoted price and the fill. Together they take about 0.5 percent of the position’s size a year. Chan’s script charges nothing.
+2. **It sizes every position to the same dollar amount.** Chan’s script holds one share of USO and `−h` shares of GLD, whatever they cost.
+3. **It has limits.** The platform refuses or shrinks an order that would break one. No limit changed a trade on Chan’s file. On the later prices, 28 of the 3,563 decisions were not made.
+4. **It counts 1,461 days rather than 1,480**, because it starts on the day the z-score first exists.
+
+The later test used the same rule, cost rates and measure as that backtest.
+
+### What came out
+
+The band’s Sharpe ratio on the later prices was 0.08, so it failed. Costs are not the reason, because the ratio before costs was 0.11.
+
+![A chart of two horizontal lines on one axis, the Sharpe ratio after trading costs, marked from −0.5 to 1.5. A thin vertical line marks 0. The upper line, in green, is labelled “2006 to 2012, Chan's file”. It runs from 0.33 to 1.59 with a dot at 0.95, all to the right of 0. The lower line, in red, is labelled “2012 to 2026, the one test”. It runs from −0.43 to 0.58, across 0, with a dot at 0.08. A dashed brown line labelled “the bar, 0.40” crosses the lower line alone, well to the right of its dot. The title reads “On later prices the band misses its bar, and its range holds zero”. The note opens with “Exploratory and in-sample” and says borrowing and financing are not charged.](../docs/figures/bollinger_later_years.png)
+
+*Each run’s Sharpe ratio after trading costs, with its 90 percent range. The range comes from drawing the run’s own positions at random 10,000 times, so it shows how much luck in the order and mix of positions could move the ratio.*
+
+The later range holds zero and leaves out the backtest’s 0.95. The table sets the two runs side by side, with each amount of money as a share of the position’s size.
+
+```math
+\small\begin{array}{l|r|r}
+ & \text{2006 to 2012} & \text{2012 to 2026} \\ \hline
+\text{Profit a year} & 17.9\% & 1.5\% \\
+\text{Deepest fall} & 23.0\% & 58.2\% \\
+\text{Positions} & 77 & 191 \\
+\text{Positions that won} & 46 & 92 \\
+\text{Best five, of profit} & 64\% & 480\%
+\end{array}
+```
+
+- **The deepest fall** is more than twice the backtest’s. The limit worked out beforehand for paper trading, a fall of 45 percent, would have switched the band off. The test applied no such limit.
+- **The best five positions** made 4.8 times the whole profit, so the other 186 lost money between them.
+
+### What the failure does and does not say
+
+1. **It does not prove that the band has no edge.** A rule with half the backtest’s edge would fail this test about 4 times in 10, and the range above still holds half of 0.95. The smallest edge the test finds 4 times in 5 is a Sharpe ratio of 0.62. So the failure says that no edge of about that size showed up.
+2. **It is not a test on unseen data.** The platform had 23 earlier reads of prices from those years on record. Eight of its settings came from them, such as the size of a position and its limits. One of the 23 had worked out this pair’s z-scores, though none had run a strategy on USO, or on the pair, in those years. So the result counts as exploratory and in-sample. It can count against the band, and a pass could not have counted for it.
+3. **It leaves some costs out.** The fee to borrow the ETF sold short, the interest on borrowed cash and what the short sale’s proceeds earn are not charged. Each trade also fills at the close its decision read, which no live order can do. The assumed gap to the fill is too small on 2,931 of the days for GLD and 1,939 for USO, which flatters the result.
+
+The test does not say why the band failed. The platform’s earlier work on Chan’s file had already found one weak point. With the hedge ratio and the z-score both on 15 days rather than 20, the Sharpe ratio after costs falls from 0.95 to −0.20. With both on 25 days, it falls to 0.07. A result that disappears when a setting moves by five days is more likely to be an accident of its sample.
+
+### What happened next
+
+The written rules said that a failure would hold the paper trading back until a decision was made about the band. The decision came the same day. The band is retired, and another strategy will take its place on the platform. The price is starting that strategy’s research from the beginning. In return, no years of paper trading go to a rule whose later profit cannot be told from zero.
 
 ## Sizing the unit with the Kelly criterion
 
 The band says when to hold a unit and leaves open how many dollars to put behind it. Setting aside one unit’s gross value, as the opening of this post does, is a position of 1 times the capital. The **Kelly criterion** asks which multiple makes capital grow fastest over many bets.
 
-[The post on the Kelly leverage on SPY](https://github.com/l3a0/quantitative-trading/blob/main/blog/kelly-leverage-on-spy.md) derives the rule from Chan’s first book. Here it is applied to the band’s daily returns on Chan’s file, with no risk-free rate, as in the Sharpe ratio above. Chan does not do this in Example 3.2. The figures are exploratory like the rest, and they do not say what size to trade.
+[The post on the Kelly leverage on SPY](https://github.com/l3a0/quantitative-trading/blob/main/blog/kelly-leverage-on-spy.md) derives the rule from Chan’s first book. Here it is applied to the band’s daily returns on Chan’s file, with no risk-free rate, as in the Sharpe ratio above. Chan does not do this in Example 3.2. The figures are exploratory like the rest. They rest on the average return of 2006 to 2012, which the later prices did not repeat. So this section shows how the rule works and does not say what size to trade.
 
 ### The Kelly size is a ceiling
 
@@ -408,7 +472,7 @@ One way to choose is by the drawdown. Set the deepest fall that would be bearabl
 - **A fall of 30 percent** allowed 0.27 of Kelly, or 1.4 times the bankroll.
 - **A fall of 50 percent** allowed 0.49 of Kelly, or 2.5 times the bankroll.
 
-These limits fit one history, the same days the size was computed from. The same days in another order would have a different deepest fall. So a limit that held here can be broken later, even if future days resemble these.
+These limits fit one history, the same days the size was computed from. The same days in another order would have a different deepest fall. So a limit that held here can be broken later, even if future days resemble these. On the platform’s runs, the deepest fall went from 23.0 percent of the position’s size on these years to 58.2 percent on the later ones.
 
 ### Why the fraction should be smaller still
 
@@ -422,30 +486,34 @@ Three more things point the same way.
 2. No cost is charged for trading or borrowing.
 3. A future drawdown can be deeper than the deepest one in a backtest.
 
+The later prices then gave a size below even that low end. The band’s average on them, 1.5 percent of the position’s size a year after costs, gives a Kelly size of about 0.4 times the bankroll by the same formula. The 90 percent range of that average runs from −7.8 to 11.2 percent, so it holds zero, and an average of zero gives a Kelly size of zero. The range of 0.8 to 9.4 allowed for luck within Chan’s years. It could not allow for later years that pay less.
+
 ## What this replication cannot say
 
 Five questions are beyond it.
 
-1. **Whether the reversion is real.** The band trades the same spread as Example 3.1, and nothing here separates a real short-term reversion between gold and oil from a pattern that refitting the hedge ratio every day on the last 20 days creates by itself.
-2. **What costs would take.** Nothing here charges any, or measures how much the GLD leg is resized while a unit is held.
-3. **Whether 1, 0 and 20 were fair choices.** The 20-day lookback was set with hindsight on this sample, and the book does not say how the thresholds were chosen. Nothing here tries any of the three on other data.
+1. **Whether the reversion is real.** The band trades the same spread as Example 3.1, and nothing here separates a real short-term reversion between gold and oil from a pattern that refitting the hedge ratio every day on the last 20 days creates by itself. The later test found too little profit to tell from zero, which does not settle the question either.
+2. **What costs would take.** The reproduction charges none, and does not measure how much the GLD leg is resized while a unit is held. The platform’s runs put fees and an assumed gap to the fill at about 0.5 percent of the position’s size a year. No fill has measured that gap, and borrowing and financing are not in it.
+3. **Whether 1, 0 and 20 were fair choices.** The 20-day lookback was set with hindsight on this sample, and the book does not say how the thresholds were chosen. The later test ran these three values and no others, so it cannot say whether another choice would have done better. On Chan’s own file, a lookback of 15 or 25 days left the platform’s run with little or no profit, while moving either threshold by 0.25 changed its Sharpe ratio by less than 0.2.
 4. **What the timing costs a live order.** The backtest decides on a close and trades at it. A live order would decide a few minutes before the close, and measuring that gap needs prices from within the day, which the file does not hold.
 5. **Whether the file’s closes are the prices an order at the close would get.** An order to trade at the close goes to the closing auction of the exchange that lists the ETF (Chan, 2013, pp. 32–33). All 1,500 of the file’s GLD closes equal Yahoo Finance’s close for the same day to the cent, in a copy downloaded on 2026-08-27, and Yahoo does not say which close it reports. USO was not checked. A consolidated close is the last trade on any exchange or other venue (Chan, 2013, pp. 32–33). Chan writes that the closes in his chapter on stocks and ETFs, whose Example 4.2 reads SPY from this same file, are “all consolidated opens and closes” (Chan, 2013, pp. 136–138). So the file’s closes are probably consolidated too. The match with Yahoo cannot settle which close Yahoo reports, because the two kinds of close agree on every day that no trade elsewhere sets the last price. On most days a consolidated close is probably the auction’s own price, because the auction’s trade is normally the last one the consolidated record counts, though nothing here measures it. On the days a small trade elsewhere sets a different last price, Chan warns that a mean-reversion backtest looks better than it would trade (Chan, 2013, pp. 32–33). The listing exchange also changed during the sample, so a check has to follow each ETF from one exchange’s auction to another’s. GLD moved from the NYSE to NYSE Arca on December 13, 2007, and USO from the American Stock Exchange to NYSE Arca on November 25, 2008, as their [2020](https://www.sec.gov/Archives/edgar/data/1222333/000119312520301561/d74464d10k.htm) and [2008](https://www.sec.gov/Archives/edgar/data/0001327068/000114420409011688/v140550_10k.htm) annual reports say. Counting the days the two prices differ needs each listing exchange’s own closing price for every day, which Chan says Bloomberg carries (Chan, 2013, p. 33), or trade records that mark each exchange’s closing trade.
 
 ## What this means for a trader
 
-One habit for each lesson.
+One habit for each lesson, and one for the test after them.
 
 1. **Check the script before the prose.** Here the two agree to every digit the book prints, which is worth knowing before arguing with the result.
 2. **Compare two rules on one spread.** When the spread, the lookback and the code are shared, a difference in the figures belongs to the rule. A drawdown is worth comparing beside the two figures the book prints.
 3. **Find every place a z-score meets a fixed threshold.** A rule that compares a z-score with a fixed threshold can trade on different days when the divisor of its standard deviation changes, so a transcription into another language has to use the helper its script called.
 4. **Count what a position change hides.** A unit held unchanged can still trade one of its legs every day, so a count of changed units is the least the rule trades, not all of it.
 5. **Treat an exact reproduction as a check on arithmetic.** Whether the band pays needs costs, thresholds and a lookback fixed in writing before the test, and data the rule has not seen.
+6. **Write the bar down before the test, then keep to the answer.** Here the bar was 0.40, the band scored 0.08, and it was retired rather than traded on paper for years.
 
 ## References
 
 1. Chan, E. P. (2013). *Algorithmic Trading: Winning Strategies and Their Rationale*. Wiley. Example 3.2 and the common pitfalls of backtesting, with pages 24, 32 to 33, 104, 108, 112, 114 and 136 to 138 cited. The page numbers are the Kindle edition’s, which differ from the print edition’s.
 2. López de Prado, M. (2018). *Advances in Financial Machine Learning*. Wiley. Section 11.2, which defines look-ahead bias and lists the seven sins of quantitative investing from Luo, Y., et al. (2014), “Seven Sins of Quantitative Investing”, Deutsche Bank.
 3. `bollinger.m` and `fillMissingData.m`, at commit `e4bc46f` of [ericnberwick/EpchanPreview](https://github.com/ericnberwick/EpchanPreview), a public copy of Chan’s code.
+4. The later test, in [ithildin-runtime](https://github.com/l3a0/ithildin-runtime): its [written rules](https://github.com/l3a0/ithildin-runtime/blob/main/research/chan_bollinger/later_years.md), its [figures](https://github.com/l3a0/ithildin-runtime/blob/main/research/chan_bollinger/later_figures.json), and the [research log](https://github.com/l3a0/ithildin-runtime/blob/main/docs/research-log.md), whose Entry 1 holds the backtest after costs and Entry 2 the test. The saved run stays private, because it holds a data vendor’s prices.
 
-*Not investment advice. Code: [the band](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger.py), [its Kelly size](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger_kelly.py), [the spread it trades](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/price_spread.py), [the charts](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger_figures.py) and [the whiteboard sketches](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger_whiteboard.py), with the checks behind [the band’s numbers](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger.py), [the Kelly figures](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger_kelly.py), [what the charts draw](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger_figures.py) and [what the sketches draw](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger_whiteboard.py), [the book notes](https://github.com/l3a0/quantitative-trading/blob/main/research/book-notes/algorithmic-trading.md) that record every sentence quoted from Chan with its location, and the [replication log](https://github.com/l3a0/quantitative-trading/blob/main/docs/replication-log.md#entry-26-bollinger-bands-on-gld-and-uso-chans-algorithmic-trading) that sets each of Chan’s figures beside the one reproduced here.*
+*Not investment advice. Code: [the band](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger.py), [its Kelly size](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger_kelly.py), [the later test’s figures and chart](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger_later.py), [the spread it trades](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/price_spread.py), [the charts](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger_figures.py) and [the whiteboard sketches](https://github.com/l3a0/quantitative-trading/blob/main/src/chan/bollinger_whiteboard.py), with the checks behind [the band’s numbers](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger.py), [the Kelly figures](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger_kelly.py), [the later test’s figures](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger_later.py), [what the charts draw](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger_figures.py) and [what the sketches draw](https://github.com/l3a0/quantitative-trading/blob/main/tests/test_bollinger_whiteboard.py), [the book notes](https://github.com/l3a0/quantitative-trading/blob/main/research/book-notes/algorithmic-trading.md) that record every sentence quoted from Chan with its location, and the [replication log](https://github.com/l3a0/quantitative-trading/blob/main/docs/replication-log.md#entry-26-bollinger-bands-on-gld-and-uso-chans-algorithmic-trading) that sets each of Chan’s figures beside the one reproduced here.*

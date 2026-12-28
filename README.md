@@ -388,6 +388,9 @@ where they were first built. The other forty-five were built here.
     or more. The band's Kelly leverage, with no
     risk-free rate, is 5.12, and the uncertainty in its mean return alone
     gives a 95 percent range from 0.8 to 9.4. Every figure is exploratory.
+    The band later failed one test on 2012 to 2026 prices, run in
+    [ithildin-runtime](https://github.com/l3a0/ithildin-runtime) rather than
+    here, with a Sharpe ratio after costs of 0.08 against a bar of 0.40.
 27. The spot and roll returns of *Algorithmic Trading*'s Example 5.3, on
     Chan's own strips of BR, corn, CL, HG and TU. Eight of Table 5.1's ten
     cells reproduce, and HG's and TU's spot returns do not: HG's 0.050567
@@ -1064,8 +1067,11 @@ later and the run with the GLD leg in whole shares. It holds the band's edges
 on synthetic arrays, since no real day sits exactly on one.
 [tests/test_bollinger_kelly.py](tests/test_bollinger_kelly.py) pins the band's
 Kelly size and the runs at fractions of it, which
-[src/chan/bollinger_kelly.py](src/chan/bollinger_kelly.py) computes. The blog post about it is the exception, and
-what it says that nothing here asserts is listed below.
+[src/chan/bollinger_kelly.py](src/chan/bollinger_kelly.py) computes.
+[tests/test_bollinger_later.py](tests/test_bollinger_later.py) holds the
+band's one test on later years, copied from the sibling repository that ran it,
+so it checks the copy and cannot check the run. The blog post about it is the
+exception, and what it says that nothing here asserts is listed below.
 
 [tests/test_kelly_allocation.py](tests/test_kelly_allocation.py) does it for
 the leverage examples. It pins Example 8.1's figures to the dollar and each
@@ -5364,11 +5370,17 @@ post's Lesson 5 and draws five lessons from Entry 26 of the replication log.
    GLD leg is still resized every day.
 5. An exact reproduction checks the arithmetic and not the edge.
 
-Lesson 4 also reruns the band with its GLD leg in whole shares. A section after
-the lessons sizes the unit with the Kelly criterion, from
+Lesson 4 also reruns the band with its GLD leg in whole shares. Two sections
+follow the lessons. The first reports the band's one test on prices from
+2012-04-10 to 2026-09-03, which the trading platform in
+[ithildin-runtime](https://github.com/l3a0/ithildin-runtime) ran on 2026-12-28.
+The band's Sharpe ratio after costs was 0.08 against a bar of 0.40, so it
+failed. The result is exploratory and in-sample, because 23 earlier reads of
+those years were on record, so it can count against the band and never for it.
+The second sizes the unit with the Kelly criterion, from
 [src/chan/bollinger_kelly.py](src/chan/bollinger_kelly.py).
 
-Five groups of what it says are not pinned here.
+Six groups of what it says are not pinned here.
 
 1. Chan's words, cited by Kindle page in the post and traced here by Kindle
    location in *Algorithmic Trading* through [its committed notes](research/book-notes/algorithmic-trading.md).
@@ -5418,6 +5430,15 @@ Five groups of what it says are not pinned here.
    description gives, such as the dots falling to just above 0 and then far
    below −1.
 5. Its references, cited rather than computed.
+6. The later test itself.
+   [src/chan/bollinger_later.py](src/chan/bollinger_later.py) copies the
+   sibling's committed summary figures and names the commit they came from.
+   [tests/test_bollinger_later.py](tests/test_bollinger_later.py) holds the post
+   to that copy, and nothing here can work a figure out again, because the
+   saved run is private and the rules allowed one load of the prices. What the
+   post says about how the test ran, such as the day it ran, that its rules
+   came before the prices, how the platform sizes and refuses an order, and
+   what was decided afterwards, rests on the sibling's documents.
 
 Every other number in the post traces to an assertion in
 [tests/test_bollinger.py](tests/test_bollinger.py), to
@@ -5428,9 +5449,11 @@ and the hedge ratio's 334 days below zero, to
 [tests/test_bollinger_figures.py](tests/test_bollinger_figures.py) for the
 charts' own numbers, to
 [tests/test_bollinger_kelly.py](tests/test_bollinger_kelly.py) for the Kelly
-section's, or to
+section's, to
+[tests/test_bollinger_later.py](tests/test_bollinger_later.py) for the copy of
+the later test's, or to
 [tests/test_bollinger_whiteboard.py](tests/test_bollinger_whiteboard.py) for
-the whiteboard sketches'. Seven had no pin before it.
+the whiteboard sketches'. Seven of the reproduction's own had no pin before it.
 [tests/test_bollinger.py](tests/test_bollinger.py) now pins the first six, and
 [tests/test_bollinger_figures.py](tests/test_bollinger_figures.py) pins the
 seventh.
@@ -5462,7 +5485,7 @@ seventh.
    opposite orders, so they still differ by less than 1e-13.
 6. That the hedge ratio changes on all 1,479 steps between the 1,480 days, so a
    held unit's GLD leg is resized every day.
-7. The two charts' own lines and labels.
+7. The own lines and labels of the two charts drawn from Chan's file.
 
 `TestThePostQuotesThePins` in
 [tests/test_bollinger.py](tests/test_bollinger.py) reads one copy of each
@@ -5477,7 +5500,7 @@ comment, that comment's APR as 10.8 percent, and the book's about 10.9 percent
 and about 0.59 are not read, and
 [tests/test_price_spread.py](tests/test_price_spread.py) holds them.
 
-Its two charts are drawn from the committed file by
+It carries three charts. Two are drawn from the committed file by
 [src/chan/bollinger_figures.py](src/chan/bollinger_figures.py), which reads it
 through the same `read_sources` and `example_three_two` as
 `python -m chan.bollinger`, scale-break guard included. The first draws three
@@ -5498,6 +5521,18 @@ uv run python -m chan.bollinger_figures
 
 [tests/test_bollinger_figures.py](tests/test_bollinger_figures.py) holds what
 each draws rather than its bytes, for the reason given above for the regime map.
+
+The third, `bollinger_later_years.png`, draws the platform's backtest and its
+later test as two lines, each run's Sharpe ratio after costs with its 90 percent
+range, and the bar across the later one.
+[src/chan/bollinger_later.py](src/chan/bollinger_later.py) draws it from the
+copied figures and reads no price, and
+[tests/test_bollinger_later.py](tests/test_bollinger_later.py) holds what it
+draws.
+
+```bash
+uv run python -m chan.bollinger_later
+```
 
 The post also carries two looping whiteboard sketches, drawn by
 [src/chan/bollinger_whiteboard.py](src/chan/bollinger_whiteboard.py) on the

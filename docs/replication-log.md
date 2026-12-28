@@ -6666,10 +6666,35 @@ Location 1559 sets the thresholds without saying how they were chosen, and the
 lookback is the one Entry 21 records Chan tuned on this sample. Every figure
 above is in-sample.
 
+### The band's one test on later years, run elsewhere
+
+The trading platform in
+[ithildin-runtime](https://github.com/l3a0/ithildin-runtime) ran this band once
+on GLD and USO from 2012-04-10 to 2026-09-03, on 2026-12-28, under rules merged
+before it loaded those prices. Its Sharpe ratio after trading costs was 0.08,
+against a bar of 0.40, so it failed and the band was retired there.
+
+The result is exploratory and in-sample. 23 earlier reads of those years were
+on record, so the test can count against the band and never for it. It is not a
+row of this entry, because nothing here can work it out again. The saved run
+holds a vendor's prices and stays private, and the rules allowed one load.
+[src/chan/bollinger_later.py](../src/chan/bollinger_later.py) copies the
+published figures with the commit they came from,
+[tests/test_bollinger_later.py](../tests/test_bollinger_later.py) holds the copy
+and the post's quotes of it, and
+[Entry 2 of the platform's research log](https://github.com/l3a0/ithildin-runtime/blob/main/docs/research-log.md#entry-2-the-one-test-of-chan_bollinger-on-2012-to-2026)
+carries the result.
+
+The ratio to set beside 0.08 is the platform's own 0.95 on Chan's file, not row
+2's 0.964673. That run charges costs, sizes each position to one dollar amount,
+has limits that can refuse an order, and counts 1,461 days rather than 1,480.
+
+### What moves with this entry
+
 Nothing checks this entry against the suite, for the reason Entry 1 states. A
 change to any assertion named above moves this entry in the same commit, and
 [blog/bollinger-band-lessons.md](../blog/bollinger-band-lessons.md) moves with
-it, since that post quotes most of these figures. So do its two charts, the
+it, since that post quotes most of these figures. So do two of its charts, the
 redraw of Figure 3.3 and each rule's drawdown, which
 `uv run python -m chan.bollinger_figures` redraws, and its two
 whiteboard sketches, one of a long turning short on 2006-08-11 and one of the
