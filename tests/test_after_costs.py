@@ -7,6 +7,7 @@ vintage. What is tested here is the charge itself.
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from chan import after_costs
@@ -51,7 +52,45 @@ class TestTheCharge:
         row = Charged(
             daily=np.array([np.nan, 0.01, -0.004]), traded=np.array([0.0, 1.0, 1.0]), ddof=0
         )
-        assert row.after == pytest.approx(after_costs.sharpe([0.0095, -0.0045], ddof=0))
+        # 252 ** 0.5 * 0.0025 / 0.007, worked by hand from 0.0095 and -0.0045
+        assert row.after == pytest.approx(5.669467, abs=5e-7)
+        assert row.break_even == pytest.approx(0.003)
+        sample = Charged(daily=row.daily, traded=row.traded, ddof=1)
+        assert sample.after == pytest.approx(4.008919, abs=5e-7)
+
+    def test_half_a_tick_is_paid_twice_on_each_stock_held(self) -> None:
+        """25 dollars at a step of an eighth: two sides of 0.0625 / 25, over 10 slots."""
+        row = after_costs.half_a_tick(
+            np.array([[-1.0, 0.0], [0.0, 0.0]]),
+            np.array([[25.0, 50.0], [25.0, 50.0]]),
+            np.array([0.01, 0.0]),
+            tick=1 / 8,
+            slots=10,
+        )
+        assert after_costs.ONE_WAY_COST * row.traded == pytest.approx([0.0005, 0])
+
+    def test_an_idle_day_earns_and_pays_nothing(self) -> None:
+        row = Charged(daily=np.array([0.01, -0.004]), traded=np.array([1.0, 1.0]), ddof=0)
+        full = after_costs.with_idle_days(row, 4)
+        assert full.daily.tolist() == [0.01, -0.004, 0, 0]
+        assert full.traded.tolist() == [1, 1, 0, 0]
+        assert full.ddof == 0
+
+    def test_vx_rolls_each_month_and_es_each_quarter(self) -> None:
+        days = pd.DatetimeIndex(["2011-01-31", "2011-02-01", "2011-02-28", "2011-03-01"])
+        assert after_costs.vx_es_rolls(days).tolist() == [
+            [False, False],
+            [True, False],
+            [False, False],
+            [True, True],
+        ]
+
+    def test_a_position_held_as_the_window_opens_is_paid_for(self) -> None:
+        weights = np.array([[0.5, -0.5], [0.5, -0.5], [-0.5, 0.5]])
+        traded = after_costs.weight_change(weights)
+        assert traded.tolist() == [1, 0, 2]
+        assert after_costs.opened_in_window(weights, traded, 1).tolist() == [1, 2]
+        assert traded.tolist() == [1, 0, 2]
 
     @pytest.mark.parametrize(
         ("traded", "message"),
@@ -69,6 +108,9 @@ class TestTheCharge:
 def test_the_report_labels_every_row_exploratory(capsys: pytest.CaptureFixture[str]) -> None:
     row = Charged(daily=np.array([0.01, -0.002, 0.004]), traded=np.array([1.0, 0.0, 2.0]))
     after_costs.report({"a row": row})
+    shown = ((row.before, 6), (row.after, 4), (1.0, 4))
     out = capsys.readouterr().out
-    assert "before and after 5 bp a side" in out and "40.00 bp" in out
+    assert "before and after 5 bp a side" in out
+    printed = next(line for line in out.splitlines() if "a row" in line).split()
+    assert printed == ["a", "row", "3", *(f"{x:.{n}f}" for x, n in shown), "40.00", "bp"]
     assert "Exploratory." in out

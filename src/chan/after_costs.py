@@ -12,9 +12,9 @@ the gross dollars the entry's own daily return divides by. Four points fix
 what that leaves open.
 
 1. **The first entry is charged.** The day before the first row holds nothing,
-   so opening the first position costs its whole weight. Entry 28 is already in
-   its position when its test days begin, and :func:`vx_against_es` charges that
-   position as opened on the first of them.
+   so opening the first position costs its whole weight. Entries 28, 34 and 35
+   already hold a position when their windows begin, and
+   :func:`opened_in_window` charges it as opened on the first day.
 2. **A position is resized every day.** A change in weight is what an account
    held at a constant gross would trade. ``w[t−1]`` is yesterday's target rather
    than what it drifted to.
@@ -128,10 +128,13 @@ def gross_weights(positions: ArrayLike) -> Array:
     return np.divide(dollars, gross, out=np.zeros_like(dollars), where=gross > 0)
 
 
-def weight_change(weights: Array) -> Array:
-    """``Σ|w[t] − w[t−1]|``, with the row before the first holding nothing."""
+def weight_change(weights: Array, charge: Array | float = 1.0) -> Array:
+    """``Σ|w[t] − w[t−1]|``, with the row before the first holding nothing.
+
+    ``charge`` weights each cell's change, for a cost that differs by price.
+    """
     flat = np.zeros((1, weights.shape[1]))
-    return np.abs(np.diff(weights, axis=0, prepend=flat)).sum(axis=1)
+    return (np.abs(np.diff(weights, axis=0, prepend=flat)) * charge).sum(axis=1)
 
 
 def round_trips(positions: ArrayLike, slots: int) -> Array:
@@ -139,11 +142,15 @@ def round_trips(positions: ArrayLike, slots: int) -> Array:
     return 2 * np.abs(np.asarray(positions, dtype=float)).sum(axis=1) / slots
 
 
-def kalman_pair(closes: pd.DataFrame, *, closes_late: int = 0) -> Charged:
+def kalman_pair(
+    closes: pd.DataFrame, *, closes_late: int = 0, tick: float | None = None
+) -> Charged:
     """Entry 32, the Kalman filter's hedge on EWA and EWC.
 
     ``closes_late`` holds each day's shares that many closes after the close
     that set them. The entry trades at the same close it reads, which is 0.
+    ``tick`` charges half of one price step a side, on each fund's own price,
+    instead of 5 bp.
     """
     result = kalman_hedge.kalman_hedge(closes)
     prices = closes[["EWA", "EWC"]].to_numpy(dtype=float)
@@ -152,9 +159,11 @@ def kalman_pair(closes: pd.DataFrame, *, closes_late: int = 0) -> Charged:
     )
     held = np.zeros_like(shares)
     held[closes_late:] = shares[: len(shares) - closes_late]
+    weights = gross_weights(held * prices)
+    charge = 1.0 if tick is None else tick / 2 / prices / ONE_WAY_COST
     return Charged(
         daily=price_spread.daily_returns(held * prices, prices),
-        traded=weight_change(gross_weights(held * prices)),
+        traded=weight_change(weights, charge),
     )
 
 
@@ -175,6 +184,20 @@ def aud_cad(result: aud_cad_johansen.AudCad) -> Charged:
     return Charged(daily=result.test, traded=traded[result.training :])
 
 
+def opened_in_window(weights: Array, traded: Array, first: int) -> Array:
+    """``traded`` from row ``first`` on, paying there for the whole position it holds."""
+    window = traded[first:].copy()
+    window[0] = np.abs(weights[first]).sum()
+    return window
+
+
+def vx_es_rolls(days: pd.DatetimeIndex) -> NDArray[np.bool_]:
+    """Which of VX and ES rolls on each day, by :func:`vx_against_es`'s calendar."""
+    month = days.month.to_numpy()
+    turns = np.concatenate([[False], month[1:] != month[:-1]])
+    return np.column_stack([turns, turns & np.isin(month, ES_ROLL_MONTHS)])
+
+
 def vx_against_es(legs: pd.DataFrame, *, rolls: bool = True) -> Charged:
     """Entry 28, VX against ES, over the days it tests.
 
@@ -191,13 +214,9 @@ def vx_against_es(legs: pd.DataFrame, *, rolls: bool = True) -> Charged:
     weights = gross_weights(contracts * rows[[vx_es.VX, vx_es.ES]].to_numpy(dtype=float))
     traded = weight_change(weights)
     if rolls:
-        month = rows.index.month.to_numpy()
-        turns = np.concatenate([[False], month[1:] != month[:-1]])
-        quarter = turns & np.isin(month, ES_ROLL_MONTHS)
-        traded = traded + 2 * (np.abs(weights) * np.column_stack([turns, quarter])).sum(axis=1)
+        traded = traded + 2 * (np.abs(weights) * vx_es_rolls(rows.index)).sum(axis=1)
     first = len(rows) - len(trade.daily)
-    traded[first] = np.abs(weights[first]).sum()
-    return Charged(daily=trade.daily, traded=traded[first:])
+    return Charged(daily=trade.daily, traded=opened_in_window(weights, traded, first))
 
 
 def tu_on_the_roll(strip: Strip, *, rolls: bool = True) -> Charged:
@@ -223,10 +242,12 @@ def calendar_spread(run: calendar_spread_reversion.CalendarSpreadRun) -> Charged
 
     The entries' return is the mean of the two legs', so each leg weighs a half.
     """
-    traded = pd.Series(weight_change(run.positions.to_numpy(dtype=float) / 2), run.positions.index)
+    weights = run.positions.to_numpy(dtype=float) / 2
+    first = run.positions.index.get_loc(run.returns.index[0])
+    traded = opened_in_window(weights, weight_change(weights), first)
     return Charged(
         daily=run.returns.to_numpy(dtype=float),
-        traded=traded.loc[run.returns.index].to_numpy(),
+        traded=pd.Series(traded, run.positions.index[first:]).loc[run.returns.index].to_numpy(),
     )
 
 
@@ -240,18 +261,30 @@ def gap_side(side: buy_on_gap.Side) -> Charged:
     return Charged(daily=side.daily, traded=round_trips(side.positions, buy_on_gap.TOP_N))
 
 
-def gap_side_on_a_tick(side: buy_on_gap.Side, opens: pd.DataFrame, tick: float) -> Charged:
-    """Entry 18, one side, paying half of one price step a side instead of 5 bp.
+def half_a_tick(
+    positions: Array, prices: Array, daily: Array, *, tick: float, slots: int, ddof: int = 1
+) -> Charged:
+    """An open-to-close rule paying half of one price step a side instead of 5 bp.
 
     US shares moved in eighths of a dollar until June 1997 and in sixteenths
     until January 2001. Half a step is half the narrowest spread a stock could
-    then quote, taken on each stock's own open. ``.after`` reads the result.
+    then quote, taken on each stock's own price. ``.after`` reads the result.
     """
-    price = opens.to_numpy(dtype=float)
-    held = side.positions != 0
-    half = np.divide(tick / 2, price, out=np.zeros_like(price), where=held)
-    traded = 2 * (half / ONE_WAY_COST).sum(axis=1) / buy_on_gap.TOP_N
-    return Charged(daily=side.daily, traded=traded)
+    held = positions != 0
+    half = np.divide(tick / 2, prices, out=np.zeros_like(prices), where=held)
+    return Charged(daily=daily, traded=2 * (half / ONE_WAY_COST).sum(axis=1) / slots, ddof=ddof)
+
+
+def gap_side_on_a_tick(side: buy_on_gap.Side, opens: pd.DataFrame, tick: float) -> Charged:
+    """Entry 18, one side, at :func:`half_a_tick`."""
+    prices = opens.to_numpy(dtype=float)
+    return half_a_tick(side.positions, prices, side.daily, tick=tick, slots=buy_on_gap.TOP_N)
+
+
+def drift_on_a_tick(run: pead.Drift, opens: pd.DataFrame, tick: float) -> Charged:
+    """Entry 12, or one run of Entry 46, at :func:`half_a_tick`. ``opens`` holds its stocks."""
+    prices = opens.loc[run.days].to_numpy(dtype=float)
+    return half_a_tick(run.positions, prices, run.daily, tick=tick, slots=pead.DENOMINATOR, ddof=0)
 
 
 def gap_under_vix(side: buy_on_gap.Side, kept: vix_filter.Filtered) -> Charged:

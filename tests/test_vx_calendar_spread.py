@@ -131,7 +131,7 @@ class TestAfterCosts:
     def test_the_sharpe_ratio_at_5_bp_a_side(self, result) -> None:
         row = after_costs.calendar_spread(result.rows["B3"])
         assert row.before == pytest.approx(1.457009, abs=5e-7)
-        assert row.after == pytest.approx(1.1366, abs=5e-5)
+        assert row.after == pytest.approx(1.1352, abs=5e-5)
 
 
 class TestTheSpecification:

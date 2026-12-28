@@ -149,6 +149,12 @@ class TestAfterCosts:
         assert row.before == pytest.approx(before, abs=5e-7)
         assert row.after == pytest.approx(after, abs=5e-5)
 
+    @pytest.mark.parametrize(("tick", "after"), [(1 / 8, -1.6230), (1 / 16, 0.0195)])
+    def test_run_b1_at_half_an_old_price_step_a_side(self, sources, runs, tick, after) -> None:
+        opens = sources.opens[sources.universe("CAL")]
+        row = after_costs.drift_on_a_tick(runs["B1"], opens, tick)
+        assert row.after == pytest.approx(after, abs=5e-5)
+
 
 class TestR1:
     def test_a_filing_before_the_open_flags_that_day(self) -> None:

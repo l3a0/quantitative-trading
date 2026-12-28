@@ -135,6 +135,12 @@ class TestAfterCosts:
         assert row.after_at(0.00059) == pytest.approx(1.3346, abs=5e-5), SPEC
         assert row.after_at(0.0010) == pytest.approx(0.5673, abs=5e-5), SPEC
 
+    @pytest.mark.parametrize(("tick", "after"), [(1 / 8, -3.9884), (1 / 16, -0.4602)])
+    def test_at_half_an_old_price_step_a_side(self, closes, tick, after) -> None:
+        """What it keeps on this span if it paid the steps of 1996 to 2001."""
+        row = after_costs.kalman_pair(closes, tick=tick)
+        assert row.after == pytest.approx(after, abs=5e-5), SPEC
+
     def test_the_filters_settings_are_in_dollars(self, closes) -> None:
         """Its two variances are fixed numbers, so the same returns at a lower price
         level make a different rule. A vendor's dividend adjustment moves that level."""

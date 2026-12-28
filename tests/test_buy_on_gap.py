@@ -105,6 +105,8 @@ from chan.series import WindowCrossesScaleBreak, refuse_window_crossing_a_break,
 from chan.vintage import VintageUnavailable
 from tests.support.committed_vintages import LIFTED_SOURCES
 
+TICKER_CHECKS = REPO_ROOT / "research" / "filings" / "earnings" / "tickers.csv"
+
 SPEC = (
     "inputdataohlcdaily_stocks_20120424/ Open, High, Low and Close over 1,500 days, "
     "90-row spread with book two's smartstd, 20-row average, entry at 1 spread, "
@@ -183,6 +185,30 @@ class TestAfterCosts:
         }, SPEC
         assert net.nlargest(10).sum() / net.sum() == pytest.approx(0.530, abs=5e-4), SPEC
         assert (short.trades, short.days_held) == (725, 338), SPEC
+
+    def test_the_short_side_by_year_at_half_an_eighth(self, sources, short) -> None:
+        """The two weakest years turn to losses, and ten days earn 92 percent."""
+        row = after_costs.gap_side_on_a_tick(short, sources[1]["Open"], 1 / 8)
+        net = pd.Series(row.daily - after_costs.ONE_WAY_COST * row.traded, index=short.days)
+        by_year = net.groupby(net.index.year).agg(after_costs.sharpe).round(2)
+        assert by_year[by_year < 0].to_dict() == {2009: -0.62, 2012: -0.57}, SPEC
+        assert net.nlargest(10).sum() / net.sum() == pytest.approx(0.918, abs=5e-4), SPEC
+
+    def test_the_short_side_trades_the_vendor_check_did_not_match(self, sources, short) -> None:
+        """Entry 46 checked each of Chan's tickers against Alpha Vantage's daily bars
+        over 2011 to 2012. Leaving out the stocks that failed flatters the rule."""
+        checks = pd.read_csv(TICKER_CHECKS, index_col="ticker")
+        opens, closes = sources[1]["Open"], sources[1]["Close"]
+        row = checks.loc[opens.columns]
+        passed = (row.archive_check == "pass").to_numpy()
+        renamed = passed & (row.archive_ticker != row.index).to_numpy()
+        held = short.positions != 0
+        assert (held[:, ~passed].sum(), held[:, ~passed].any(axis=0).sum()) == (72, 35)
+        assert held[:, renamed].sum() == 73
+        kept = np.where(passed, short.positions, 0)
+        moves = np.nan_to_num(closes.to_numpy(float) / opens.to_numpy(float) - 1)
+        net = (kept * moves - 2 * after_costs.ONE_WAY_COST * np.abs(kept)).sum(axis=1) / TOP_N
+        assert after_costs.sharpe(net) == pytest.approx(1.7805, abs=5e-5), SPEC
 
     def test_the_short_side_without_the_2008_ban_on_shorting(self, short) -> None:
         """From 2008-09-19 to 2008-10-08 the SEC barred shorting financial stocks."""
