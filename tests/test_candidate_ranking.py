@@ -372,8 +372,8 @@ AUD_CAD = ((date(1983, 12, 12), date(2007, 7, 20)),)
 #: established. The ranking used 1967, from a forum post, until 2026-12-28.
 SP500 = ((date(1957, 3, 4), date(1999, 11, 23)),)
 SP500_FROM_1967 = ((date(1967, 1, 3), date(1999, 11, 23)),)
-#: The same years from June 1992, when a library's guide to CRSP says its opening
-#: prices resume after a gap from 1962.
+#: The same years from June 1992, when CRSP's own guide says its opening prices
+#: resume after a gap from June 1962.
 SP500_OPENS = ((date(1992, 6, 15), date(1999, 11, 23)),)
 #: And from January 1990, when the VIX's history starts.
 SP500_VIX = ((date(1990, 1, 2), date(1999, 11, 23)),)
@@ -381,6 +381,8 @@ SP500_VIX = ((date(1990, 1, 2), date(1999, 11, 23)),)
 #: studies of early price reversals on the NYSE lie inside.
 GAP_END = SP500[0][1]
 MAY_DAY = date(1975, 5, 1)
+#: The first day of the one example of an early open a Norgate employee has posted.
+NORGATE_EXAMPLE = date(1985, 1, 31)
 YEARS_OF_STUDIES = years(date(1982, 1, 1), date(1989, 12, 31))
 #: And outside Bernard and Thomas's drift sample, 1974 to 1986, which is a different
 #: rule on the same effect.
@@ -638,41 +640,34 @@ class TestTheScreen:
         assert years(back_to, GAP_END) >= need > years(month_later, GAP_END)
 
     @pytest.mark.parametrize(
-        ("row", "eighth", "sixteenth", "blended", "chance", "without_studies"),
+        ("row", "eighth", "sixteenth", "from_1975", "from_1985"),
         [
-            ("short, both sides", 0.8524, 1.3341, 0.90, 0.23, 0.07),
-            ("short, entry only", 1.2446, 1.4778, 1.27, 0.86, 0.50),
-            ("buy, both sides", 0.6357, 1.1049, 0.68, 0.03, 0.01),
-            ("buy, entry only", 0.9984, 1.2226, 1.02, 0.44, 0.16),
+            ("short, no commission", 1.3341, 1.5643, 0.94, 0.53),
+            ("short, 8 bp", 1.0440, 1.2831, 0.54, 0.15),
+            ("short, 9 bp", 1.0070, 1.2471, 0.46, 0.12),
+            ("short, 12 bp", 0.8953, 1.1381, 0.26, 0.05),
+            ("short, 66 bp", -1.1829, -0.9457, 0.00, 0.00),
+            ("buy, no commission", 1.1049, 1.3260, 0.65, 0.21),
+            ("buy, 12 bp", 0.5875, 0.8217, 0.01, 0.00),
         ],
     )
-    def test_the_gap_rules_at_the_costs_of_their_own_years(
-        self, row, eighth, sixteenth, blended, chance, without_studies
+    def test_the_gap_rules_with_an_exit_at_the_closing_print(
+        self, row, eighth, sixteenth, from_1975, from_1985
     ) -> None:
-        """From May 1975, when fixed commissions ended. Each step's ratio counts by its
-        years, as if volatility never moved. "Entry only" pays 5 bp at the close."""
-        span = years(MAY_DAY, GAP_END)
-        eighths = years(MAY_DAY, date(1997, 6, 23))
-        ratio = (eighth * eighths + sixteenth * (span - eighths)) / span
-        assert ratio == pytest.approx(blended, abs=0.005)
-        assert NORMAL.cdf(ratio * math.sqrt(span) - hurdle(N)) == pytest.approx(chance, abs=0.005)
-        short = span - YEARS_OF_STUDIES
-        ratio = (eighth * (eighths - YEARS_OF_STUDIES) + sixteenth * (span - eighths)) / short
-        odds = NORMAL.cdf(ratio * math.sqrt(short) - hurdle(N))
-        assert odds == pytest.approx(without_studies, abs=0.005)
-
-    def test_when_the_short_gap_rule_has_even_odds_at_the_costs_of_its_years(self) -> None:
-        """With the exit at 5 bp, opens from May 1983 are enough and from June are
-        not. With the exit paying the step, May 1975 is already too late."""
-
-        def t_at_the_end(start: date, eighth: float, sixteenth: float) -> float:
+        """Opens from May 1975 and from 1985-01-31, the date of Norgate's example, with
+        the ratios ``tests/test_buy_on_gap.py`` pins at each commission."""
+        for start, chance in ((MAY_DAY, from_1975), (NORGATE_EXAMPLE, from_1985)):
             span, eighths = years(start, GAP_END), years(start, date(1997, 6, 23))
-            return (eighth * eighths + sixteenth * (span - eighths)) / math.sqrt(span)
+            ratio = (eighth * eighths + sixteenth * (span - eighths)) / span
+            odds = NORMAL.cdf(ratio * math.sqrt(span) - hurdle(N))
+            assert odds == pytest.approx(chance, abs=0.005)
 
-        may, june = date(1983, 5, 1), date(1983, 6, 1)
-        assert t_at_the_end(may, 1.2446, 1.4778) >= hurdle(N)
-        assert t_at_the_end(june, 1.2446, 1.4778) < hurdle(N)
-        assert t_at_the_end(MAY_DAY, 0.8524, 1.3341) < hurdle(N)
+    def test_the_short_gap_rule_at_5_bp_with_opens_from_1985(self) -> None:
+        """If the ratio held exactly, and if half of it did."""
+        span = years(NORGATE_EXAMPLE, GAP_END)
+        assert span == pytest.approx(14.81, abs=0.005)
+        odds = [NORMAL.cdf(k * 1.6175 * math.sqrt(span) - hurdle(N)) for k in (1, 0.5)]
+        assert odds == pytest.approx([0.85, 0.02], abs=0.005)
 
     def test_the_years_the_gap_rules_have_after_fixed_commissions(self) -> None:
         span = years(MAY_DAY, GAP_END)

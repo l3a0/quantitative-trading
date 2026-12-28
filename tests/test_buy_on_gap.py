@@ -237,6 +237,38 @@ class TestAfterCosts:
         row = after_costs.gap_side_on_a_tick(side, opens, tick, after_costs.ONE_WAY_COST)
         assert row.after == pytest.approx(exit_at_5_bp, abs=5e-5), SPEC
 
+    @pytest.mark.parametrize(
+        ("name", "commission", "eighth", "sixteenth"),
+        [
+            ("short", 0.0, 1.3341, 1.5643),
+            ("short", 0.0008, 1.0440, 1.2831),
+            ("short", 0.0009, 1.0070, 1.2471),
+            ("short", 0.0012, 0.8953, 1.1381),
+            ("short", 0.0066, -1.1829, -0.9457),
+            ("long", 0.0, 1.1049, 1.3260),
+            ("long", 0.0012, 0.5875, 0.8217),
+        ],
+    )
+    def test_with_an_exit_at_the_closing_print_and_a_commission(
+        self, sources, request, name, commission, eighth, sixteenth
+    ) -> None:
+        """The entry pays half a step, the exit pays no spread, and both pay ``commission``."""
+        side, opens = request.getfixturevalue(name), sources[1]["Open"]
+        fees = commission * after_costs.gap_side(side).traded
+        for tick, expected in ((1 / 8, eighth), (1 / 16, sixteenth)):
+            row = after_costs.gap_side_on_a_tick(side, opens, tick, 0.0)
+            net = row.daily - after_costs.ONE_WAY_COST * row.traded - fees
+            assert after_costs.sharpe(net) == pytest.approx(expected, abs=5e-5), SPEC
+
+    def test_the_commission_that_takes_all_of_the_short_side_through_the_eighths(
+        self, sources, short
+    ) -> None:
+        """35 bp a side, with the exit at the closing print."""
+        row = after_costs.gap_side_on_a_tick(short, sources[1]["Open"], 1 / 8, 0.0)
+        net = row.daily - after_costs.ONE_WAY_COST * row.traded
+        fees = after_costs.gap_side(short).traded
+        assert net.sum() / fees.sum() == pytest.approx(0.0035, abs=5e-5), SPEC
+
 
 class TestTheSpecification:
     def test_the_rule_is_bog_m(self) -> None:
