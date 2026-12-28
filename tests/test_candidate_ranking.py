@@ -271,7 +271,7 @@ class TestTheUnreadTestCount:
     def test_the_mark_by_what_is_counted(self) -> None:
         """The put wing and the put spread each read SPY and IWM."""
         run = len(UNREAD_TESTS_RUN)
-        counts = {"third": run - 5, "seventh": run - 1, "eighth": run}
+        counts = {"seventh": run - 1, "eighth": run}
         counts |= {"tenth": run + 2, "eleventh": run + 3}
         rows = table(DOCUMENT, "The next test's mark, by what is counted")
         assert [nth for _, nth, _ in rows] == list(counts)
@@ -281,7 +281,7 @@ class TestTheUnreadTestCount:
     @pytest.mark.parametrize(
         ("count", "sentence"),
         [
-            (9, "judged as the ninth, at {}."),
+            (9, "and the other becomes the ninth, at {}."),
             (10, "the next would be the tenth, with a mark of {},"),
             (20, "The mark is {} at a twentieth test"),
             (50, "and {} at a fiftieth."),
@@ -298,17 +298,19 @@ class TestTheUnreadTestCount:
         assert together == pytest.approx(0.04, abs=0.005)
         ranking = flat(DOCUMENT)
         search = flat((ROOT / "docs" / "rule-search.md").read_text("utf-8"))
-        assert "passes the eighth test about once in 350, against once in" in ranking
-        assert "passes the eighth test about once in 350, rather than one in" in search
+        assert 1 / (1 - NORMAL.cdf(hurdle(N))) == pytest.approx(1.0e7, rel=0.01)
+        chance = "passes the eighth test about once in 350, "
+        assert chance + "against once in about ten million at 5.200." in ranking
+        assert chance + "rather than one in about ten million." in search
         for document in (ranking, search):
             assert "The eighth to the fiftieth together add about 4 in 100." in document
 
     def test_only_one_bound_of_the_seven_is_above_the_new_mark(self) -> None:
         """The high reading of Example 7.6, before costs. ``chan_bollinger`` is a ratio."""
-        *with_a_t, (_, _, (ratio, _)) = UNREAD_TESTS_RUN.values()
+        *with_a_t, (_, dates, (ratio, _)) = UNREAD_TESTS_RUN.values()
         printed = [t for _, _, results in with_a_t for t in results]
         assert [t for t in printed if t > hurdle(NEXT_TEST)] == [3.70]
-        span = years(date(2012, 4, 10), date(2026, 9, 3))
+        span = years(*map(date.fromisoformat, dates.split(" to ")))
         assert ratio * math.sqrt(span) < hurdle(NEXT_TEST)
 
 
@@ -993,6 +995,8 @@ class TestTheScreen:
         printed = table(DOCUMENT, "The rows of the screen with enough unread years at 2.77")
         assert len(printed) == len(found) == 18
         assert "**Eighteen rows of [the screen]" in DOCUMENT
+        assert len(reaching(NEXT_TEST, True)) == 15
+        assert "Fifteen of them do so after costs" in flat(DOCUMENT)
         enough_late = 0
         for (name, sharpe, net, had, need, ratio, late), row in zip(printed, found, strict=True):
             value, after_costs_too, spans = SCREEN[row]
@@ -1046,8 +1050,20 @@ class TestTheScreen:
         assert 12 + 54 * (at_12 - even) / (at_12 - at_66) == pytest.approx(21, abs=0.5)
 
     def test_the_forward_years_table(self) -> None:
-        for _, sharpe, now in table(DOCUMENT, "Years of forward data each row needs"):
-            assert now == f"{needed(float(sharpe)):.1f}"
+        rows = {
+            "Entry 19, Example 4.4": "19 Example 4.4 opens",
+            "Entry 44, S&P 600 at the open": "44b S&P 600 opens",
+            "Entry 50, rebuilt S&P 600 at the open": "50d S&P 600 control opens",
+            "Entry 18, short on gap": "18 short on gap",
+            "Entry 32, Kalman EWA and EWC": "32 Kalman EWA/EWC",
+            "Entry 18, buy on gap": "18 buy on gap",
+            "Entry 19, row 10": "19 row 10 S&P 500 closes",
+        }
+        printed = table(DOCUMENT, "Years of forward data each row needs")
+        assert [name for name, _, _ in printed] == list(rows)
+        for name, sharpe, now in printed:
+            value = SCREEN[rows[name]][0]
+            assert (sharpe, now) == (str(value), f"{needed(value):.1f}")
         assert needed(1.0, NEXT_TEST) / needed(1.0) == pytest.approx(0.28, abs=0.005)
         assert "would need 28 percent of the years above" in flat(DOCUMENT)
 

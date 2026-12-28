@@ -54,10 +54,10 @@ section recommends no row either.
 
 1. **No row passes the pass mark.** It is t\* = 5.200, reached after costs on years
    no search had loaded. A t counts how many standard errors a rule's average
-   return sits above zero. The only results written down first and run on later years are
-   [the tests in the count](#the-tests-in-the-count), and none passes at 5.200 or at
-   2.77. Every other figure was computed on data already read, or was never registered, so
-   it cannot pass whatever its size.
+   return sits above zero. The only results written down first, run on later years and
+   able to pass are [the tests in the count](#the-tests-in-the-count), and none passes at
+   5.200 or at 2.77. Every other figure was computed on data already read, or was not registered as a
+   test that could pass, so it cannot pass whatever its size.
 2. **Ten of the fifteen rows that waited on an after-cost figure fall at 5.200.** Each
    needs more years than its unread history holds.
 3. **Five rows still have the years at 5 bp a side and a mark of 5.200.** The owner's
@@ -114,8 +114,9 @@ before any row was computed. In short:
 **Since 2026-12-28 a one-time test on unread years has a mark of its own.** The formula in
 rule 1 stays, and N in it becomes the number of such tests run, the test itself included.
 The next test's mark is 2.77. Rule 3 decides which years qualify, so a figure on years
-already searched keeps t\* = 5.200. [The owner's rulings](#the-owners-rulings) records the change,
-and [The tests in the count](#the-tests-in-the-count) names each test.
+already searched keeps t\* = 5.200. [The owner's rulings](#the-owners-rulings) records the change.
+[The tests in the count](#the-tests-in-the-count) names each test and lists what a new one
+needs for the lower mark.
 
 "No search loaded" here means no run in either repository, or in the platform, computed a
 statistic from the instrument's or universe's data over that span. A file read
@@ -624,8 +625,9 @@ A test counts when all of these hold.
 1. Its rule, its years and what would pass were written down before it ran, as a test that
    decides something rather than an exploration.
 2. It ran.
-3. Its years are not the ones its rule was found on. Years that something else had already
-   read in part still count, because a doubtful case counts.
+3. Its years are not the ones its rule was found on, and were not already past when a book
+   published the claim. Years that something else had already read in part still count,
+   because a doubtful case counts.
 4. It could have passed.
 
 A registration counts once, however many instruments or side figures it reports. It names
@@ -636,16 +638,20 @@ it, each of them counts as a test.
 because each one raises the mark. A test is judged at the lower mark only when all of these
 hold, and otherwise at 5.200.
 
-1. No search had loaded any of its years, which is rule 3 of [the pass mark](#the-pass-mark).
-2. It is the rule's first run on them.
-3. Its t is after costs, and its registration wrote down those costs first.
-
-The ruling speaks of one test on unread years, which gives the first two. Writing the costs down
-first is this document's own condition.
+1. No search had loaded any of its years, an earlier run of the same rule included, and none
+   of them is inside the rule's published record. A figure on years that miss this is compared
+   with 5.200 and cannot pass whatever its t, by rule 3 of [the pass mark](#the-pass-mark).
+2. Before it loaded any of them, its registration wrote down the rule, the years, the costs
+   and the one result that decides a pass.
+3. That result is a t after costs.
 
 A test in this repository, the sibling or the platform joins the table when it runs, whatever
-its result. Two tests registered at once take different numbers, so the second would be
-judged as the ninth, at 2.80.
+its result. **Its mark is set by the count on the day it runs.** So if two tests are waiting,
+the first to run is the eighth, and the other becomes the ninth, at 2.80.
+
+The ruling speaks of one test on unread years and of the number of such tests run. Three things
+here are this document's own reading of it: what a registration has to write down, counting a
+registration once where one result decides it, and counting doubtful cases.
 
 **Table:** The seven tests that count
 
@@ -659,19 +665,11 @@ judged as the ninth, at 2.80.
 | Sibling, selling put credit spreads on SPY and IWM | [its registration](https://github.com/l3a0/trading-strategies/blob/7a26498/docs/prereg_put_credit_spread.md) | 2014-12-01 to 2026-05-29 | t −2.26 and −2.51 at 0.5 bp |
 | `chan_bollinger`, the platform's first strategy | [l3a0/ithildin-runtime issue 922](https://github.com/l3a0/ithildin-runtime/issues/922) | 2012-04-10 to 2026-09-03 | Sharpe ratio 0.08 against a bar of 0.40 |
 
-Five of these are doubtful cases, because something had already read part of their years. Each
-stays because a doubtful case counts.
-
-- **`chan_bollinger`.** Parts of its years had been read 23 times before, so
-  [its record](https://github.com/l3a0/ithildin-runtime/issues/922) calls the result
-  in-sample. The count of ten the owner was told included it.
-- **The put credit spreads.** The registration says SPY's put chains "have been spent
-  repeatedly", and calls only its IWM half naive.
-- **The puts.** The registration says SPY's own price path had been seen, and calls only IWM
-  naive.
-- **Entry 49.** Example 7.7 had already computed monthly returns for the same members.
-- **Example 7.6.** [Issue 333](https://github.com/l3a0/quantitative-trading/issues/333) had run
-  the same Januaries first, on the companies that survived.
+**All seven are doubtful to some degree, because something had already read part of their
+years.** They stay, because a doubtful case counts. The clearest is `chan_bollinger`. Parts of its
+years had been read 23 times before, so
+[its record](https://github.com/l3a0/ithildin-runtime/issues/922) calls the result in-sample.
+The count of ten the owner was told included it.
 
 Each of these was left out.
 
@@ -696,20 +694,18 @@ Each of these was left out.
   and bar first and ran it on the Januaries of Example 7.6's test. It also said that a high
   result "gives no verdict", because leaving out dead companies could produce one.
 - **[Entry 45](replication-log.md#entry-45-a-levered-low-beta-portfolio-against-an-unlevered-high-beta-one-chans-quantitative-trading).**
-  It was registered, and it ran on the years its book used.
+  It was registered, and its years were already past when the book made the claim.
 - **A second holdout that [issue 607](https://github.com/l3a0/quantitative-trading/issues/607) also registered.** It moved to
   [issue 608](https://github.com/l3a0/quantitative-trading/issues/608) and has not run.
 - **Conditional Parameter Optimization on daily closes.** The owner declined
   [issue 278](https://github.com/l3a0/quantitative-trading/issues/278), so it never ran.
 
-**What is counted moves the mark between 2.43 and 2.87.** Counting registrations rather than
-instruments, and counting doubtful cases, are this document's choices and not the owner's.
+**Other ways of counting give other marks.** These are examples, not limits.
 
 **Table:** The next test's mark, by what is counted
 
 | What is counted | The next test | Its mark |
 | --- | --- | --- |
-| None of the five doubtful cases | third | 2.43 |
 | All but `chan_bollinger` | seventh | 2.72 |
 | The list above | eighth | 2.77 |
 | The list, with SPY and IWM apart in the sibling's two tests | tenth | 2.84 |
@@ -785,9 +781,10 @@ the time if its Sharpe ratio holds. If the Sharpe ratio halved, even odds would 
    needs at a middle guess of its costs. Entry 25 has 3.38. Entry 19's Example 4.4 has 3.48 only
    if its opens reach back to 1991, and 2.22 if they start in June 1992.
 
-Odds and break-even costs elsewhere in this document are at 5.200. At 2.77 the short side of
-Entry 18 would have even odds up to a commission of about 21 bp a side with opens from May 1975,
-where 5.200 allows under 9. The 21 is read off a straight line between the ratios at 12 and 66 bp. Entry 32's holdout would pass almost surely if 1.4971 held exactly,
+Odds, years needed, cutoff dates and break-even costs elsewhere in this document are at 5.200.
+At 2.77 the short side of Entry 18 would have even odds up to a commission of about 21 bp a side
+with opens from May 1975, where 5.200 allows under 9. The 21 is read off a straight line between
+the ratios at 12 and 66 bp. Entry 32's holdout would pass almost surely if 1.4971 held exactly,
 and 55 times in 100 at half of it.
 
 ## The recommendation
@@ -939,7 +936,7 @@ pass almost surely at 5 bp. At half of that ratio it would pass 12 times in 100.
    trades from 1983. Kibot's free guest login would show, on a few long-listed
    stocks, the share of days whose open is zero or repeats the previous close. Under
    the owner's second ruling, reading a file with no statistic spends no years. If
-   true opens start after July 1989 the row falls.
+   true opens start after July 1989 the row falls at 5.200.
 3. **Replay it a minute after the open, on the years already read.** One
    month of Alpha Vantage at 49.99 dollars gives one-minute bars. Write the fill
    time and the cost down first, because each setting tried is one more variant.
