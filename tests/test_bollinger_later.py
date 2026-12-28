@@ -279,11 +279,10 @@ class TestThePostQuotesTheTest:
         assert LATER.low < EARLIER.sharpe / 2 < LATER.high
         assert f"the later range still holds half of {signed(EARLIER.sharpe)}." in TEXT
         assert (
-            f"An edge has to be about {SMALLEST_FOUND} before the test finds it 4 times in 5. So the "
-            "failure speaks against an edge that large, though the test would still miss it 1 time in "
-            "5."
-            in TEXT
-        )
+            f"An edge has to be about {SMALLEST_FOUND} before the test finds it 4 times in 5. So "
+            "the failure speaks against an edge that large, though the test would still miss it 1 "
+            "time in 5."
+        ) in TEXT
         words = {8: "Eight"}
         assert (
             f"the platform’s records listed {EARLIER_READS} earlier uses of prices from those "
