@@ -69,10 +69,11 @@ else, but its full text could not be read. If it ran this rule too, 10.75 years 
 | Plain sort, all of it | 14 | 5 | 91 | 78 |
 
 **The new mark does not make this rule a good bet by itself**, because an edge that shrank
-by a quarter would leave it between 46 and 64 chances in 100. Its spread turned out well under
-the 1 percent at which the search would stop, and its borrowing fee may be higher than the guess
-([what the look-ups found](#what-the-look-ups-found)). So the next step is to ask a data seller
-two questions, before paying for any data. [What comes next](#what-comes-next) gives the order.
+by a quarter would leave it between 46 and 64 chances in 100 at that middle guess. The spreads and
+fees found since put it anywhere from 30 to 92
+([what the look-ups found](#what-the-look-ups-found)). The spread alone does not stop the search,
+and the borrowing fee is still open. So the next step is to ask a data seller two questions, before
+paying for any data. [What comes next](#what-comes-next) gives the order.
 
 ### What a rule had to meet
 
@@ -191,27 +192,29 @@ in 100 becomes 75. With a quarter off its edge it passes 22 times in 100 borrowi
 
 ### What the look-ups found
 
-**These funds trade at a spread well under 1 percent, and borrowing them may cost more than the
-1 percent a year assumed above.** The two pull in opposite directions. At the spread and the fee
-of the average fund they cancel, so the middle case stays as the middle guess.
+**The spreads found are under 1 percent at ordinary share prices, and borrowing these funds may
+cost more than the 1 percent a year assumed above.** The two pull in opposite directions. At the
+average spread and the average fee, a fund priced at 10 dollars costs the same as the middle case.
+A cheaper fund costs more and a dearer one less. So the middle case stays as a guess, which the
+look-ups neither confirm nor replace.
 
 US exchanges must publish what orders paid, stock by stock, under the SEC's Rule 605.
 [Cboe's reports](https://www.cboe.com/markets/us/equities/regulation/605/bzx) (read) give the
 average effective spread in cents, which is twice the gap between the price paid and the middle
-of the quote. They hold no share price. The figures below cover 220 funds on two of Cboe's
-exchanges, BZX and EDGX, in January and July from July 2018 to July 2026. They count orders of
-100 shares or more that asked to trade at once.
+of the quote. They were downloaded on 2026-12-28 and hold no share price. The figures below
+cover 220 funds on two of Cboe's exchanges, BZX and EDGX, in January and July from July 2018 to
+July 2026. They count orders of 100 shares or more that asked to trade at once.
 
 **Table:** The spread paid on closed-end funds, averaged over the months of 2018 to 2026
 
-| Fund | Cents a share | Share price below which that is 1 percent |
-| --- | --- | --- |
-| The middle fund | 2.0 | 2.03 dollars |
-| The average fund | 2.8 | 2.82 dollars |
-| Dearer than nine in ten | 5.3 | 5.29 dollars |
+| Fund | Cents a share | Percent at 5 dollars | Percent at 10 dollars | Percent at 20 dollars |
+| --- | --- | --- | --- | --- |
+| The middle fund | 2.03 | 0.41 | 0.20 | 0.10 |
+| The average fund | 2.82 | 0.56 | 0.28 | 0.14 |
+| Dearer than nine in ten | 5.29 | 1.06 | 0.53 | 0.26 |
 
-So a fund priced at 10 dollars pays 0.28 percent at the average. Two second-hand figures are also
-under 1 percent.
+At the average, only a fund priced below 2.82 dollars pays 1 percent. Two second-hand figures are
+also under 1 percent.
 
 - [A public research project](https://github.com/8W9aG/open-familyoffice/tree/83fe98a7b40b0a8ff4ff184052016a4920acae1d/registry/tickers)
   lists a spread for each of the same 220 funds, averaging 0.24 percent. One of its pages calls
@@ -237,15 +240,29 @@ whether those are the dear ones.
 | 0.48 percent | 3.6 percent | 96 | 45 | 3 | 30 |
 | 0.72 percent | 3.6 percent | 87 | 24 | 1 | 16 |
 
-Every row reads the turnover as one side. Five limits apply.
+Every row reads the turnover as one side. The 0.48 and the 3.6 are second-hand, and the 1 percent
+fee is assumed.
+
+**The spread alone does not stop the rule, but the two costs together could.** The search was to
+stop at a spread of 1 percent, where the regression version passes 38 times in 100 with a quarter
+off its edge. That line assumed the 1 percent fee. At a fee of 3.6 percent the same odds come at a
+spread of 0.56 percent.
+
+Seven limits apply.
 
 1. The months from 2012 to June 2018 were not measured.
-2. All 220 funds still trade. Funds that closed may have cost more.
-3. Traders pick moments when the spread is narrow, and a rule that must trade at month end may
+2. No share price was loaded, so what these funds pay in percent rests on an assumed price.
+3. The 220 funds are the project's list. All of them traded in July 2018 and still trade, so funds
+   that closed, funds launched later and some others are missing. Funds that closed may have cost
+   more.
+4. Traders pick moments when the spread is narrow, and a rule that must trade at month end may
    pay more.
-4. Funds at deep discounts cost more. Flynn's two older figures above differ by a factor of 1.77,
+5. Funds at deep discounts cost more. Flynn's two older figures above differ by a factor of 1.77,
    which would take 0.48 percent to 0.85.
-5. The fees are one day's list, years after most of the span a test would use.
+6. Cboe's files for July 2026 hold no Nasdaq-listed stock, so six funds have 16 months rather than
+   17. Leaving that month out moves the average by less than a tenth of a cent. Cboe has withdrawn
+   its reports for the three months after it as inaccurate.
+7. The fees are one day's list, years after most of the span a test would use.
 
 ### What argues against it
 
@@ -463,26 +480,28 @@ gap. The perpetual gap goes first instead in any of these cases.
    abstract describes a different test.
 2. These funds' spread is 0.9 percent or more, with the turnover read as one side and the 1
    percent borrowing fee kept. The harsh case, at 1.3 percent, has 1.7 times. The spreads found
-   since are lower.
+   since are lower at ordinary share prices.
 3. Borrowing costs more than about 4.6 percent a year at a spread of 0.28 percent, 3.4 at 0.48 or
    2.0 at 0.72. The one list of fees averages 3.6, so this case is open.
 
 [Issue 854](https://github.com/l3a0/quantitative-trading/issues/854) did the two free look-ups
-that came first, and neither stops the rule. So the order of work is this.
+that came first, and neither stops the rule by itself. So the order of work is this.
 
 1. Ask CEFData for its price guide and whether closed funds are kept. Stop if they are not. This
    is the owner's to ask.
 2. The owner rules on buying and storing the data.
 3. If the owner approves the test, register one version, chosen before any price is loaded, and
    run it once. The registration fixes the borrowing fee it charges, because no seller of past fees
-   was found.
+   was found. Whoever chooses the version should not have seen the results
+   [listed below](#what-this-search-cannot-say), and the registration says who saw them.
 
 Reading the 2010 to 2015 study would settle its case. It takes a library login or the price of
 one article, which was not checked.
 
 **The new mark also gives more of the ranking's own rows enough unread years.** One or two of them
-rank ahead of the closed-end fund rule, and
-[the ranking lists them](candidate-ranking.md#what-the-new-mark-changes-here).
+rank ahead of the closed-end fund rule at the middle cost, and
+[the ranking lists them](candidate-ranking.md#what-the-new-mark-changes-here). Three or four do at a
+spread of 0.48 percent and a fee of 3.6.
 [Issue 855](https://github.com/l3a0/quantitative-trading/issues/855) reads them, and could put one
 of them first.
 
@@ -504,15 +523,19 @@ search. If the closed-end fund rule were chosen and passed, this work would foll
 2. **Some sources refused automated reading and were not read.** They include SSRN, Wiley,
    ScienceDirect, Quantpedia, CEF Connect, and several papers at NBER and CEPR. Two leads were
    left there: the overnight reversal in futures by Della Corte and co-authors, and price moves
-   around changes to European stock indices.
+   around changes to European stock indices. The later look-ups were refused by SEC.gov, an
+   Auckland University copy of a 2024 paper on closed-end funds, a University of Memphis thesis and
+   an Emerald article.
 3. **Some results on unread years were seen in passing.** None is a result of the rule above,
-   and none was used. A registration should disclose them.
+   and none was used. The public project's spreads, fees and list of funds were. A registration
+   should disclose what was seen.
    1. Search pages showed figures for a long-only closed-end fund strategy after 2011 and a
       different closed-end fund rule over 2004 to 2026.
    2. The later look-ups saw the public project's results for its own discount rule through
-      December 2026, the five-day result of the 2010 to 2015 study, and a finding on municipal
-      funds in January. [The issue](https://github.com/l3a0/quantitative-trading/issues/854#issuecomment-8165414435)
-      lists them without the figures.
+      December 2026, with remarks on which years drove them, and recent price moves in two funds.
+      They also saw the five-day result of the 2010 to 2015 study and a finding on municipal funds
+      in January. [The issue](https://github.com/l3a0/quantitative-trading/issues/854#issuecomment-8165414435)
+      lists all of it without the figures.
 4. **Unread means unread as far as this search found.** A study nobody here came across would
    shorten a span.
 5. **The odds assume the published ratio and a normal distribution.** Both flatter a rule whose

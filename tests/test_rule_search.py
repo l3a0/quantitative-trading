@@ -17,6 +17,7 @@ mark for the next one-time test on unread years.
 from __future__ import annotations
 
 import csv
+import hashlib
 import math
 import statistics
 from datetime import date
@@ -31,6 +32,7 @@ from tests.test_candidate_ranking import (
     SPAN_END,
     N,
     available,
+    flat,
     hurdle,
     needed,
     table,
@@ -264,18 +266,26 @@ class TestTheClosedEndFundRule:
 
 #: The average effective spread paid on each of 220 closed-end funds, in cents a
 #: share, from Cboe's Rule 605 reports as downloaded on 2026-12-28. The 34 files,
-#: about 100 MB, are not kept, and Cboe can restate them.
+#: about 100 MB, are not kept, and Cboe can restate them. Their hashes sit beside the
+#: CSV, so a later download can be told from this one.
 #:
 #: Each file is ``.../regulation/605/bzx/BATS<yyyymm>.zip`` or ``edgx/EDGK<yyyymm>.zip``
 #: under ``cdn.cboe.com/resources/us/equities``, for January and July from 201807 to
-#: 202607. A line counts when its order type is 11 or 12, market and marketable limit,
-#: which leaves the size codes 21 to 24, 100 shares and up. Within a fund and month the
-#: spread is weighted by shares executed, at the venue or away. The fund's figure is the
-#: plain mean of its months. The tickers are open-familyoffice's list of US closed-end
-#: funds trading in December 2026, at ``83fe98a``.
+#: 202607. Fields split on ``|`` and count from 1: symbol 4, order type 5, size 6, shares
+#: executed at the venue 10 and away 11, average effective spread in dollars 18. A line
+#: counts when its order type is 11 or 12, market and marketable limit, and it executed
+#: any shares. That leaves the size codes 21 to 24, 100 shares and up. Within a fund and
+#: month the spread is weighted by those shares, over both venues. The fund's figure is
+#: the plain mean of its months, times 100, to four decimals.
+#:
+#: The files for 202607 hold no Nasdaq-listed stock, so six funds have 16 months. Cboe has
+#: withdrawn 202608 to 202610 as inaccurate. The tickers are open-familyoffice's list at
+#: ``83fe98a``, which is not every closed-end fund.
 SPREADS = Path(__file__).parent / "fixtures" / "closed_end_fund_spreads.csv"
 
-#: The spread of the average fund at a price of 10 dollars, the same project's
+SPREADS_SHA256 = "b4bff0de512b86ddc1f05537758e4254c4fc533307cf61498f3852b0b1bae34a"
+
+#: The spread of the average fund at an assumed price of 10 dollars, the same project's
 #: average read as half a spread, and the middle case's.
 SPREADS_NOW = (0.0028, 0.0048, 0.0072)
 
@@ -295,14 +305,24 @@ class TestWhatTheLookUpsFound:
         with SPREADS.open(encoding="utf-8", newline="") as file:
             rows = list(csv.DictReader(file))
         assert len({row["symbol"] for row in rows}) == len(rows) == 220
-        assert sorted({int(row["months"]) for row in rows}) == [16, 17]
+        months = [int(row["months"]) for row in rows]
+        assert (months.count(17), months.count(16)) == (214, 6)
+
+    def test_the_file_is_the_one_measured(self) -> None:
+        assert hashlib.sha256(SPREADS.read_bytes()).hexdigest() == SPREADS_SHA256
 
     def test_the_spread_table(self) -> None:
         cents = spreads()
-        dearer_than_nine_in_ten = cents[len(cents) * 9 // 10]
-        found = [statistics.median(cents), statistics.mean(cents), dearer_than_nine_in_ten]
+        found = {
+            "The middle fund": statistics.median(cents),
+            "The average fund": statistics.mean(cents),
+            "Dearer than nine in ten": cents[len(cents) * 9 // 10],
+        }
         rows = printed("The spread paid on closed-end funds")
-        assert [row[1:] for row in rows] == [[f"{c:.1f}", f"{c:.2f} dollars"] for c in found]
+        assert rows == [
+            [fund, f"{c:.2f}", *(f"{c / price:.2f}" for price in (5, 10, 20))]
+            for fund, c in found.items()
+        ]
 
     def test_the_average_fund_at_ten_dollars(self) -> None:
         assert statistics.mean(spreads()) / 100 / 10 == pytest.approx(SPREADS_NOW[0], abs=5e-5)
@@ -318,16 +338,37 @@ class TestWhatTheLookUpsFound:
         assert len(rows) == len(cases)
         asked = [(CLOSED_END, 1.0), (CLOSED_END, 0.74), (CLOSED_END, 0.5), (SHORTER, 0.74)]
         for (shown, charged, *cells), (spread, fee) in zip(rows, cases, strict=True):
-            assert shown.removesuffix(", the middle case") == f"{100 * spread:.2f} percent"
+            middle = ", the middle case" if (spread, "one", fee) == MIDDLE else ""
+            assert shown == f"{100 * spread:.2f} percent{middle}"
             assert charged == f"{100 * fee:g} percent"
             nets = [(after_cost(REGRESSION, (spread, "one", fee), kept), s) for s, kept in asked]
             assert cells == [f"{100 * odds(net, s, hurdle(NEXT_TEST)):.0f}" for net, s in nets]
 
-    def test_the_two_errors_in_the_middle_case_cancel(self) -> None:
-        """The spread found and the fee found, against the spread and fee assumed."""
-        found = [after_cost(REGRESSION, (0.0028, "one", 0.036), k) for k in (1.0, 0.74, 0.5)]
-        middle = [after_cost(REGRESSION, MIDDLE, k) for k in (1.0, 0.74, 0.5)]
+    def test_a_ten_dollar_fund_costs_the_same_as_the_middle_case(self) -> None:
+        """At the average spread and the average fee. The price is assumed, not measured."""
+        case = (SPREADS_NOW[0], "one", FEES_NOW[1])
+        found = [after_cost(REGRESSION, case, kept) for kept in (1.0, 0.74, 0.5)]
+        middle = [after_cost(REGRESSION, MIDDLE, kept) for kept in (1.0, 0.74, 0.5)]
         assert found == pytest.approx(middle, abs=5e-3)
+
+    def test_the_range_a_quarter_off_the_edge_leaves(self) -> None:
+        """Over the two spreads found, both fees and both spans."""
+        chances = [
+            odds(after_cost(REGRESSION, (spread, "one", fee), 0.74), span, hurdle(NEXT_TEST))
+            for spread in SPREADS_NOW[:2]
+            for fee in FEES_NOW
+            for span in (CLOSED_END, SHORTER)
+        ]
+        low, high = min(chances), max(chances)
+        assert f"anywhere from {100 * low:.0f} to {100 * high:.0f}" in flat(DOCUMENT)
+
+    def test_the_stop_line_at_the_higher_fee(self) -> None:
+        """The spread that costs, with the fee found, what 1 percent costs with the fee assumed."""
+        turnover, (assumed, found) = REGRESSION[2], FEES_NOW
+        spread = 0.01 - (found - assumed) / (2 * turnover)
+        at_line = after_cost(REGRESSION, (0.01, "one", assumed), 0.74)
+        assert after_cost(REGRESSION, (spread, "one", found), 0.74) == pytest.approx(at_line)
+        assert f"come at a spread of {100 * spread:.2f} percent." in flat(DOCUMENT)
 
 
 # He, Manela, Ross and von Wachter, arXiv 2212.06888 v7: the t of the average
@@ -394,7 +435,11 @@ class TestThePerpetualRule:
 
     @pytest.mark.parametrize(
         ("spread", "below", "above"),
-        [(0.0028, 0.0455, 0.0465), (0.0048, 0.0335, 0.0345), (0.0072, 0.0195, 0.0205)],
+        [
+            (SPREADS_NOW[0], 0.0455, 0.0465),
+            (SPREADS_NOW[1], 0.0335, 0.0345),
+            (SPREADS_NOW[2], 0.0195, 0.0205),
+        ],
     )
     def test_the_borrowing_fee_that_puts_the_perpetual_gap_first(
         self, spread: float, below: float, above: float
@@ -549,10 +594,27 @@ class TestTheDocumentsTables:
         assert next_one[2:] == [f"{hurdle(NEXT_TEST):.2f}", f"{hurdle(NEXT_TEST) / root:.2f}"]
 
 
-def test_the_ranking_rows_ahead_of_the_closed_end_fund_rule() -> None:
+@pytest.mark.parametrize(
+    ("case", "expected"),
+    [
+        (MIDDLE, ["19 Example 4.4 opens", "25 AUD.USD and CAD.USD"]),
+        (
+            (SPREADS_NOW[1], "one", FEES_NOW[1]),
+            [
+                "19 Example 4.4 opens",
+                "25 AUD.USD and CAD.USD",
+                "28 VX against ES",
+                "31 CL reversal and momentum",
+            ],
+        ),
+    ],
+)
+def test_the_ranking_rows_ahead_of_the_closed_end_fund_rule(
+    case: tuple[float, str, float], expected: list[str]
+) -> None:
     """Of the rows whose case was not read past the screen, by the owner's order."""
-    fund = CLOSED_END / needed(after_cost(REGRESSION, MIDDLE), NEXT_TEST)
+    fund = CLOSED_END / needed(after_cost(REGRESSION, case), NEXT_TEST)
     ratios = {row: available(sp) / needed(s, NEXT_TEST) for row, (s, _, sp) in SCREEN.items()}
     read = {"18 short on gap", "18 buy on gap", "46 drift run B1", "12 drift", "32 Kalman EWA/EWC"}
     ahead = [row for row, ratio in ratios.items() if ratio > fund and row not in read]
-    assert sorted(ahead) == ["19 Example 4.4 opens", "25 AUD.USD and CAD.USD"]
+    assert sorted(ahead) == expected

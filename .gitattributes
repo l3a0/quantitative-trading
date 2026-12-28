@@ -1,1 +1,4 @@
 data/** -text
+
+# A test pins the bytes of this file.
+tests/fixtures/closed_end_fund_spreads.csv -text
