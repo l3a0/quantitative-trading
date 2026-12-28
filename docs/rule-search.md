@@ -7,7 +7,8 @@ on 2026-12-28, after dropping the last candidate in
 [the ranking](candidate-ranking.md#the-recommendation). It was done on that day, from
 published figures alone. No price was loaded and no candidate's return was computed.
 [Issue 854](https://github.com/l3a0/quantitative-trading/issues/854) then looked up two facts
-about the closest rule, under the same limits.
+about the closest rule, under the same limits: whether a study of 2010 to 2015 had already run it,
+and what its funds cost to trade.
 
 [tests/test_rule_search.py](../tests/test_rule_search.py) pins the arithmetic. `TestTheBar`
 holds the pass marks and `TestTheClosedEndFundRule` the closest rule's odds.
@@ -69,11 +70,14 @@ else, but its full text could not be read. If it ran this rule too, 10.75 years 
 | Plain sort, all of it | 14 | 5 | 91 | 78 |
 
 **The new mark does not make this rule a good bet by itself**, because an edge that shrank
-by a quarter would leave it between 46 and 64 chances in 100 at that middle guess. The spreads and
-fees found since put it anywhere from 30 to 92
-([what the look-ups found](#what-the-look-ups-found)). The spread alone does not stop the search,
-and the borrowing fee is still open. So the next step is to ask a data seller two questions, before
-paying for any data. [What comes next](#what-comes-next) gives the order.
+by a quarter would leave it between 46 and 64 chances in 100 at that middle guess. The look-ups
+since found spreads of about 0.28 percent, which assumes a 10 dollar share, and 0.48. At those two
+spreads it has 66 to 92 chances with the 1 percent borrowing fee the search assumed, and 30 to 64
+with the 3.6 percent average on the one list found
+([what the look-ups found](#what-the-look-ups-found)). Cheaper funds would do worse. The spread
+alone does not stop the search, and the fee is still open. So the next step is to ask a data
+seller two questions, before paying for any data. [What comes next](#what-comes-next) gives the
+order.
 
 ### What a rule had to meet
 
@@ -192,9 +196,10 @@ in 100 becomes 75. With a quarter off its edge it passes 22 times in 100 borrowi
 
 ### What the look-ups found
 
-**The spreads found are under 1 percent at ordinary share prices, and borrowing these funds may
-cost more than the 1 percent a year assumed above.** The two pull in opposite directions. At the
-average spread and the average fee, a fund priced at 10 dollars costs the same as the middle case.
+**The average fund's spread is under 1 percent at 5 dollars a share or more, and borrowing these
+funds may cost more than the 1 percent a year assumed above.** The two pull in opposite
+directions. At the average spread and the average fee, a fund priced at 10 dollars costs the same
+as the middle case.
 A cheaper fund costs more and a dearer one less. So the middle case stays as a guess, which the
 look-ups neither confirm nor replace.
 
@@ -205,7 +210,7 @@ of the quote. They were downloaded on 2026-12-28 and hold no share price. The fi
 cover 220 funds on two of Cboe's exchanges, BZX and EDGX, in January and July from July 2018 to
 July 2026. They count orders of 100 shares or more that asked to trade at once.
 
-**Table:** The spread paid on closed-end funds, averaged over the months of 2018 to 2026
+**Table:** The spread paid on closed-end funds, averaged over each January and July from July 2018 to July 2026
 
 | Fund | Cents a share | Percent at 5 dollars | Percent at 10 dollars | Percent at 20 dollars |
 | --- | --- | --- | --- | --- |
@@ -267,8 +272,8 @@ Seven limits apply.
 ### What argues against it
 
 1. **Its borrowing fee is unknown for the years it would be tested on**, and the tables above
-   show that costs decide the result. The spread is measured only from July 2018, on funds that
-   survived.
+   show that costs decide the result. The spread is measured only in cents, from July 2018, on
+   funds that survived.
 2. **The regression version has the higher t at only one of five settings.** The paper varies
    how many months of history a fund needs, from 36 to 240 (table VIII). That one is 120, the
    setting quoted here.
@@ -295,7 +300,8 @@ Seven limits apply.
    (second-hand),
    [a study of 1995 to 2023](https://jfi-aof.org/index.php/jfi/article/download/10610/11385)
    (read), and the public project above, which ran its own weekly rule through December 2026. If
-   "the same rule" were read that widely, nothing would be unread.
+   "the same rule" were read that widely, nothing would be unread. These pages show results on the
+   unread years, so whoever chooses the version to test should not open them.
 10. **It holds little money.** The funds the regression version traded averaged about 307
     million dollars (table VI).
 
@@ -476,11 +482,11 @@ worth a test.** The owner orders rules by unread years over the years needed. At
 cost the regression version has 3.3 times the years it needs, against 2.7 for the perpetual
 gap. The perpetual gap goes first instead in any of these cases.
 
-1. The 2010 to 2015 study ran the same rule. The closed-end fund rule then has 2.4 times. Its
-   abstract describes a different test.
+1. The 2010 to 2015 study ran the same rule. The closed-end fund rule then has 2.4 times, at
+   the middle cost. The study's abstract describes a different test.
 2. These funds' spread is 0.9 percent or more, with the turnover read as one side and the 1
-   percent borrowing fee kept. The harsh case, at 1.3 percent, has 1.7 times. The spreads found
-   since are lower at ordinary share prices.
+   percent borrowing fee kept. The harsh case, at 1.3 percent, has 1.7 times. The average fund's
+   spread is lower than that at 5 dollars a share or more.
 3. Borrowing costs more than about 4.6 percent a year at a spread of 0.28 percent, 3.4 at 0.48 or
    2.0 at 0.72. The one list of fees averages 3.6, so this case is open.
 
@@ -489,19 +495,21 @@ that came first, and neither stops the rule by itself. So the order of work is t
 
 1. Ask CEFData for its price guide and whether closed funds are kept. Stop if they are not. This
    is the owner's to ask.
-2. The owner rules on buying and storing the data.
+2. The owner rules on buying and storing the data. The search's stop on cost still holds: a spread
+   of 1 percent at a 1 percent fee, or 0.56 percent at 3.6.
 3. If the owner approves the test, register one version, chosen before any price is loaded, and
    run it once. The registration fixes the borrowing fee it charges, because no seller of past fees
    was found. Whoever chooses the version should not have seen the results
    [listed below](#what-this-search-cannot-say), and the registration says who saw them.
 
 Reading the 2010 to 2015 study would settle its case. It takes a library login or the price of
-one article, which was not checked.
+one article, which was not checked. It shows results on the unread years, so its reader should not
+be the one who chooses the version.
 
 **The new mark also gives more of the ranking's own rows enough unread years.** One or two of them
 rank ahead of the closed-end fund rule at the middle cost, and
-[the ranking lists them](candidate-ranking.md#what-the-new-mark-changes-here). Three or four do at a
-spread of 0.48 percent and a fee of 3.6.
+[the ranking lists them](candidate-ranking.md#what-the-new-mark-changes-here). At a spread of 0.48
+percent and a fee of 3.6, Entries 28 and 31 would too, though Entry 31's figure leaves out its costs.
 [Issue 855](https://github.com/l3a0/quantitative-trading/issues/855) reads them, and could put one
 of them first.
 
