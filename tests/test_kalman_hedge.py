@@ -135,9 +135,9 @@ class TestAfterCosts:
         assert row.after_at(0.00059) == pytest.approx(1.3346, abs=5e-5), SPEC
         assert row.after_at(0.0010) == pytest.approx(0.5673, abs=5e-5), SPEC
 
-    @pytest.mark.parametrize(("tick", "after"), [(1 / 8, -3.9884), (1 / 16, -0.4602)])
-    def test_at_half_an_old_price_step_a_side(self, closes, tick, after) -> None:
-        """What it keeps on this span if it paid the steps of 1996 to 2001."""
+    @pytest.mark.parametrize(("tick", "after"), [(0.02, 1.5360), (0.01, 1.9574)])
+    def test_at_half_a_spread_of_one_or_two_cents(self, closes, tick, after) -> None:
+        """What it keeps on this span at the narrowest spreads decimal prices allow."""
         row = after_costs.kalman_pair(closes, tick=tick)
         assert row.after == pytest.approx(after, abs=5e-5), SPEC
 

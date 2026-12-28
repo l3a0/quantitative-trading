@@ -32,11 +32,9 @@ pins the arithmetic.
 
 ## The result
 
-**No row passes. By the owner's rule the short side of Entry 18 comes first for a
-holdout test, and it is a weak leader.** The rule charges 5 bp a side. At the
-costs its own unread years carried, it would pass about 23 times in 100, and only
-if opening prices reach back to 1975. All figures on the rows are exploratory and
-in-sample.
+**No row passes, and no row is yet shown to qualify for a holdout test. If every
+row's data could be had, the owner's rule would put the short side of Entry 18
+first.** Every figure on the rows is exploratory and in-sample.
 
 1. **No row passes the pass mark.** A row passes with an after-cost t at 5 bp
    a side of at least t\* = 5.200, on a span no search had loaded. The only
@@ -48,10 +46,9 @@ in-sample.
    needs more years than its unread history holds.
 3. **Five rows still have the years at 5 bp a side.** The owner's rule ranks them
    by years available over years needed.
-4. **Four of the five rank on an upper bound.** They trade at the open, and nobody
-   has yet shown how far back true opening prices go. A row qualifies only if its
-   data exists or can be bought, so today Entry 32 alone meets that condition, if
-   its daily closes back to 1996 can be had.
+4. **None of the five has its data confirmed.** Four trade at the open, and nobody
+   has shown how far back true opening prices go, so their years are an upper
+   bound. The fifth needs daily closes back to 1996.
 
 **Table:** The five rows that keep the years, in the owner's order
 
@@ -538,57 +535,58 @@ today neither drops it nor moves it
 
 ## The recommendation
 
-**Take the short side of Entry 18 as far as one free check, and spend nothing on
-it until that check answers.** The check is whether true opening prices exist
-before 1989. This is a proposal, and the owner has not ruled on it.
+**Take the short side of Entry 18, and spend nothing on it until two free
+questions are answered.** This is a proposal, and the owner has not ruled on it.
+
+1. Do true opening prices exist from before July 1989?
+2. What did it cost to buy a stock back at the close in the years they cover?
 
 The number that picks the row is the ratio of years available to years needed. It
 is 4.13 for the short side against 2.82 for the buy side, which would use the same
 prices, and 1.35 or less for the other three.
 
-**Expect it to fail.** The next section shows that no row here is likely to pass
-at the costs its own unread years carried. So the choice that matters more is
-whether to look for a new rule at the same time.
-
 ### What the unread years cost to trade
 
-US shares moved in eighths of a dollar
+The ranking charges 5 bp a side, as the owner approved, and most of the unread
+years cost more. US shares moved in eighths of a dollar
 [until June 1997](https://ideas.repec.org/a/eee/jfinec/v59y2001i2p253-278.html)
-and then in sixteenths, which ended when decimal prices came in on 2001-01-29. A
-trade crosses at least half of one step. The table charges each row that half
-step on the prices of the span its entry already read. It is a floor, since many
-stocks quoted wider than one step.
+and then in sixteenths until decimal prices came in on 2001-01-29. A trade that
+crosses the narrowest possible spread pays half of one step.
 
-**Table:** Sharpe ratio after costs, at 5 bp a side and at half of each old price step
+The exit is the unknown. A closing auction fills every order at one price, so an
+exit there pays no spread. Whether these rules could have used one in those years
+is not checked. So the table shows both cases, on the prices of the span each
+entry already read.
 
-| Row | At 5 bp | At half a sixteenth | At half an eighth |
-| --- | --- | --- | --- |
-| Entry 18, short side | 1.6175 | 1.3341 | 0.8524 |
-| Entry 18, buy side | 1.3359 | 1.1049 | 0.6357 |
-| Entry 46, run B1 | 0.9237 | 0.0195 | −1.6230 |
-| Entry 12 | 0.8905 | 0.1699 | −1.1692 |
-| Entry 32 | 1.4971 | −0.4602 | −3.9884 |
+**Table:** Sharpe ratio after costs when the entry pays half of an old price step
 
-Three things follow.
+| Row | 5 bp on both sides | Sixteenths, exit pays the same | Sixteenths, exit pays 5 bp | Eighths, exit pays the same | Eighths, exit pays 5 bp |
+| --- | --- | --- | --- | --- | --- |
+| Entry 18, short side | 1.6175 | 1.3341 | 1.4778 | 0.8524 | 1.2446 |
+| Entry 18, buy side | 1.3359 | 1.1049 | 1.2226 | 0.6357 | 0.9984 |
+| Entry 46, run B1 | 0.9237 | 0.0195 | 0.4721 | −1.6230 | −0.3759 |
+| Entry 12 | 0.8905 | 0.1699 | 0.5324 | −1.1692 | −0.1407 |
 
-1. **The short side cannot count on its oldest years.** Until May 1975 the NYSE
+Four things follow.
+
+1. **The gap rules cannot count on their oldest years.** Until May 1975 the NYSE
    set a minimum commission of
    [1 to 2 percent of a trade](https://en.wikipedia.org/wiki/1975_Stock_Brokerage_Commission_Deregulation),
-   by a secondary source. The rule breaks even at 48 bp a side. Those years are
-   18.15 of its 42.72.
-2. **From May 1975 on it falls short.** That leaves 24.56 years. Weighing the two
-   price steps by their years gives a ratio of 0.90, and a holdout that long needs
-   1.05 for even odds. It would pass about 23 times in 100. Commissions after 1975
-   are not counted, so the true odds are lower.
-3. **The other four fall as well.** The buy side needs 66.91 years at half an
-   eighth. Both drift rows earn almost nothing at half a sixteenth. Entry 32 loses
-   money there, and the 9.98 years it has under decimal prices are fewer than the
-   12.06 it needs.
+   by a secondary source, and the short side breaks even at 48 bp a side. Those
+   years are 18.15 of the 42.72. The 24.56 after them are still more than the 10.34
+   needed at 5 bp.
+2. **The short side's odds turn on its exit.** Over those 24.56 years, with each
+   price step counted by its years, its ratio is 0.90 if the exit pays the step and
+   1.27 if it pays 5 bp. A holdout that long needs 1.05 for even odds. It would
+   pass about 23 times in 100 in the first case and 86 in the second.
+3. **The buy side does worse in both.** It would pass about 3 and 44 times in 100.
+4. **Both drift rows fall in both.** Each loses money through the eighths.
 
-The owner's rule and its 5 bp stand here as approved, and the order above follows
-them. Whether a holdout should be charged 5 bp or the costs of its own years is
-the owner's call. Charging the costs of the years is the recommendation, because
-a pass at a price nobody could have paid would say nothing about the rule.
+These odds assume the ratio holds exactly, and they are rough. Many stocks quoted
+wider than one step and later commissions are left out, which would lower them.
+The prices are adjusted for later splits and dividends, which moves the charge
+too. These costs were also worked out after the rows' results were seen, so using
+them is a new variant that a registration has to name.
 
 ### What else argues against the leader
 
@@ -615,14 +613,16 @@ pass almost surely at 5 bp. At half of that ratio it would pass 12 times in 100.
 1. **Find out how far back true opens reach.** Ask Norgate and Kibot, and look at
    a few long-listed stocks in Kibot's free daily bars. A field that repeats the
    previous close is not an open. Compute nothing about the rule. Under the
-   owner's second ruling, reading a file with no statistic spends no years.
-2. **Stop if they start too late.** The rule needs them from July 1989 at 5 bp a
-   side, from September 1984 at half a sixteenth, and from September 1962 at half
-   an eighth. The other three rows that trade at the open need them from 1984 or
-   earlier.
-3. **Decide the cost before buying anything.** If the owner charges the costs of
-   the years, the figures above already fall short and the row stops here.
-4. **Otherwise replay it a minute after the open, on the years already read.** One
+   owner's second ruling, reading a file with no statistic spends no years. If
+   they start after July 1989 the row falls, and so do the other three that trade
+   at the open.
+2. **Find out what an exit at the close cost in those years.** This is reading and
+   not computing. If the exit paid the full spread, the short side is a poor bet
+   and the row should stop here.
+3. **Settle the cost with the owner before buying anything.** The recommendation is
+   to charge what the years cost rather than 5 bp, because a pass at a price nobody
+   could have paid would say nothing about the rule.
+4. **Replay it a minute after the open, on the years already read.** One
    month of Alpha Vantage at 49.99 dollars gives one-minute bars. Write the fill
    time and the cost down first, because each setting tried is one more variant.
    An earlier check of Chan's tickers against that vendor, on daily bars of 2011
@@ -638,7 +638,7 @@ pass almost surely at 5 bp. At half of that ratio it would pass 12 times in 100.
 
 ### If its prices do not exist
 
-Entry 32, the Kalman hedge, is what remains at 5 bp, and it is weaker evidence.
+Entry 32, the Kalman hedge, is what remains, and it is weaker evidence.
 
 1. **It loses its edge one close later.** Holding the same shares from the next
    day's close cuts the Sharpe ratio from 2.3612 to 0.4372 before costs and to
@@ -648,14 +648,17 @@ Entry 32, the Kalman hedge, is what remains at 5 bp, and it is weaker evidence.
 3. **It has 0.8 bp to spare.** Its span needs a ratio of 1.35, which the rule falls
    below between 5.8 and 5.9 bp a side. At 10 bp it reads 0.5673. It trades 73
    percent of its gross on an average day.
-4. **Its early unread years cost far more than that.** They start in 1996, under
-   the old price steps in the table above.
+4. **Its years before 2001 had the old price steps.** The 9.98 years after them are
+   too few at 5 bp, which needs 12.06. They are enough only if it trades at the
+   narrowest spread there is. At half of one cent a side the ratio is 1.9574, which
+   needs 7.06, and at half of two cents it is 1.5360, which needs 11.46.
 5. **Its settings are in dollars.** The filter's two variances are fixed numbers,
    so the same returns at prices 20 percent lower read 1.2881, below 1.35. A
    vendor's dividend adjustment moves that level.
 
-At 5 bp and exactly 1.4971 its holdout would pass about 72 times in 100, and at
-half of that ratio about once. No money should go into it as it stands.
+At 5 bp and exactly 1.4971 its holdout would pass about 72 times in 100 on all its
+years and 32 on the decimal ones. At half of that ratio it would pass about once
+on all of them. The first two points are the reason to pass it over.
 
 ### If neither is worth testing
 
@@ -669,10 +672,10 @@ barely move t\*.
 
 | Choice | Data | Platform work | What it can show |
 | --- | --- | --- | --- |
-| Entry 18's short side, the free check | nothing | none | whether the row can be tested at all |
-| Entry 18's short side, past the check | 49.99 dollars for the replay, then 433.13 dollars or more for the holdout | none until it passes | a pass at 5 bp, or likely a fail at the costs of its years |
-| Entry 18's buy side | the same prices | the same, without borrowing shares | falls at the old price step |
-| Entry 32 | 49.99 dollars for a month, then daily closes from 1996 | a model that remembers its past, and two funds | falls at the old price step |
+| Entry 18's short side, the two free questions | nothing | none | whether the row can be tested at all, and at what cost |
+| Entry 18's short side, past them | 49.99 dollars for the replay, then 433.13 dollars or more for the holdout | none until it passes | a pass or a fail on years nobody here has read |
+| Entry 18's buy side | the same prices | the same, without borrowing shares | the same, at worse odds |
+| Entry 32 | 49.99 dollars for a month, then daily closes from 1996 | a model that remembers its past, and two funds | whether an edge that faded by 2010 came back |
 | Look for a new rule | not known | not known | nothing yet |
 
 Storing any of these prices needs the owner's decision first. The design doc keeps

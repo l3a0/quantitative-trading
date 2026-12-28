@@ -62,8 +62,7 @@ no row passes and none is registered yet.
 fifteen more rows 5 bp a side, through `uv run python -m chan.after_costs`. On
 those exploratory, in-sample figures five still have the years a holdout test
 needs. The short side of Entry 18's gap rule ranks first, if old enough opening prices
-can be had. At the costs those old years carried it would probably fail, and so
-would the other four.
+can be had. The ranking says what those years cost to trade and what is unknown.
 
 ## Status
 

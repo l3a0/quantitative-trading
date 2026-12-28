@@ -69,6 +69,18 @@ class TestTheCharge:
         )
         assert after_costs.ONE_WAY_COST * row.traded == pytest.approx([0.0005, 0])
 
+    def test_an_exit_with_its_own_cost_pays_that_instead(self) -> None:
+        """The open still pays 0.0625 / 25, and the close 5 bp, over 10 slots."""
+        row = after_costs.half_a_tick(
+            np.array([[-1.0, 0.0]]),
+            np.array([[25.0, 50.0]]),
+            np.array([0.01]),
+            tick=1 / 8,
+            slots=10,
+            exit_cost=0.0005,
+        )
+        assert after_costs.ONE_WAY_COST * row.traded == pytest.approx([0.0003])
+
     def test_an_idle_day_earns_and_pays_nothing(self) -> None:
         row = Charged(daily=np.array([0.01, -0.004]), traded=np.array([1.0, 1.0]), ddof=0)
         full = after_costs.with_idle_days(row, 4)

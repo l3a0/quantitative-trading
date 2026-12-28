@@ -218,19 +218,24 @@ class TestAfterCosts:
         assert after_costs.sharpe(net) == pytest.approx(1.5150, abs=5e-5), SPEC
 
     @pytest.mark.parametrize(
-        ("name", "tick", "after"),
+        ("name", "tick", "after", "exit_at_5_bp"),
         [
-            ("short", 1 / 8, 0.8524),
-            ("short", 1 / 16, 1.3341),
-            ("long", 1 / 8, 0.6357),
-            ("long", 1 / 16, 1.1049),
+            ("short", 1 / 8, 0.8524, 1.2446),
+            ("short", 1 / 16, 1.3341, 1.4778),
+            ("long", 1 / 8, 0.6357, 0.9984),
+            ("long", 1 / 16, 1.1049, 1.2226),
         ],
     )
-    def test_at_half_an_old_price_step_a_side(self, sources, request, name, tick, after) -> None:
-        """What each side keeps on this span if it paid the steps its unread years had."""
-        side = request.getfixturevalue(name)
-        row = after_costs.gap_side_on_a_tick(side, sources[1]["Open"], tick)
+    def test_at_half_an_old_price_step_a_side(
+        self, sources, request, name, tick, after, exit_at_5_bp
+    ) -> None:
+        """What each side keeps on this span if it paid the steps its unread years had,
+        on both sides or on the entry alone."""
+        side, opens = request.getfixturevalue(name), sources[1]["Open"]
+        row = after_costs.gap_side_on_a_tick(side, opens, tick)
         assert row.after == pytest.approx(after, abs=5e-5), SPEC
+        row = after_costs.gap_side_on_a_tick(side, opens, tick, after_costs.ONE_WAY_COST)
+        assert row.after == pytest.approx(exit_at_5_bp, abs=5e-5), SPEC
 
 
 class TestTheSpecification:

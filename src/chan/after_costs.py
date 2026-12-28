@@ -262,29 +262,56 @@ def gap_side(side: buy_on_gap.Side) -> Charged:
 
 
 def half_a_tick(
-    positions: Array, prices: Array, daily: Array, *, tick: float, slots: int, ddof: int = 1
+    positions: Array,
+    prices: Array,
+    daily: Array,
+    *,
+    tick: float,
+    slots: int,
+    ddof: int = 1,
+    exit_cost: float | None = None,
 ) -> Charged:
-    """An open-to-close rule paying half of one price step a side instead of 5 bp.
+    """An open-to-close rule paying half of one price step at the open instead of 5 bp.
 
     US shares moved in eighths of a dollar until June 1997 and in sixteenths
     until January 2001. Half a step is half the narrowest spread a stock could
-    then quote, taken on each stock's own price. ``.after`` reads the result.
+    then quote, taken on each stock's own price. The close pays the same, or
+    ``exit_cost`` as a fraction of the position, since a closing auction fills
+    every order at one price. ``.after`` reads the result.
     """
     held = positions != 0
     half = np.divide(tick / 2, prices, out=np.zeros_like(prices), where=held)
-    return Charged(daily=daily, traded=2 * (half / ONE_WAY_COST).sum(axis=1) / slots, ddof=ddof)
+    out = half if exit_cost is None else exit_cost * held
+    return Charged(daily=daily, traded=((half + out) / ONE_WAY_COST).sum(axis=1) / slots, ddof=ddof)
 
 
-def gap_side_on_a_tick(side: buy_on_gap.Side, opens: pd.DataFrame, tick: float) -> Charged:
+def gap_side_on_a_tick(
+    side: buy_on_gap.Side, opens: pd.DataFrame, tick: float, exit_cost: float | None = None
+) -> Charged:
     """Entry 18, one side, at :func:`half_a_tick`."""
-    prices = opens.to_numpy(dtype=float)
-    return half_a_tick(side.positions, prices, side.daily, tick=tick, slots=buy_on_gap.TOP_N)
+    return half_a_tick(
+        side.positions,
+        opens.to_numpy(dtype=float),
+        side.daily,
+        tick=tick,
+        slots=buy_on_gap.TOP_N,
+        exit_cost=exit_cost,
+    )
 
 
-def drift_on_a_tick(run: pead.Drift, opens: pd.DataFrame, tick: float) -> Charged:
+def drift_on_a_tick(
+    run: pead.Drift, opens: pd.DataFrame, tick: float, exit_cost: float | None = None
+) -> Charged:
     """Entry 12, or one run of Entry 46, at :func:`half_a_tick`. ``opens`` holds its stocks."""
-    prices = opens.loc[run.days].to_numpy(dtype=float)
-    return half_a_tick(run.positions, prices, run.daily, tick=tick, slots=pead.DENOMINATOR, ddof=0)
+    return half_a_tick(
+        run.positions,
+        opens.loc[run.days].to_numpy(dtype=float),
+        run.daily,
+        tick=tick,
+        slots=pead.DENOMINATOR,
+        ddof=0,
+        exit_cost=exit_cost,
+    )
 
 
 def gap_under_vix(side: buy_on_gap.Side, kept: vix_filter.Filtered) -> Charged:

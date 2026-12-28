@@ -624,48 +624,57 @@ class TestTheScreen:
         [
             (1.6175, 0.0, date(1989, 7, 1)),
             (1.6175, YEARS_OF_STUDIES, date(1981, 7, 1)),
-            (1.3341, 0.0, date(1984, 9, 1)),
-            (0.8524, 0.0, date(1962, 9, 1)),
             (1.3359, 0.0, date(1984, 9, 1)),
             (0.9237, 0.0, date(1968, 3, 1)),
             (0.8905, 0.0, date(1965, 10, 1)),
         ],
     )
     def test_how_far_back_a_row_needs_opening_prices(self, ratio, dropped, back_to) -> None:
-        """The last month whose first day leaves enough years: the short gap rule at
-        5 bp, without 1982 to 1989, and at half a sixteenth and half an eighth, then
-        the buy side, drift run B1 and Entry 12 at 5 bp."""
+        """The last month whose first day leaves enough years: the short gap rule, the
+        same without 1982 to 1989, the buy side, drift run B1 and Entry 12."""
         month_later = (back_to.replace(day=28) + timedelta(days=5)).replace(day=1)
         need = needed(ratio) + dropped
         assert years(back_to, GAP_END) >= need > years(month_later, GAP_END)
 
-    def test_the_old_price_step_against_the_whole_gap_span(self) -> None:
-        assert needed(0.8524) == pytest.approx(37.21, abs=0.005)
-        assert needed(0.6357) == pytest.approx(66.91, abs=0.005)
-        assert available(SP500) - YEARS_OF_STUDIES == pytest.approx(34.72, abs=0.005)
-        assert needed(0.6357) > available(SP500) > needed(0.8524) > 34.72
-
-    def test_the_short_gap_rule_at_the_costs_of_its_own_years(self) -> None:
-        """Fixed commissions of 1 to 2 percent ran until 1975-05-01, above the rule's
-        break-even of 48 bp a side. From then on it pays half an eighth, then half a
-        sixteenth. Each step's ratio counts by its years, as if volatility never moved."""
-        assert years(SP500[0][0], date(1975, 4, 30)) == pytest.approx(18.15, abs=0.005)
+    @pytest.mark.parametrize(
+        ("row", "eighth", "sixteenth", "blended", "chance"),
+        [
+            ("short, both sides", 0.8524, 1.3341, 0.90, 0.23),
+            ("short, entry only", 1.2446, 1.4778, 1.27, 0.86),
+            ("buy, both sides", 0.6357, 1.1049, 0.68, 0.03),
+            ("buy, entry only", 0.9984, 1.2226, 1.02, 0.44),
+        ],
+    )
+    def test_the_gap_rules_at_the_costs_of_their_own_years(
+        self, row, eighth, sixteenth, blended, chance
+    ) -> None:
+        """From May 1975, when fixed commissions ended. Each step's ratio counts by its
+        years, as if volatility never moved. "Entry only" pays 5 bp at the close."""
         span = years(MAY_DAY, GAP_END)
-        assert span == pytest.approx(24.56, abs=0.005)
         eighths = years(MAY_DAY, date(1997, 6, 23))
-        blended = (0.8524 * eighths + 1.3341 * (span - eighths)) / span
-        assert blended == pytest.approx(0.90, abs=0.005)
-        assert hurdle(N) / math.sqrt(span) == pytest.approx(1.05, abs=0.005)
-        chances = [
-            NORMAL.cdf(s * math.sqrt(span) - hurdle(N)) for s in (blended, 1.6175, 1.6175 / 2)
-        ]
-        assert chances == pytest.approx([0.23, 1.00, 0.12], abs=0.005)
+        ratio = (eighth * eighths + sixteenth * (span - eighths)) / span
+        assert ratio == pytest.approx(blended, abs=0.005)
+        assert NORMAL.cdf(ratio * math.sqrt(span) - hurdle(N)) == pytest.approx(chance, abs=0.005)
 
-    def test_the_kalman_row_without_the_years_before_decimals(self) -> None:
+    def test_the_years_the_gap_rules_have_after_fixed_commissions(self) -> None:
+        span = years(MAY_DAY, GAP_END)
+        assert years(SP500[0][0], date(1975, 4, 30)) == pytest.approx(18.15, abs=0.005)
+        assert span == pytest.approx(24.56, abs=0.005)
+        assert available(SP500) - YEARS_OF_STUDIES == pytest.approx(34.72, abs=0.005)
+        assert hurdle(N) / math.sqrt(span) == pytest.approx(1.05, abs=0.005)
+        at_5_bp = [NORMAL.cdf(s * math.sqrt(span) - hurdle(N)) for s in (1.6175, 1.6175 / 2)]
+        assert at_5_bp == pytest.approx([1.00, 0.12], abs=0.005)
+
+    def test_the_kalman_row_on_its_decimal_years_alone(self) -> None:
+        """At 5 bp, then at half of a two-cent and a one-cent spread."""
         decimals = available(((date(2001, 1, 29), EWA_EWC_BEFORE[1]), EWA_EWC[1]))
         assert decimals == pytest.approx(9.98, abs=0.005)
-        assert decimals < needed(1.4971)
-        assert hurdle(N) / math.sqrt(decimals) == pytest.approx(1.65, abs=0.005)
+        needs = [needed(s) for s in (1.4971, 1.5360, 1.9574)]
+        assert needs == pytest.approx([12.06, 11.46, 7.06], abs=0.01)
+        chances = [
+            NORMAL.cdf(s * math.sqrt(decimals) - hurdle(N)) for s in (1.4971, 1.5360, 1.9574)
+        ]
+        assert chances == pytest.approx([0.32, 0.36, 0.84], abs=0.005)
 
     def test_the_gap_rows_need_opening_prices_before_1992(self) -> None:
         assert available(SP500_OPENS) == pytest.approx(7.44, abs=0.005)

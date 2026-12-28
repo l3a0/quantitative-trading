@@ -149,11 +149,17 @@ class TestAfterCosts:
         assert row.before == pytest.approx(before, abs=5e-7)
         assert row.after == pytest.approx(after, abs=5e-5)
 
-    @pytest.mark.parametrize(("tick", "after"), [(1 / 8, -1.6230), (1 / 16, 0.0195)])
-    def test_run_b1_at_half_an_old_price_step_a_side(self, sources, runs, tick, after) -> None:
+    @pytest.mark.parametrize(
+        ("tick", "after", "exit_at_5_bp"), [(1 / 8, -1.6230, -0.3759), (1 / 16, 0.0195, 0.4721)]
+    )
+    def test_run_b1_at_half_an_old_price_step_a_side(
+        self, sources, runs, tick, after, exit_at_5_bp
+    ) -> None:
         opens = sources.opens[sources.universe("CAL")]
         row = after_costs.drift_on_a_tick(runs["B1"], opens, tick)
         assert row.after == pytest.approx(after, abs=5e-5)
+        row = after_costs.drift_on_a_tick(runs["B1"], opens, tick, after_costs.ONE_WAY_COST)
+        assert row.after == pytest.approx(exit_at_5_bp, abs=5e-5)
 
 
 class TestR1:

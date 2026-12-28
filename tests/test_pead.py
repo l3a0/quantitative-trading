@@ -141,10 +141,16 @@ class TestAfterCosts:
         assert row.before == pytest.approx(1.490875, abs=5e-7), SPEC
         assert row.after == pytest.approx(0.8905, abs=5e-5), SPEC
 
-    @pytest.mark.parametrize(("tick", "after"), [(1 / 8, -1.1692), (1 / 16, 0.1699)])
-    def test_at_half_an_old_price_step_a_side(self, sources, drift, tick, after) -> None:
+    @pytest.mark.parametrize(
+        ("tick", "after", "exit_at_5_bp"), [(1 / 8, -1.1692, -0.1407), (1 / 16, 0.1699, 0.5324)]
+    )
+    def test_at_half_an_old_price_step_a_side(
+        self, sources, drift, tick, after, exit_at_5_bp
+    ) -> None:
         row = after_costs.drift_on_a_tick(drift, sources[2], tick)
         assert row.after == pytest.approx(after, abs=5e-5), SPEC
+        row = after_costs.drift_on_a_tick(drift, sources[2], tick, after_costs.ONE_WAY_COST)
+        assert row.after == pytest.approx(exit_at_5_bp, abs=5e-5), SPEC
 
 
 class TestTheSpecification:
