@@ -71,7 +71,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from chan import buy_on_gap, matlab_helpers
+from chan import after_costs, buy_on_gap, matlab_helpers
 from chan.buy_on_gap import (
     AVERAGE_LOOKBACK,
     BOOK_APR_PERCENT,
@@ -104,6 +104,8 @@ from chan.pead_figures import cumulative_return, longest_spell
 from chan.series import WindowCrossesScaleBreak, refuse_window_crossing_a_break, scale_breaks
 from chan.vintage import VintageUnavailable
 from tests.support.committed_vintages import LIFTED_SOURCES
+
+TICKER_CHECKS = REPO_ROOT / "research" / "filings" / "earnings" / "tickers.csv"
 
 SPEC = (
     "inputdataohlcdaily_stocks_20120424/ Open, High, Low and Close over 1,500 days, "
@@ -152,6 +154,88 @@ def first_edition(sources) -> tuple[Side, Side]:
 def _first_held(side: Side) -> str:
     held = np.count_nonzero(side.positions, axis=1) > 0
     return str(side.days[held][0].date())
+
+
+class TestAfterCosts:
+    """Entry 18's two sides after 5 bp a side, exploratory, on the span the entry already read."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, long) -> None:
+        row = after_costs.gap_side(long)
+        assert row.before == pytest.approx(1.537063, abs=5e-7), SPEC
+        assert row.after == pytest.approx(1.3359, abs=5e-5), SPEC
+
+    def test_the_short_side(self, short) -> None:
+        row = after_costs.gap_side(short)
+        assert row.before == pytest.approx(1.785302, abs=5e-7), SPEC
+        assert row.after == pytest.approx(1.6175, abs=5e-5), SPEC
+        assert row.break_even == pytest.approx(0.004815, abs=5e-7), SPEC
+
+    def test_the_short_side_by_year(self, short) -> None:
+        """No year loses, 2009 earns almost nothing, and ten days earn half the profit."""
+        row = after_costs.gap_side(short)
+        net = pd.Series(row.daily - after_costs.ONE_WAY_COST * row.traded, index=short.days)
+        assert net.groupby(net.index.year).agg(after_costs.sharpe).round(2).to_dict() == {
+            2006: 1.49,
+            2007: 3.05,
+            2008: 2.18,
+            2009: 0.12,
+            2010: 2.36,
+            2011: 1.08,
+            2012: 1.02,
+        }, SPEC
+        assert net.nlargest(10).sum() / net.sum() == pytest.approx(0.530, abs=5e-4), SPEC
+        assert (short.trades, short.days_held) == (725, 338), SPEC
+
+    def test_the_short_side_by_year_at_half_an_eighth(self, sources, short) -> None:
+        """The two weakest years turn to losses, and ten days earn 92 percent."""
+        row = after_costs.gap_side_on_a_tick(short, sources[1]["Open"], 1 / 8)
+        net = pd.Series(row.daily - after_costs.ONE_WAY_COST * row.traded, index=short.days)
+        by_year = net.groupby(net.index.year).agg(after_costs.sharpe).round(2)
+        assert by_year[by_year < 0].to_dict() == {2009: -0.62, 2012: -0.57}, SPEC
+        assert net.nlargest(10).sum() / net.sum() == pytest.approx(0.918, abs=5e-4), SPEC
+
+    def test_the_short_side_trades_the_vendor_check_did_not_match(self, sources, short) -> None:
+        """Entry 46 checked each of Chan's tickers against Alpha Vantage's daily bars
+        over 2011 to 2012. Leaving out the stocks that failed flatters the rule."""
+        checks = pd.read_csv(TICKER_CHECKS, index_col="ticker")
+        opens, closes = sources[1]["Open"], sources[1]["Close"]
+        row = checks.loc[opens.columns]
+        passed = (row.archive_check == "pass").to_numpy()
+        renamed = passed & (row.archive_ticker != row.index).to_numpy()
+        held = short.positions != 0
+        assert (held[:, ~passed].sum(), held[:, ~passed].any(axis=0).sum()) == (72, 35)
+        assert held[:, renamed].sum() == 73
+        kept = np.where(passed, short.positions, 0)
+        moves = np.nan_to_num(closes.to_numpy(float) / opens.to_numpy(float) - 1)
+        net = (kept * moves - 2 * after_costs.ONE_WAY_COST * np.abs(kept)).sum(axis=1) / TOP_N
+        assert after_costs.sharpe(net) == pytest.approx(1.7805, abs=5e-5), SPEC
+
+    def test_the_short_side_without_the_2008_ban_on_shorting(self, short) -> None:
+        """From 2008-09-19 to 2008-10-08 the SEC barred shorting financial stocks."""
+        row = after_costs.gap_side(short)
+        banned = (short.days >= "2008-09-19") & (short.days <= "2008-10-08")
+        net = (row.daily - after_costs.ONE_WAY_COST * row.traded)[~banned]
+        assert after_costs.sharpe(net) == pytest.approx(1.5150, abs=5e-5), SPEC
+
+    @pytest.mark.parametrize(
+        ("name", "tick", "after", "exit_at_5_bp"),
+        [
+            ("short", 1 / 8, 0.8524, 1.2446),
+            ("short", 1 / 16, 1.3341, 1.4778),
+            ("long", 1 / 8, 0.6357, 0.9984),
+            ("long", 1 / 16, 1.1049, 1.2226),
+        ],
+    )
+    def test_at_half_an_old_price_step_a_side(
+        self, sources, request, name, tick, after, exit_at_5_bp
+    ) -> None:
+        """What each side keeps on this span if it paid the steps its unread years had,
+        on both sides or on the entry alone."""
+        side, opens = request.getfixturevalue(name), sources[1]["Open"]
+        row = after_costs.gap_side_on_a_tick(side, opens, tick)
+        assert row.after == pytest.approx(after, abs=5e-5), SPEC
+        row = after_costs.gap_side_on_a_tick(side, opens, tick, after_costs.ONE_WAY_COST)
+        assert row.after == pytest.approx(exit_at_5_bp, abs=5e-5), SPEC
 
 
 class TestTheSpecification:

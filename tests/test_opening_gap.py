@@ -66,7 +66,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from chan import matlab_helpers, paths
+from chan import after_costs, matlab_helpers, paths
 from chan import opening_gap as module
 from chan.khandani_lo_book_two import gap, matches
 from chan.matlab_helpers import backshift, drawdown_path, smartstd_first_edition
@@ -147,6 +147,15 @@ def printed() -> str:
 def no_arguments(monkeypatch):
     """``main`` parses ``sys.argv``, which under pytest holds pytest's own arguments."""
     monkeypatch.setattr("sys.argv", ["chan.opening_gap"])
+
+
+class TestAfterCosts:
+    """Entry 40 after 5 bp a side, exploratory, on the span the entry already read."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, result) -> None:
+        row = after_costs.fstx_gap(result)
+        assert row.before == pytest.approx(1.441620, abs=5e-7)
+        assert row.after == pytest.approx(0.7868, abs=5e-5)
 
 
 class TestTheVintage:

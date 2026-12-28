@@ -45,8 +45,8 @@ import pandas as pd
 import pytest
 from scipy import stats
 
+from chan import after_costs, paths
 from chan import aud_cad_johansen as module
-from chan import paths
 from chan.aud_cad_johansen import (
     AGREEMENT,
     BOOK_APR_PERCENT,
@@ -157,6 +157,15 @@ def _returns_from(prices: np.ndarray, hedge: np.ndarray, start: int, lookback: i
     for t in range(start, len(prices)):
         units[t] = units_on(prices, hedge[t], t, lookback)
     return daily_returns(units[:, None] * hedge * prices, prices)
+
+
+class TestAfterCosts:
+    """Entry 25 after 5 bp a side, exploratory, on the span the entry already read."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, result) -> None:
+        row = after_costs.aud_cad(result)
+        assert row.before == pytest.approx(1.610890, abs=5e-7)
+        assert row.after == pytest.approx(1.0457, abs=5e-5)
 
 
 class TestTheSpecification:

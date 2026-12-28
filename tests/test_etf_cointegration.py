@@ -54,8 +54,8 @@ import pandas as pd
 import pytest
 from ithildincore.timeseries import ADF_CRIT_CONST, EG_CRIT_N2, ols
 
+from chan import after_costs, paths
 from chan import etf_cointegration as module
-from chan import paths
 from chan.etf_cointegration import (
     BOOK_APR_PERCENT,
     BOOK_CADF_T,
@@ -128,6 +128,15 @@ def no_arguments(monkeypatch):
 
 def _printed(rows) -> np.ndarray:
     return np.array([[float(cell) for cell in row] for row in rows])
+
+
+class TestAfterCosts:
+    """Entry 23 after 5 bp a side, exploratory, on the span the entry already read."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, sources) -> None:
+        row = after_costs.johansen_triplet(sources[1])
+        assert row.before == pytest.approx(1.391310, abs=5e-7), SPEC
+        assert row.after == pytest.approx(0.9766, abs=5e-5), SPEC
 
 
 class TestTheVintage:

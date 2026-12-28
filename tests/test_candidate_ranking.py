@@ -12,6 +12,8 @@ Each input below is copied from the assertion that pins it, and the comment
 beside it names that assertion. The price of copying is that a re-pin there
 does not fail here. The ranking is a dated document read at ``6da0ee38``, so
 a re-pin upstream means re-deriving the ranking rather than editing a cell.
+Issue 777's fifteen after-cost figures were added later, from the
+``TestAfterCosts`` class in each entry's own test file.
 
 Only one input is read from data. Entry 52's seasonal-momentum series is
 measured over 1965 to 2024, the span Entry 52 already read. The months from
@@ -24,14 +26,14 @@ from __future__ import annotations
 
 import math
 import sys
-from datetime import date
+from datetime import date, timedelta
 from statistics import NormalDist
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from chan import cross_sectional_momentum
+from chan import after_costs, cross_sectional_momentum
 from chan.open_asset_pricing import long_short_returns
 
 NORMAL = NormalDist()
@@ -225,7 +227,8 @@ class TestTheAfterCostRows:
         assert t_from_sharpe(net, days) == pytest.approx(after, abs=5e-5)
 
     def test_none_reaches_the_hurdle_and_one_reaches_two(self) -> None:
-        """Only Entry 44's S&P 600 opens reach t = 2 after costs, on one year a search loaded."""
+        """Of the rows measured before issue 777, only Entry 44's S&P 600 opens reach
+        t = 2 after costs, on one year a search loaded."""
         reaching = [r for r, (_, s, d) in AFTER_COST_ROWS.items() if t_from_sharpe(s, d) >= 2]
         assert reaching == ["44b S&P 600 opens"]
         assert all(t_from_sharpe(s, d) < hurdle(N_NARROW) for _, s, d in AFTER_COST_ROWS.values())
@@ -244,6 +247,95 @@ class TestTheAfterCostRows:
         assert (hurdle(N) / sharpe) ** 2 == pytest.approx(expected, abs=0.05)
 
 
+#: The fifteen rows of issue 777, as ``(Sharpe ratio before costs, after 5 bp a
+#: side, days measured)``, each from ``TestAfterCosts`` in its entry's test file.
+MEASURED = {
+    "19 Example 4.4 opens": (4.713284, 2.5806, 1260),
+    "18 short on gap": (1.785302, 1.6175, 1500),
+    "32 Kalman EWA/EWC": (2.361162, 1.4971, 1500),
+    "18 buy on gap": (1.537063, 1.3359, 1500),
+    "23 Johansen EWA/EWC/IGE": (1.391310, 0.9766, 1500),
+    "40 FSTX opening gap": (1.441620, 0.7868, 2000),
+    "35 VX calendar B3": (1.457009, 1.1352, 889),
+    "36 TU on lagged roll": (1.803348, 1.0647, 913),
+    "34 CL calendar spread": (1.278216, 0.8667, 1164),
+    "28 VX against ES": (1.393201, 1.2937, 449),
+    "25 AUD.USD and CAD.USD": (1.610890, 1.0457, 612),
+    "47 buy on gap under the VIX filter": (1.417425, 1.3777, 190),
+    "46 drift run B1": (1.704460, 0.9237, 330),
+    "12 drift": (1.490875, 0.8905, 330),
+    "46 drift run A_U": (1.281504, 0.5759, 330),
+}
+
+
+#: The name ``chan.after_costs`` prints for each row of ``MEASURED``.
+PRINTED = {
+    "19 Example 4.4 opens": "Entry 19, Example 4.4",
+    "18 short on gap": "Entry 18, short on gap",
+    "32 Kalman EWA/EWC": "Entry 32, Kalman EWA and EWC",
+    "18 buy on gap": "Entry 18, buy on gap",
+    "23 Johansen EWA/EWC/IGE": "Entry 23, EWA, EWC and IGE",
+    "40 FSTX opening gap": "Entry 40, FSTX",
+    "35 VX calendar B3": "Entry 35, VX B3",
+    "36 TU on lagged roll": "Entry 36, TU on the roll",
+    "34 CL calendar spread": "Entry 34, CL calendar spread",
+    "28 VX against ES": "Entry 28, VX against ES",
+    "25 AUD.USD and CAD.USD": "Entry 25, AUD.USD and CAD.USD",
+    "47 buy on gap under the VIX filter": "Entry 47, buy on gap under VIX",
+    "46 drift run B1": "Entry 46, drift run B1",
+    "12 drift": "Entry 12, drift",
+    "46 drift run A_U": "Entry 46, drift run A_U",
+}
+
+
+def test_the_module_prints_the_measured_rows() -> None:
+    """Every row's days and both ratios, each from its entry's committed sources."""
+    rows = after_costs.measure()
+    assert set(rows) == set(PRINTED.values())
+    for name, (before, after, days) in MEASURED.items():
+        row = rows[PRINTED[name]]
+        assert len(row.daily) == days, name
+        assert row.before == pytest.approx(before, abs=5e-7), name
+        assert row.after == pytest.approx(after, abs=5e-5), name
+
+
+class TestTheMeasuredRows:
+    @pytest.mark.parametrize(
+        ("row", "after"),
+        [
+            ("19 Example 4.4 opens", 5.77),
+            ("18 short on gap", 3.95),
+            ("32 Kalman EWA/EWC", 3.65),
+            ("18 buy on gap", 3.26),
+            ("23 Johansen EWA/EWC/IGE", 2.38),
+            ("40 FSTX opening gap", 2.22),
+            ("35 VX calendar B3", 2.13),
+            ("36 TU on lagged roll", 2.03),
+            ("34 CL calendar spread", 1.86),
+            ("28 VX against ES", 1.73),
+            ("25 AUD.USD and CAD.USD", 1.63),
+            ("47 buy on gap under the VIX filter", 1.20),
+            ("46 drift run B1", 1.06),
+            ("12 drift", 1.02),
+            ("46 drift run A_U", 0.66),
+        ],
+    )
+    def test_each_sharpe_as_a_t(self, row: str, after: float) -> None:
+        _, net, days = MEASURED[row]
+        assert t_from_sharpe(net, days) == pytest.approx(after, abs=0.005)
+
+    def test_the_screen_reads_the_same_figures(self) -> None:
+        """Entry 47 is the exception. Its own ratio skips the days its filter leaves out."""
+        differs = {row for row, m in MEASURED.items() if SCREEN[row][0] != m[1]}
+        assert differs == {"47 buy on gap under the VIX filter"}
+        assert all(SCREEN[row][1] for row in MEASURED)
+
+    def test_only_example_4_4_clears_the_hurdle_and_only_on_a_loaded_span(self) -> None:
+        """Its span is the second book's, so it fails the pass mark's third rule."""
+        clearing = [r for r, (_, s, d) in MEASURED.items() if t_from_sharpe(s, d) >= hurdle(N)]
+        assert clearing == ["19 Example 4.4 opens"]
+
+
 def available(spans: tuple[tuple[date, date], ...]) -> float:
     """The years of every span no search loaded, joined into one holdout."""
     return sum(years(start, end) for start, end in spans)
@@ -260,16 +352,42 @@ def needed(sharpe: float, n: int = N) -> float:
 #: Each span starts the day after a search's last day, or on the day the
 #: instrument began trading, and ends the day before a search's first day.
 #: Spans outside every file held have to be bought.
-EWA_EWC = ((date(1996, 3, 18), date(2006, 4, 25)), (date(2012, 4, 10), SPAN_END))
+#: iShares gives both funds an inception date of 1996-03-12, and this counts from
+#: 1996-03-18, taken as their first trading day.
+EWA_EWC_BEFORE = (date(1996, 3, 18), date(2006, 4, 25))
+EWA_EWC_AFTER = (date(2012, 4, 10), SPAN_END)
+#: Two public write-ups run the pair past 2012. One, a Kalman filter posted in
+#: 2018, plots 2010 to 2018. The other, on QuantConnect, was seen only as a search
+#: result that gives 2012 to 2021. Ruling 1 is read at its widest, so every year
+#: from 2012-04-10 to 2021-12-31 is dropped.
+EWA_EWC = (EWA_EWC_BEFORE, (date(2022, 1, 1), SPAN_END))
 EWA_EWC_IGE = ((date(2001, 10, 22), date(2006, 4, 25)), (date(2012, 4, 10), SPAN_END))
 TU = ((date(2012, 8, 14), SPAN_END),)
 VX = ((date(2004, 3, 26), date(2004, 5, 31)), (date(2012, 5, 9), SPAN_END))
 FSTX = ((date(1998, 6, 22), date(2004, 7, 6)), (date(2012, 5, 18), SPAN_END))
 CL = ((date(1983, 3, 30), date(1986, 11, 2)), (date(2012, 8, 14), SPAN_END))
 AUD_CAD = ((date(1983, 12, 12), date(2007, 7, 20)),)
-#: Point-in-time S&P 500 members before Chan's file. Norgate's membership is
-#: reported to reach 1967. How far back opening prices reach is not established.
-SP500 = ((date(1967, 1, 3), date(1999, 11, 23)),)
+#: Point-in-time S&P 500 members before Chan's file. Norgate's content table starts
+#: its membership in March 1957. How far back opening prices reach is not
+#: established. The ranking used 1967, from a forum post, until 2026-12-28.
+SP500 = ((date(1957, 3, 4), date(1999, 11, 23)),)
+SP500_FROM_1967 = ((date(1967, 1, 3), date(1999, 11, 23)),)
+#: The same years from June 1992, when a library's guide to CRSP says its opening
+#: prices resume after a gap from 1962.
+SP500_OPENS = ((date(1992, 6, 15), date(1999, 11, 23)),)
+#: And from January 1990, when the VIX's history starts.
+SP500_VIX = ((date(1990, 1, 2), date(1999, 11, 23)),)
+#: The span's last day, the day fixed commissions ended, and the years that three
+#: studies of early price reversals on the NYSE lie inside.
+GAP_END = SP500[0][1]
+MAY_DAY = date(1975, 5, 1)
+YEARS_OF_STUDIES = years(date(1982, 1, 1), date(1989, 12, 31))
+#: And outside Bernard and Thomas's drift sample, 1974 to 1986, which is a different
+#: rule on the same effect.
+SP500_DRIFT = (
+    (date(1957, 3, 4), date(1973, 12, 31)),
+    (date(1987, 1, 1), date(1999, 11, 23)),
+)
 #: The S&P 600 from its launch to Chan's file. 1999-11 on is in the Alpha
 #: Vantage cross-section, survivors only. The years before have to be bought.
 SP600 = ((date(1994, 10, 28), date(2004, 1, 14)),)
@@ -279,9 +397,10 @@ SP400 = ((date(1991, 6, 19), date(2005, 11, 30)), (date(2007, 1, 1), date(2015, 
 #: The owner ruled on 2026-10-28 that a span inside a rule's published record
 #: does not count. Lo and MacKinlay published the contrarian weighting on weekly
 #: CRSP returns from 1962-07-06 to 1987-12-31, and Khandani and Lo ran it on
-#: daily returns from 1995-01 to 2007-08. The reversal rows keep what lies
-#: outside both.
-SP500_REVERSAL = ((date(1988, 1, 1), date(1994, 12, 31)),)
+#: daily returns from 1995-01 to 2007-08. Jegadeesh and Titman ran the same
+#: weights on weekly returns from 1963 to 1990. The reversal rows keep what lies
+#: outside all three.
+SP500_REVERSAL = ((date(1991, 1, 1), date(1994, 12, 31)),)
 SP600_REVERSAL = ((date(1994, 10, 28), date(1994, 12, 31)),)
 SP400_REVERSAL = ((date(1991, 6, 19), date(1994, 12, 31)), (date(2007, 9, 1), date(2015, 12, 31)))
 #: Open Source Asset Pricing publishes MomSeasonShort's returns from 1927. The
@@ -306,33 +425,34 @@ NVDA_BARS = ((date(1999, 1, 22), date(2015, 12, 31)),)
 #: years available fall short of the years needed fails whatever its cost.
 SCREEN = {
     # Entry 32, tests/test_kalman_hedge.py
-    "32 Kalman EWA/EWC": (2.36116164, False, EWA_EWC),
+    "32 Kalman EWA/EWC": (1.4971, True, EWA_EWC),
     # Entry 25, tests/test_aud_cad_johansen.py, AUD floating from 1983-12-12
-    "25 AUD.USD and CAD.USD": (1.6108902337, False, AUD_CAD),
+    "25 AUD.USD and CAD.USD": (1.0457, True, AUD_CAD),
     # Entry 36, tests/test_roll_momentum.py
-    "36 TU on lagged roll": (1.803348, False, TU),
+    "36 TU on lagged roll": (1.0647, True, TU),
     # Entry 40, tests/test_opening_gap.py
-    "40 FSTX opening gap": (1.441620, False, FSTX),
+    "40 FSTX opening gap": (0.7868, True, FSTX),
     # Entry 23, tests/test_etf_cointegration.py
-    "23 Johansen EWA/EWC/IGE": (1.3913100883, False, EWA_EWC_IGE),
+    "23 Johansen EWA/EWC/IGE": (0.9766, True, EWA_EWC_IGE),
     # Entry 35, tests/test_vx_calendar_spread.py, B3
-    "35 VX calendar B3": (1.457009, False, VX),
+    "35 VX calendar B3": (1.1352, True, VX),
     # Entry 28, tests/test_vx_es.py
-    "28 VX against ES": (1.393201, False, VX),
+    "28 VX against ES": (1.2937, True, VX),
     # Entry 34, tests/test_calendar_spread_reversion.py
-    "34 CL calendar spread": (1.278216, False, CL),
+    "34 CL calendar spread": (0.8667, True, CL),
     # Entry 19, tests/test_khandani_lo_book_two.py, Examples 4.4 and 4.3
-    "19 Example 4.4 opens": (4.713284, False, SP500_REVERSAL),
+    "19 Example 4.4 opens": (2.5806, True, SP500_REVERSAL),
     "19 Example 4.3 closes": (1.259478, False, SP500_REVERSAL),
     # Entry 18, tests/test_buy_on_gap.py
-    "18 buy on gap": (1.5371, False, SP500),
-    "18 short on gap": (1.7853, False, SP500),
-    # Entry 47, tests/test_vix_filter.py
-    "47 buy on gap under the VIX filter": (1.417425, False, SP500),
-    # Entry 46, tests/test_pead_rerun.py, its lowest and highest runs, and Entry 12
-    "46 drift run A_U": (1.2815, False, SP500),
-    "46 drift run B1": (1.7045, False, SP500),
-    "12 drift": (1.4909, False, SP500),
+    "18 buy on gap": (1.3359, True, SP500),
+    "18 short on gap": (1.6175, True, SP500),
+    # Entry 47, tests/test_vix_filter.py, with its idle days counted, since the
+    # span it is held against is calendar years
+    "47 buy on gap under the VIX filter": (0.4898, True, SP500_VIX),
+    # Entry 46, tests/test_pead_rerun.py, its lowest and highest runs before costs, and Entry 12
+    "46 drift run A_U": (0.5759, True, SP500),
+    "46 drift run B1": (0.9237, True, SP500),
+    "12 drift": (0.8905, True, SP500),
     # Entry 31, tests/test_cl_reversal_momentum.py
     "31 CL reversal and momentum": (1.100368, False, CL),
     # Entry 33, tests/test_tu_momentum.py
@@ -416,22 +536,22 @@ class TestTheScreen:
     @pytest.mark.parametrize(
         ("row", "years_available", "years_needed"),
         [
-            ("32 Kalman EWA/EWC", 24.57, 4.85),
-            ("25 AUD.USD and CAD.USD", 23.60, 10.42),
-            ("36 TU on lagged roll", 14.13, 8.31),
-            ("40 FSTX opening gap", 20.41, 13.01),
-            ("23 Johansen EWA/EWC/IGE", 18.98, 13.97),
-            ("35 VX calendar B3", 14.57, 12.74),
-            ("28 VX against ES", 14.57, 13.93),
-            ("34 CL calendar spread", 17.72, 16.55),
-            ("19 Example 4.4 opens", 7.00, 1.22),
-            ("19 Example 4.3 closes", 7.00, 17.05),
-            ("18 buy on gap", 32.89, 11.44),
-            ("18 short on gap", 32.89, 8.48),
-            ("47 buy on gap under the VIX filter", 32.89, 13.46),
-            ("46 drift run A_U", 32.89, 16.47),
-            ("46 drift run B1", 32.89, 9.31),
-            ("12 drift", 32.89, 12.16),
+            ("32 Kalman EWA/EWC", 14.85, 12.06),
+            ("25 AUD.USD and CAD.USD", 23.60, 24.73),
+            ("36 TU on lagged roll", 14.13, 23.85),
+            ("40 FSTX opening gap", 20.41, 43.68),
+            ("23 Johansen EWA/EWC/IGE", 18.98, 28.35),
+            ("35 VX calendar B3", 14.57, 20.98),
+            ("28 VX against ES", 14.57, 16.16),
+            ("34 CL calendar spread", 17.72, 36.00),
+            ("19 Example 4.4 opens", 4.00, 4.06),
+            ("19 Example 4.3 closes", 4.00, 17.05),
+            ("18 buy on gap", 42.72, 15.15),
+            ("18 short on gap", 42.72, 10.34),
+            ("47 buy on gap under the VIX filter", 9.89, 112.71),
+            ("46 drift run A_U", 42.72, 81.53),
+            ("46 drift run B1", 42.72, 31.69),
+            ("12 drift", 42.72, 34.10),
             ("31 CL reversal and momentum", 17.72, 22.33),
             ("33 TU momentum", 14.13, 24.93),
             ("41 VX against ES on roll", 14.57, 25.44),
@@ -444,13 +564,13 @@ class TestTheScreen:
             ("sibling generative 0.05 delta call", 2.97, 57.12),
             ("44b S&P 600 opens", 0.18, 6.59),
             ("50d S&P 600 control opens", 0.18, 9.46),
-            ("10 rule A S&P 500 opens", 7.00, 13.80),
-            ("10 rule A without the fill", 7.00, 25.32),
-            ("10 step one from rule B to rule A", 7.00, 26.25),
-            ("10 step two from rule B to rule A", 7.00, 25.45),
-            ("10 step three from rule B to rule A", 7.00, 25.42),
-            ("10 rule B S&P 500 opens", 7.00, 39.32),
-            ("19 row 10 S&P 500 closes", 7.00, 187.55),
+            ("10 rule A S&P 500 opens", 4.00, 13.80),
+            ("10 rule A without the fill", 4.00, 25.32),
+            ("10 step one from rule B to rule A", 4.00, 26.25),
+            ("10 step two from rule B to rule A", 4.00, 25.45),
+            ("10 step three from rule B to rule A", 4.00, 25.42),
+            ("10 rule B S&P 500 opens", 4.00, 39.32),
+            ("19 row 10 S&P 500 closes", 4.00, 187.55),
             ("50b S&P 400 opens", 11.87, 113.36),
             ("50c S&P 600 control closes", 0.18, 8178.35),
         ],
@@ -462,38 +582,177 @@ class TestTheScreen:
         assert available(spans) == pytest.approx(years_available, abs=0.005)
         assert needed(sharpe) == pytest.approx(years_needed, abs=0.005)
 
-    def test_the_rows_a_measurement_at_5_bp_could_make_registrable(self) -> None:
-        assert reaching(N, after_costs=False) == sorted(
-            [
-                "32 Kalman EWA/EWC",
-                "25 AUD.USD and CAD.USD",
-                "36 TU on lagged roll",
-                "40 FSTX opening gap",
-                "23 Johansen EWA/EWC/IGE",
-                "35 VX calendar B3",
-                "28 VX against ES",
-                "34 CL calendar spread",
-                "19 Example 4.4 opens",
-                "18 buy on gap",
-                "18 short on gap",
-                "47 buy on gap under the VIX filter",
-                "46 drift run A_U",
-                "46 drift run B1",
-                "12 drift",
-            ]
+    def test_no_row_still_waits_for_an_after_cost_figure(self) -> None:
+        """Every row whose figure before costs has the years was measured after them."""
+        assert reaching(N, after_costs=False) == []
+
+    def test_five_rows_have_the_years_after_costs(self) -> None:
+        assert reaching(N, after_costs=True) == [
+            "12 drift",
+            "18 buy on gap",
+            "18 short on gap",
+            "32 Kalman EWA/EWC",
+            "46 drift run B1",
+        ]
+
+    def test_the_approved_ratio_puts_the_short_gap_rule_first(self) -> None:
+        """Years available over years needed, the order the owner approved."""
+        ratios = {
+            row: available(SCREEN[row][2]) / needed(SCREEN[row][0])
+            for row in reaching(N, after_costs=True)
+        }
+        assert sorted(ratios, key=ratios.get, reverse=True) == [
+            "18 short on gap",
+            "18 buy on gap",
+            "46 drift run B1",
+            "12 drift",
+            "32 Kalman EWA/EWC",
+        ]
+        assert ratios == pytest.approx(
+            {
+                "18 short on gap": 4.13,
+                "18 buy on gap": 2.82,
+                "46 drift run B1": 1.35,
+                "12 drift": 1.25,
+                "32 Kalman EWA/EWC": 1.23,
+            },
+            abs=0.005,
         )
 
-    def test_no_row_with_an_after_cost_figure_has_the_years(self) -> None:
-        assert reaching(N, after_costs=True) == []
+    @pytest.mark.parametrize(
+        ("ratio", "dropped", "back_to"),
+        [
+            (1.6175, 0.0, date(1989, 7, 1)),
+            (1.6175, YEARS_OF_STUDIES, date(1981, 7, 1)),
+            (1.3359, 0.0, date(1984, 9, 1)),
+            (1.3359, YEARS_OF_STUDIES, date(1976, 9, 1)),
+            (0.9237, 0.0, date(1968, 3, 1)),
+            (0.8905, 0.0, date(1965, 10, 1)),
+        ],
+    )
+    def test_how_far_back_a_row_needs_opening_prices(self, ratio, dropped, back_to) -> None:
+        """The last month whose first day leaves enough years: the short gap rule, the
+        same without 1982 to 1989, the buy side both ways, drift run B1 and Entry 12."""
+        month_later = (back_to.replace(day=28) + timedelta(days=5)).replace(day=1)
+        need = needed(ratio) + dropped
+        assert years(back_to, GAP_END) >= need > years(month_later, GAP_END)
+
+    @pytest.mark.parametrize(
+        ("row", "eighth", "sixteenth", "blended", "chance", "without_studies"),
+        [
+            ("short, both sides", 0.8524, 1.3341, 0.90, 0.23, 0.07),
+            ("short, entry only", 1.2446, 1.4778, 1.27, 0.86, 0.50),
+            ("buy, both sides", 0.6357, 1.1049, 0.68, 0.03, 0.01),
+            ("buy, entry only", 0.9984, 1.2226, 1.02, 0.44, 0.16),
+        ],
+    )
+    def test_the_gap_rules_at_the_costs_of_their_own_years(
+        self, row, eighth, sixteenth, blended, chance, without_studies
+    ) -> None:
+        """From May 1975, when fixed commissions ended. Each step's ratio counts by its
+        years, as if volatility never moved. "Entry only" pays 5 bp at the close."""
+        span = years(MAY_DAY, GAP_END)
+        eighths = years(MAY_DAY, date(1997, 6, 23))
+        ratio = (eighth * eighths + sixteenth * (span - eighths)) / span
+        assert ratio == pytest.approx(blended, abs=0.005)
+        assert NORMAL.cdf(ratio * math.sqrt(span) - hurdle(N)) == pytest.approx(chance, abs=0.005)
+        short = span - YEARS_OF_STUDIES
+        ratio = (eighth * (eighths - YEARS_OF_STUDIES) + sixteenth * (span - eighths)) / short
+        odds = NORMAL.cdf(ratio * math.sqrt(short) - hurdle(N))
+        assert odds == pytest.approx(without_studies, abs=0.005)
+
+    def test_when_the_short_gap_rule_has_even_odds_at_the_costs_of_its_years(self) -> None:
+        """With the exit at 5 bp, opens from May 1983 are enough and from June are
+        not. With the exit paying the step, May 1975 is already too late."""
+
+        def t_at_the_end(start: date, eighth: float, sixteenth: float) -> float:
+            span, eighths = years(start, GAP_END), years(start, date(1997, 6, 23))
+            return (eighth * eighths + sixteenth * (span - eighths)) / math.sqrt(span)
+
+        may, june = date(1983, 5, 1), date(1983, 6, 1)
+        assert t_at_the_end(may, 1.2446, 1.4778) >= hurdle(N)
+        assert t_at_the_end(june, 1.2446, 1.4778) < hurdle(N)
+        assert t_at_the_end(MAY_DAY, 0.8524, 1.3341) < hurdle(N)
+
+    def test_the_years_the_gap_rules_have_after_fixed_commissions(self) -> None:
+        span = years(MAY_DAY, GAP_END)
+        assert years(SP500[0][0], date(1975, 4, 30)) == pytest.approx(18.15, abs=0.005)
+        assert span == pytest.approx(24.56, abs=0.005)
+        assert available(SP500) - YEARS_OF_STUDIES == pytest.approx(34.72, abs=0.005)
+        assert hurdle(N) / math.sqrt(span) == pytest.approx(1.05, abs=0.005)
+        at_5_bp = [NORMAL.cdf(s * math.sqrt(span) - hurdle(N)) for s in (1.6175, 1.6175 / 2)]
+        assert at_5_bp == pytest.approx([1.00, 0.12], abs=0.005)
+
+    def test_the_kalman_row_on_its_decimal_years_alone(self) -> None:
+        """At 5 bp, then at half of a two-cent and a one-cent spread."""
+        decimals = available(((date(2001, 1, 29), EWA_EWC_BEFORE[1]), EWA_EWC[1]))
+        assert decimals == pytest.approx(9.98, abs=0.005)
+        needs = [needed(s) for s in (1.4971, 1.5360, 1.9574)]
+        assert needs == pytest.approx([12.06, 11.46, 7.06], abs=0.01)
+        chances = [
+            NORMAL.cdf(s * math.sqrt(decimals) - hurdle(N)) for s in (1.4971, 1.5360, 1.9574)
+        ]
+        assert chances == pytest.approx([0.32, 0.36, 0.84], abs=0.005)
+
+    def test_the_gap_rows_need_opening_prices_before_1992(self) -> None:
+        assert available(SP500_OPENS) == pytest.approx(7.44, abs=0.005)
+        assert available(SP500_OPENS) < needed(1.6175) < needed(1.3359)
+
+    def test_what_the_kalman_row_turns_on(self) -> None:
+        """It stands with every year either write-up could cover dropped, and with
+        a 1996 to 2009 study of country-fund pairs dropped alone. It falls if both are."""
+        need = needed(1.4971)
+        assert need == pytest.approx(12.06, abs=0.005)
+        assert available((EWA_EWC_BEFORE, EWA_EWC_AFTER)) == pytest.approx(24.57, abs=0.005)
+        assert available((EWA_EWC_AFTER,)) == pytest.approx(14.47, abs=0.005) and need < 14.47
+        assert available(EWA_EWC[1:]) == pytest.approx(4.74, abs=0.005)
+
+    def test_the_least_sharpe_ratio_the_kalman_span_can_pass(self) -> None:
+        """And with one-minute bars alone, which start in January 2000."""
+        minutes = ((date(2000, 1, 3), date(2006, 4, 25)), EWA_EWC[1])
+        assert hurdle(N) / math.sqrt(available(EWA_EWC)) == pytest.approx(1.35, abs=0.005)
+        assert available(minutes) == pytest.approx(11.05, abs=0.005)
+        assert hurdle(N) / math.sqrt(available(minutes)) == pytest.approx(1.56, abs=0.005)
+
+    def test_the_chance_the_kalman_holdout_passes(self) -> None:
+        """If the edge held exactly, and if half of it did."""
+        root = math.sqrt(available(EWA_EWC))
+        chance = [NORMAL.cdf(k * 1.4971 * root - hurdle(N)) for k in (1, 0.5)]
+        assert chance == pytest.approx([0.72, 0.01], abs=0.005)
+
+    def test_the_ratio_that_gives_the_kalman_holdout_four_chances_in_five(self) -> None:
+        """At 1.35 it passes half the time, so 1.35 is where the odds turn."""
+        ratio = (hurdle(N) + NORMAL.inv_cdf(0.8)) / math.sqrt(available(EWA_EWC))
+        assert ratio == pytest.approx(1.57, abs=0.005)
+
+    def test_the_late_close_run_does_not_move_the_hurdle(self) -> None:
+        """Holding Entry 32 a close late adds to N, and a handful of variants cannot
+        move the hurdle at the precision given."""
+        assert hurdle(N + 20) == pytest.approx(hurdle(N), abs=5e-5)
+
+    def test_the_roll_charge_decides_the_tu_row_and_not_the_vx_row(self) -> None:
+        """Without the rolls, TU reads 1.4134 and VX against ES 1.3576."""
+        assert needed(1.0647) > available(TU) >= needed(1.4134)
+        assert needed(1.4134) == pytest.approx(13.54, abs=0.005)
+        assert needed(1.3576) == pytest.approx(14.67, abs=0.005)
+        assert needed(1.3576) > available(VX)
+
+    def test_what_the_published_records_decide(self) -> None:
+        """Example 4.4 had 7.00 years before Jegadeesh and Titman's sample was read.
+        Both drift rows fall if Bernard and Thomas's sample counts against them."""
+        assert years(date(1988, 1, 1), date(1994, 12, 31)) >= needed(2.5806)
+        assert available(SP500_REVERSAL) < needed(2.5806)
+        assert available(SP500_DRIFT) == pytest.approx(29.72, abs=0.005)
+        assert available(SP500) >= needed(0.8905) > needed(0.9237) > available(SP500_DRIFT)
 
     @pytest.mark.parametrize(
         ("row", "years_available", "years_needed"),
         [
             ("7 January effect on survivors", 9.21, 368.03),
             ("7 January effect, high bound", 9.21, 35.55),
-            ("14 momentum factor", 32.89, 921.53),
-            ("48 low beta, first ceiling", 32.89, 162.90),
-            ("48 low beta, second ceiling", 32.89, 127.51),
+            ("14 momentum factor", 42.72, 921.53),
+            ("48 low beta, first ceiling", 42.72, 162.90),
+            ("48 low beta, second ceiling", 42.72, 127.51),
             ("51 USD/CAD after 2012", 36.54, 5514.21),
             ("sibling covered call in R", 2.97, 268.41),
             ("sibling Gap G combination", 2.97, 176.84),
@@ -514,21 +773,21 @@ class TestTheScreen:
 
     def test_the_published_record_leaves_the_reversal_rows_too_few_years(self) -> None:
         """Before the ruling, Entry 44 had 9.21 years and Entry 10 32.89, each
-        enough. Outside Lo and MacKinlay's and Khandani and Lo's samples, neither
+        enough. Outside the three published samples, neither
         has the years any of its readings needs."""
         assert available(SP600) == pytest.approx(9.21, abs=0.005)
-        assert available(SP500) == pytest.approx(32.89, abs=0.005)
+        assert available(SP500_FROM_1967) == pytest.approx(32.89, abs=0.005)
         assert needed(2.0257) <= available(SP600)
-        assert needed(1.0149) <= available(SP500)
+        assert needed(1.0149) <= available(SP500_FROM_1967)
         assert available(SP600_REVERSAL) == pytest.approx(0.18, abs=0.005)
-        assert available(SP500_REVERSAL) == pytest.approx(7.00, abs=0.005)
+        assert available(SP500_REVERSAL) == pytest.approx(4.00, abs=0.005)
         assert available(SP600_REVERSAL) < needed(2.0257)
         assert available(SP500_REVERSAL) < needed(1.3997)
 
-    def test_the_cl_row_turns_on_joining_spans(self) -> None:
-        """After 2012 alone falls short. Joined to the years before 1986, it does not."""
-        sharpe, _, spans = SCREEN["34 CL calendar spread"]
-        assert available(spans[1:]) < needed(sharpe) <= available(spans)
+    def test_the_cl_row_turned_on_joining_spans(self) -> None:
+        """Before costs, after 2012 alone fell short and the joined spans did not.
+        After costs neither is enough."""
+        assert available(CL[1:]) < needed(1.278216) <= available(CL) < needed(0.8667)
 
     def test_a_negative_sharpe_ratio_never_reaches(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Squaring hides the sign, so a losing rule with years enough would
@@ -538,10 +797,18 @@ class TestTheScreen:
         assert available(SP500) >= needed(-4.0)
         assert reaching(N, after_costs=True) == []
 
-    def test_the_narrow_hurdle_adds_one_row(self) -> None:
-        added = set(reaching(N_NARROW, after_costs=False)) - set(reaching(N, after_costs=False))
-        assert added == {"31 CL reversal and momentum"}
-        assert reaching(N_NARROW, after_costs=True) == []
+    def test_what_the_narrow_hurdle_adds(self) -> None:
+        assert reaching(N_NARROW, after_costs=False) == ["31 CL reversal and momentum"]
+        added = set(reaching(N_NARROW, after_costs=True)) - set(reaching(N, after_costs=True))
+        assert added == {
+            "19 Example 4.4 opens",
+            "25 AUD.USD and CAD.USD",
+            "28 VX against ES",
+            "35 VX calendar B3",
+        }
+
+    def test_the_narrow_hurdle_lets_opens_from_1992_test_the_short_gap_rule(self) -> None:
+        assert needed(1.6175, N_NARROW) < available(SP500_OPENS) < needed(1.3359, N_NARROW)
 
 
 class TestTheCrossSectionalMomentumRow:

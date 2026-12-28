@@ -58,8 +58,11 @@ Whether any tested strategy is worth taking forward is a separate question.
 in the sibling repo by after-cost evidence on data no search had loaded,
 against a pass mark fixed before the ranking was filled in. Read at `6da0ee38`,
 no row passes and none is registered yet.
-[Issue 777](https://github.com/l3a0/quantitative-trading/issues/777) carries the
-rows that could still be registered.
+[Issue 777](https://github.com/l3a0/quantitative-trading/issues/777) charged
+fifteen more rows 5 bp a side, through `uv run python -m chan.after_costs`. On
+those exploratory, in-sample figures five still have the years a holdout test
+needs. The short side of Entry 18's gap rule ranks first, if old enough opening prices
+can be had. The ranking says what those years cost to trade and what is unknown.
 
 ## Status
 
