@@ -61,8 +61,8 @@ no row passes and none is registered yet.
 [Issue 777](https://github.com/l3a0/quantitative-trading/issues/777) charged
 fifteen more rows 5 bp a side, through `uv run python -m chan.after_costs`. On
 those exploratory, in-sample figures five still have the years a holdout test
-needs. The short side of Entry 18's gap rule ranks first, if old enough opening prices
-can be had. The ranking says what those years cost to trade and what is unknown.
+needs. The short side of Entry 18's gap rule ranks first. The ranking recommends
+against testing it, because its trades lose money at the commissions individuals paid in the early 1990s.
 
 ## Status
 
