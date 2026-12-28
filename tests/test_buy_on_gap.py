@@ -166,6 +166,45 @@ class TestAfterCosts:
         row = after_costs.gap_side(short)
         assert row.before == pytest.approx(1.785302, abs=5e-7), SPEC
         assert row.after == pytest.approx(1.6175, abs=5e-5), SPEC
+        assert row.break_even == pytest.approx(0.004815, abs=5e-7), SPEC
+
+    def test_the_short_side_by_year(self, short) -> None:
+        """No year loses, 2009 earns almost nothing, and ten days earn half the profit."""
+        row = after_costs.gap_side(short)
+        net = pd.Series(row.daily - after_costs.ONE_WAY_COST * row.traded, index=short.days)
+        assert net.groupby(net.index.year).agg(after_costs.sharpe).round(2).to_dict() == {
+            2006: 1.49,
+            2007: 3.05,
+            2008: 2.18,
+            2009: 0.12,
+            2010: 2.36,
+            2011: 1.08,
+            2012: 1.02,
+        }, SPEC
+        assert net.nlargest(10).sum() / net.sum() == pytest.approx(0.530, abs=5e-4), SPEC
+        assert (short.trades, short.days_held) == (725, 338), SPEC
+
+    def test_the_short_side_without_the_2008_ban_on_shorting(self, short) -> None:
+        """From 2008-09-19 to 2008-10-08 the SEC barred shorting financial stocks."""
+        row = after_costs.gap_side(short)
+        banned = (short.days >= "2008-09-19") & (short.days <= "2008-10-08")
+        net = (row.daily - after_costs.ONE_WAY_COST * row.traded)[~banned]
+        assert after_costs.sharpe(net) == pytest.approx(1.5150, abs=5e-5), SPEC
+
+    @pytest.mark.parametrize(
+        ("name", "tick", "after"),
+        [
+            ("short", 1 / 8, 0.8524),
+            ("short", 1 / 16, 1.3341),
+            ("long", 1 / 8, 0.6357),
+            ("long", 1 / 16, 1.1049),
+        ],
+    )
+    def test_at_half_an_old_price_step_a_side(self, sources, request, name, tick, after) -> None:
+        """What each side keeps on this span if it paid the steps its unread years had."""
+        side = request.getfixturevalue(name)
+        row = after_costs.gap_side_on_a_tick(side, sources[1]["Open"], tick)
+        assert row.after == pytest.approx(after, abs=5e-5), SPEC
 
 
 class TestTheSpecification:

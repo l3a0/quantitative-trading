@@ -126,6 +126,20 @@ class TestAfterCosts:
         assert row.before == pytest.approx(2.361162, abs=5e-7), SPEC
         assert row.after == pytest.approx(1.4971, abs=5e-5), SPEC
         assert row.break_even == pytest.approx(0.001289, abs=5e-7), SPEC
+        assert row.traded.mean() == pytest.approx(0.7329, abs=5e-5), SPEC
+
+    def test_a_little_more_cost_takes_it_under_the_ratio_its_span_needs(self, closes) -> None:
+        """The ranking needs 1.35, which the row crosses between 5.8 and 5.9 bp a side."""
+        row = after_costs.kalman_pair(closes)
+        assert row.after_at(0.00058) == pytest.approx(1.3528, abs=5e-5), SPEC
+        assert row.after_at(0.00059) == pytest.approx(1.3346, abs=5e-5), SPEC
+        assert row.after_at(0.0010) == pytest.approx(0.5673, abs=5e-5), SPEC
+
+    def test_the_filters_settings_are_in_dollars(self, closes) -> None:
+        """Its two variances are fixed numbers, so the same returns at a lower price
+        level make a different rule. A vendor's dividend adjustment moves that level."""
+        after = {f: after_costs.kalman_pair(closes * f).after for f in (0.9, 0.8, 0.6)}
+        assert after == pytest.approx({0.9: 1.4207, 0.8: 1.2881, 0.6: 1.0691}, abs=5e-5), SPEC
 
     def test_trading_one_close_late_loses_the_edge(self, closes) -> None:
         """The rule earns from the close it signals on. Holding the same shares from
@@ -139,6 +153,7 @@ class TestAfterCosts:
         row = after_costs.kalman_pair(closes)
         net = pd.Series(row.daily - ONE_WAY_COST * row.traded, index=closes.index)
         by_year = net.groupby(net.index.year).agg(plain_sharpe)
+        assert (net.index.year == 2012).sum() == 67
         assert by_year.round(2).to_dict() == {
             2006: 2.85,
             2007: 1.43,

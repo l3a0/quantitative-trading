@@ -12,7 +12,9 @@ the gross dollars the entry's own daily return divides by. Four points fix
 what that leaves open.
 
 1. **The first entry is charged.** The day before the first row holds nothing,
-   so opening the first position costs its whole weight.
+   so opening the first position costs its whole weight. Entry 28 is already in
+   its position when its test days begin, and :func:`vx_against_es` charges that
+   position as opened on the first of them.
 2. **A position is resized every day.** A change in weight is what an account
    held at a constant gross would trade. ``w[t−1]`` is yesterday's target rather
    than what it drifted to.
@@ -31,8 +33,8 @@ so they pay on the slots that traded.
 none pays market impact. A cost above 5 bp a side lowers every figure here.
 
 Every figure is exploratory. Each span was read by the entry that reproduced
-the book on it, so none of these is evidence out of sample. Nothing here reads
-a day outside those spans.
+the book on it, so none of these is evidence out of sample. Nothing here
+computes on a day outside those spans.
 
 Run it with ``uv run python -m chan.after_costs``.
 """
@@ -193,7 +195,9 @@ def vx_against_es(legs: pd.DataFrame, *, rolls: bool = True) -> Charged:
         turns = np.concatenate([[False], month[1:] != month[:-1]])
         quarter = turns & np.isin(month, ES_ROLL_MONTHS)
         traded = traded + 2 * (np.abs(weights) * np.column_stack([turns, quarter])).sum(axis=1)
-    return Charged(daily=trade.daily, traded=traded[len(rows) - len(trade.daily) :])
+    first = len(rows) - len(trade.daily)
+    traded[first] = np.abs(weights[first]).sum()
+    return Charged(daily=trade.daily, traded=traded[first:])
 
 
 def tu_on_the_roll(strip: Strip, *, rolls: bool = True) -> Charged:
@@ -236,10 +240,38 @@ def gap_side(side: buy_on_gap.Side) -> Charged:
     return Charged(daily=side.daily, traded=round_trips(side.positions, buy_on_gap.TOP_N))
 
 
+def gap_side_on_a_tick(side: buy_on_gap.Side, opens: pd.DataFrame, tick: float) -> Charged:
+    """Entry 18, one side, paying half of one price step a side instead of 5 bp.
+
+    US shares moved in eighths of a dollar until June 1997 and in sixteenths
+    until January 2001. Half a step is half the narrowest spread a stock could
+    then quote, taken on each stock's own open. ``.after`` reads the result.
+    """
+    price = opens.to_numpy(dtype=float)
+    held = side.positions != 0
+    half = np.divide(tick / 2, price, out=np.zeros_like(price), where=held)
+    traded = 2 * (half / ONE_WAY_COST).sum(axis=1) / buy_on_gap.TOP_N
+    return Charged(daily=side.daily, traded=traded)
+
+
 def gap_under_vix(side: buy_on_gap.Side, kept: vix_filter.Filtered) -> Charged:
-    """Entry 47, the buy side on the days its VIX filter keeps."""
+    """Entry 47, the buy side on the days its VIX filter keeps.
+
+    The entry annualises over the kept days alone. :func:`with_idle_days` puts
+    the days between them back.
+    """
     rows = side.days.get_indexer(kept.kept_days)
     return Charged(daily=kept.filtered, traded=round_trips(side.positions[rows], buy_on_gap.TOP_N))
+
+
+def with_idle_days(row: Charged, days: int) -> Charged:
+    """``row`` over ``days`` calendar rows, the ones it leaves out earning and paying nothing."""
+    idle = np.zeros(days - len(row.daily))
+    return Charged(
+        daily=np.concatenate([row.daily, idle]),
+        traded=np.concatenate([row.traded, idle]),
+        ddof=row.ddof,
+    )
 
 
 def drift(run: pead.Drift) -> Charged:

@@ -128,17 +128,26 @@ def release(
 
 
 class TestAfterCosts:
-    """Entry 46's highest and lowest runs after 5 bp a side, exploratory, on their own span."""
+    """Entry 46's six committed runs after 5 bp a side, exploratory, on their own span.
 
-    def test_the_sharpe_ratio_at_5_bp_a_side(self, runs) -> None:
-        row = after_costs.drift(runs["B1"])
-        assert row.before == pytest.approx(1.704460, abs=5e-7)
-        assert row.after == pytest.approx(0.9237, abs=5e-5)
+    The four runs that read the owner's archive are not charged.
+    """
 
-    def test_the_lowest_run(self, runs) -> None:
-        row = after_costs.drift(runs["A_U"])
-        assert row.before == pytest.approx(1.281504, abs=5e-7)
-        assert row.after == pytest.approx(0.5759, abs=5e-5)
+    @pytest.mark.parametrize(
+        ("name", "before", "after"),
+        [
+            ("B1", 1.704460, 0.9237),
+            ("A", 1.490875, 0.8905),
+            ("A_PX", 1.502813, 0.8150),
+            ("A_CAL", 1.325261, 0.6785),
+            ("A_U", 1.281504, 0.5759),
+            ("B5", 1.298763, 0.5300),
+        ],
+    )
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, runs, name, before, after) -> None:
+        row = after_costs.drift(runs[name])
+        assert row.before == pytest.approx(before, abs=5e-7)
+        assert row.after == pytest.approx(after, abs=5e-5)
 
 
 class TestR1:

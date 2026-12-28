@@ -136,13 +136,16 @@ class TestAfterCosts:
     def test_the_sharpe_ratio_at_5_bp_a_side(self, legs) -> None:
         row = after_costs.vx_against_es(legs)
         assert row.before == pytest.approx(1.393201, abs=5e-7)
-        assert row.after == pytest.approx(1.2972, abs=5e-5)
+        assert row.after == pytest.approx(1.2937, abs=5e-5)
+
+    def test_the_position_held_as_the_test_days_begin_is_paid_for(self, legs) -> None:
+        assert after_costs.vx_against_es(legs).traded[0] == pytest.approx(1)
 
     def test_the_rolls_do_not_decide_it(self, legs) -> None:
         """The save names no contract, so the rolls follow an assumed calendar. With
-        none charged the row reads 1.3611, which is also short of the years it has."""
+        none charged the row reads 1.3576, which is also short of the years it has."""
         without = after_costs.vx_against_es(legs, rolls=False)
-        assert without.after == pytest.approx(1.3611, abs=5e-5)
+        assert without.after == pytest.approx(1.3576, abs=5e-5)
 
 
 class TestTheVintages:

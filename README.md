@@ -59,9 +59,10 @@ in the sibling repo by after-cost evidence on data no search had loaded,
 against a pass mark fixed before the ranking was filled in. Read at `6da0ee38`,
 no row passes and none is registered yet.
 [Issue 777](https://github.com/l3a0/quantitative-trading/issues/777) charged
-fifteen more rows 5 bp a side, through `uv run python -m chan.after_costs`. One,
-the Kalman filter's hedge on EWA and EWC, still has the years a holdout test
-needs, and the ranking says what argues against it.
+fifteen more rows 5 bp a side, through `uv run python -m chan.after_costs`. On
+those exploratory, in-sample figures five still have the years a holdout test
+needs. The short side of Entry 18's gap rule ranks first, if opening prices from
+before July 1989 can be had, and the ranking says what argues against it.
 
 ## Status
 
