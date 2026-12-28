@@ -351,21 +351,6 @@ class TestWhatTheLookUpsFound:
         middle = [after_cost(REGRESSION, MIDDLE, kept) for kept in (1.0, 0.74, 0.5)]
         assert found == pytest.approx(middle, abs=5e-3)
 
-    def test_the_ranges_a_quarter_off_the_edge_leaves(self) -> None:
-        """At each fee, over the two spreads found and both spans."""
-        ranges = []
-        for fee in FEES_NOW:
-            chances = [
-                odds(after_cost(REGRESSION, (spread, "one", fee), 0.74), span, hurdle(NEXT_TEST))
-                for spread in SPREADS_NOW[:2]
-                for span in (CLOSED_END, SHORTER)
-            ]
-            ranges.append(f"{100 * min(chances):.0f} to {100 * max(chances):.0f}")
-        assert (
-            f"it has {ranges[0]} chances with the 1 percent borrowing fee the search assumed, "
-            f"and {ranges[1]} with the 3.6 percent average" in flat(DOCUMENT)
-        )
-
     def test_the_stop_line_at_the_higher_fee(self) -> None:
         """The spread that costs, with the fee found, what 1 percent costs with the fee assumed."""
         turnover, (assumed, found) = REGRESSION[2], FEES_NOW

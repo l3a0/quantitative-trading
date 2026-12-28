@@ -70,14 +70,11 @@ else, but its full text could not be read. If it ran this rule too, 10.75 years 
 | Plain sort, all of it | 14 | 5 | 91 | 78 |
 
 **The new mark does not make this rule a good bet by itself**, because an edge that shrank
-by a quarter would leave it between 46 and 64 chances in 100 at that middle guess. The look-ups
-since found spreads of about 0.28 percent, which assumes a 10 dollar share, and 0.48. At those two
-spreads it has 66 to 92 chances with the 1 percent borrowing fee the search assumed, and 30 to 64
-with the 3.6 percent average on the one list found
-([what the look-ups found](#what-the-look-ups-found)). Cheaper funds would do worse. The spread
-alone does not stop the search, and the fee is still open. So the next step is to ask a data
-seller two questions, before paying for any data. [What comes next](#what-comes-next) gives the
-order.
+by a quarter would leave it between 46 and 64 chances in 100 at that middle guess. Its costs are
+still uncertain, and they move those odds a great deal, as the table in
+[what the look-ups found](#what-the-look-ups-found) shows. The spread alone does not stop the
+search, and the borrowing fee is open. So the next step is to ask a data seller two questions,
+before paying for any data. [What comes next](#what-comes-next) gives the order.
 
 ### What a rule had to meet
 
