@@ -56,7 +56,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from chan import paths, roll_returns, tu_momentum
+from chan import after_costs, paths, roll_returns, tu_momentum
 from chan import roll_momentum as module
 from chan.khandani_lo_book_two import gap, matches
 from chan.matlab_helpers import backshift
@@ -241,6 +241,20 @@ def roll_rows_printing_each_contract(
     new = sum(abs(shift(t, held[t] + 1) - shift(t + 1, held[t] + 1)) <= SAVE_ROUNDING for t in jump)
     old = sum(abs(shift(t, held[t]) - shift(t - 1, held[t])) <= SAVE_ROUNDING for t in jump)
     return len(jump), int(new), int(old)
+
+
+class TestAfterCosts:
+    """Entry 36 after 5 bp a side, exploratory, on the span the entry already read."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, strip) -> None:
+        row = after_costs.tu_on_the_roll(strip)
+        assert row.before == pytest.approx(1.803348, abs=5e-7), SPEC
+        assert row.after == pytest.approx(1.0647, abs=5e-5), SPEC
+
+    def test_the_rolls_are_most_of_the_cost(self, strip) -> None:
+        """Charging only the changes of position leaves 1.4134, so the rolls decide the row."""
+        without = after_costs.tu_on_the_roll(strip, rolls=False)
+        assert without.after == pytest.approx(1.4134, abs=5e-5), SPEC
 
 
 class TestTheDeclaredRule:

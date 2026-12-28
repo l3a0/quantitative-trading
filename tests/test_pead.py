@@ -70,7 +70,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from chan import matlab_helpers, pead, pead_rerun
+from chan import after_costs, matlab_helpers, pead, pead_rerun
 from chan.matlab_helpers import smart_moving_std, smartstd_first_edition
 from chan.pead import (
     BOOK_APR_PERCENT,
@@ -131,6 +131,15 @@ def first_edition(sources) -> Drift:
         patch.setattr(matlab_helpers, "smartstd_book_two", smartstd_first_edition)
         patch.setattr(pead, "smartstd_book_two", smartstd_first_edition)
         return pead.pead(opens, closes, flags)
+
+
+class TestAfterCosts:
+    """Entry 12 after 5 bp a side, exploratory, on the span the entry already read."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, drift) -> None:
+        row = after_costs.drift(drift)
+        assert row.before == pytest.approx(1.490875, abs=5e-7), SPEC
+        assert row.after == pytest.approx(0.8905, abs=5e-5), SPEC
 
 
 class TestTheSpecification:

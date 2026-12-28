@@ -64,7 +64,7 @@ import pandas as pd
 import pytest
 from ithildincore.timeseries import ou_half_life
 
-from chan import paths
+from chan import after_costs, paths
 from chan import vx_calendar_spread as module
 from chan.calendar_spread_reversion import HOLDDAYS, NUM_DAYS_END, calendar_schedule
 from chan.calendar_spread_reversion import SPREAD_MONTH as SHIPPED_SPREAD_MONTH
@@ -123,6 +123,15 @@ def strip() -> Strip:
 @pytest.fixture(scope="module")
 def result(strip) -> VxCalendarSpread:
     return vx_calendar_spread(strip.contracts)
+
+
+class TestAfterCosts:
+    """Entry 35's B3 after 5 bp a side, exploratory, on the span the entry already read."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, result) -> None:
+        row = after_costs.calendar_spread(result.rows["B3"])
+        assert row.before == pytest.approx(1.457009, abs=5e-7)
+        assert row.after == pytest.approx(1.1366, abs=5e-5)
 
 
 class TestTheSpecification:

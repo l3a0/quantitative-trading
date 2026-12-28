@@ -49,7 +49,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from chan import khandani_lo, paths
+from chan import after_costs, khandani_lo, paths
 from chan.khandani_lo import daily_book, notebook_reversal, reversal
 from chan.khandani_lo_book_two import (
     BOOK_43_APR_PERCENT,
@@ -135,6 +135,15 @@ def result(closes_panel, opens_panel, first_file) -> BookTwo:
 def no_arguments(monkeypatch):
     """``main`` parses ``sys.argv``, which under pytest holds pytest's own arguments."""
     monkeypatch.setattr("sys.argv", ["chan.khandani_lo_book_two"])
+
+
+class TestAfterCosts:
+    """Entry 19's Example 4.4 after 5 bp a side, exploratory, on the span the entry already read."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, opens_panel, closes_panel) -> None:
+        row = after_costs.reversal_open_to_close(opens_panel[1], closes_panel[1])
+        assert row.before == pytest.approx(4.713284, abs=5e-7)
+        assert row.after == pytest.approx(2.5806, abs=5e-5)
 
 
 class TestTheVintage:

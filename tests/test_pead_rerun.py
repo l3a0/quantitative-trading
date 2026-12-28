@@ -57,7 +57,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from chan import earnings_filings, pead_rerun
+from chan import after_costs, earnings_filings, pead_rerun
 from chan.archive import ArchiveUnavailable, read_archive_manifest
 from chan.earnings_filings import (
     Release,
@@ -125,6 +125,20 @@ def release(
         accepted=accepted,
         header_sha256="0" * 64,
     )
+
+
+class TestAfterCosts:
+    """Entry 46's highest and lowest runs after 5 bp a side, exploratory, on their own span."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, runs) -> None:
+        row = after_costs.drift(runs["B1"])
+        assert row.before == pytest.approx(1.704460, abs=5e-7)
+        assert row.after == pytest.approx(0.9237, abs=5e-5)
+
+    def test_the_lowest_run(self, runs) -> None:
+        row = after_costs.drift(runs["A_U"])
+        assert row.before == pytest.approx(1.281504, abs=5e-7)
+        assert row.after == pytest.approx(0.5759, abs=5e-5)
 
 
 class TestR1:

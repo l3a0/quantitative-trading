@@ -9,7 +9,10 @@ The paper ledger of [issue 775](https://github.com/l3a0/quantitative-trading/iss
 runs whatever this ranking registers, and a placeholder until it registers
 something.
 
-It is read at `6da0ee38` here and `7a26498` in the sibling. Every figure is
+It is read at `6da0ee38` here and `7a26498` in the sibling. The fifteen rows
+of [issue 777](https://github.com/l3a0/quantitative-trading/issues/777) were
+charged later, by [src/chan/after_costs.py](../src/chan/after_costs.py) on
+2026-12-28. Every figure is
 either quoted from the test or sibling file that pins it, which the row names,
 or derived from those figures in
 [tests/test_candidate_ranking.py](../tests/test_candidate_ranking.py), which
@@ -22,12 +25,15 @@ pins the arithmetic.
 - [How the variants were counted](#how-the-variants-were-counted)
 - [The ranking](#the-ranking)
 - [The registration screen](#the-registration-screen)
+- [Which rows the platform can trade](#which-rows-the-platform-can-trade)
+- [The recommendation](#the-recommendation)
 - [What paper trading can show](#what-paper-trading-can-show)
 - [What this ranking cannot say](#what-this-ranking-cannot-say)
 
 ## The result
 
-**No row passes, and none can be registered on the evidence pinned today.**
+**No row passes. One row, the Kalman filter's hedge on EWA and EWC, qualifies
+for a holdout test on data that can be had, and it is a weak candidate.**
 
 1. **No row passes the pass mark.** A row passes with an after-cost t at 5 bp
    a side of at least t\* = 5.200, on a span no search had loaded. The only
@@ -35,21 +41,18 @@ pins the arithmetic.
    the largest of them is a bound of 3.70 before costs, on a series whose
    other bound is −4.96. Every other figure was computed on loaded data, so it
    cannot pass whatever its size.
-2. **No row with an after-cost figure has the history a holdout needs.** The
-   owner ruled on 2026-10-28 that years inside a rule's published record do not
-   count. That removes the six reversal rows that had waited only on data.
-   Entry 44 keeps 0.18 of the 6.59 years it needs, and Entry 10 keeps 7.00 of
-   the 13.80 its best reading needs.
-3. **Fifteen rows could become registrable once measured at 5 bp a side.**
-   Their Sharpe ratios before costs, carried over the history no search loaded,
-   reach t\*. None has an after-cost figure.
+2. **Twelve of the fifteen rows that waited on an after-cost figure fall.** Ten
+   have too few years once costs are charged or once the filter's own index
+   limits them. Two more, Entry 19's Example 4.4 and Entry 46's run B1, fall on
+   a published record.
+3. **Three rows still have the years, and two of those lack the data.** Entry
+   18's two gap rules need opening prices from before June 1992, and no source
+   found supplies them. Entry 32, the Kalman filter's hedge, has 14.85 years
+   against the 12.06 it needs.
 
-[Issue 777](https://github.com/l3a0/quantitative-trading/issues/777) measures
-the fifteen, checks each one's published record, and registers one that
-qualifies, naming its rule, parameters and span before any statistic on that
-span is computed. [The owner's rulings](#the-owners-rulings) gives the three
-rulings and the rows each decided, and the rule the owner approved for
-choosing among rows that qualify.
+[The recommendation](#the-recommendation) says what to do with Entry 32 and what
+argues against it. Nothing is registered. The owner chooses, because a
+strategy now also has to be one the trading platform can run.
 
 The owner's private economic test applies on top of this one. A row that
 passed here would be necessary rather than sufficient.
@@ -156,8 +159,9 @@ could pick, and are left out.
 
 The pass verdict does not depend on these choices. Dropping Entry 34's scans,
 and counting the sibling's grids once per instrument and span, leaves
-N = 2,302 and t\* = 4.268. No row passes at that hurdle either, and the largest
-t at 5 bp a side on any span is 2.0217. The lower hurdle does widen the
+N = 2,302 and t\* = 4.268. No row passes at that hurdle either. The largest
+t at 5 bp a side is 5.77, Entry 19's Example 4.4, on the 2007 to 2011 span its
+book chose. The lower hurdle does widen the
 registration screen, which
 [What this ranking cannot say](#what-this-ranking-cannot-say) states.
 
@@ -180,9 +184,9 @@ Ranked by t after costs. Every Sharpe ratio converts to t over its span in
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Entry 44, Khandani-Lo reversal at the open, Chan's S&P 600 file | 5.3052, t 5.2947. Then 2.0257, t 2.0217 | no, the book's 2006, on a survivor file | 2 new | the S&P 600 from its 1994-10-28 launch to 1994-12-31, outside the rule's published record | The book says most of the returns come from small and microcap stocks. Inference: traders who need to trade now pay the liquidity provider, and a large fund would pay more than 5 bp a side in small caps, which the log says a flat 5 bp flatters | no estimate, the file holds no market values | one day, rebalanced daily, turnover 1.4505 to 1.4729 a day | needs 6.59 of 0.18 years |
 | Entry 50, the same rule on an S&P 600 rebuilt from Alpha Vantage | 4.5808, t 4.5717. Then 1.6903, t 1.6869 | no, 2006 | 6 new | as above | as Entry 44 | no estimate | one day, daily | needs 9.46 of 0.18 years |
-| Entry 10, rule A, S&P 500 at the open | 2.3818, t 2.3771. Then 1.3997, t 1.3969. Without the forward fill 1.0335, and the three steps between rule B and rule A 1.0149 to 1.0314 | no, the book's 2006 | 13 | S&P 500 members from 1988 to 1994, between Lo and MacKinlay's sample and Khandani and Lo's | The book attributes Khandani and Lo's returns to small caps. Not stated for the S&P 500 | no estimate | one day, daily | needs 13.80 of 7.00 years at its best |
-| Entry 19, row 10, the first book's rule on the 2012 panel | 1.2219, t 2.7323. Then 0.3797, t 0.8490 | no, the second book's 2007 to 2011 | 6 | as Entry 10 | as Entry 10 | no estimate | one day, daily | needs 187.55 of 7.00 years |
-| Entry 10, rule B, S&P 500 at the open | 4.4202, t 4.4114. Then 0.8293, t 0.8277 | no, 2006 | in Entry 10's 13 | as Entry 10 | as Entry 10 | no estimate | one day, daily | needs 39.32 of 7.00 years |
+| Entry 10, rule A, S&P 500 at the open | 2.3818, t 2.3771. Then 1.3997, t 1.3969. Without the forward fill 1.0335, and the three steps between rule B and rule A 1.0149 to 1.0314 | no, the book's 2006 | 13 | S&P 500 members from 1991 to 1994, between Jegadeesh and Titman's sample and Khandani and Lo's | The book attributes Khandani and Lo's returns to small caps. Not stated for the S&P 500 | no estimate | one day, daily | needs 13.80 of 4.00 years at its best |
+| Entry 19, row 10, the first book's rule on the 2012 panel | 1.2219, t 2.7323. Then 0.3797, t 0.8490 | no, the second book's 2007 to 2011 | 6 | as Entry 10 | as Entry 10 | no estimate | one day, daily | needs 187.55 of 4.00 years |
+| Entry 10, rule B, S&P 500 at the open | 4.4202, t 4.4114. Then 0.8293, t 0.8277 | no, 2006 | in Entry 10's 13 | as Entry 10 | as Entry 10 | no estimate | one day, daily | needs 39.32 of 4.00 years |
 | Entry 50, Khandani-Lo at the open, S&P 400 | 3.4533, t 3.4464. Then 0.4884, t 0.4874 | no, 2006 | in Entry 50's 6 | the S&P 400 from its 1991 launch to 1994, and from 2007-09 to 2015 | as Entry 44 | no estimate | one day, daily | needs 113.36 of 11.87 years |
 | Entry 50, the rebuilt S&P 600 at the close | 3.5194, t 3.5124. Then 0.0575, t 0.0574 | no, 2006 | in Entry 50's 6 | as Entry 44 | as Entry 44 | no estimate | one day, daily | far short |
 | Entry 44, Chan's S&P 600 file at the close | 3.4086, t 3.4018. Then −0.3255 | no, 2006 | in Entry 44's 2 | as Entry 44 | as Entry 44 | no estimate | one day, daily | negative after costs |
@@ -231,31 +235,56 @@ search had loaded when they ran. Each span is loaded now, so column 4 is
 | Entry 49, levered low beta against high beta on IVV | Newey-West t −0.4974 on the gap, before costs | 2009-01 to 2026-04 | 3 | not stated. The book's premise is that low beta earns a higher Sharpe ratio | no estimate | one month, 12 a year | negative |
 | Sibling, registered trend gate | killed at its first stage, one-sided p 0.736 (`docs/trend_gate_results.md:123-126`) | 2010 to 2026 by ticker | 2 conditioning tests | not stated | not stated | conditions a short call | negative |
 
+### The fifteen rows charged later
+
+These had a Sharpe ratio before costs large enough for a holdout test and no
+figure after them. Each is now charged 5 bp a side on the span its entry
+already read. Every figure is exploratory and in-sample. The
+`TestAfterCosts` class in each entry's test file pins it, and
+`uv run python -m chan.after_costs` prints all fifteen.
+
+The charge is 5 bp times the day's change in weight, summed over the legs,
+where a weight is a leg's dollars over the gross dollars the entry's return
+divides by. Three choices fix the rest.
+
+1. **The first position pays to open.**
+2. **A futures roll pays two sides**, one to close the old contract and one to
+   open the new. That decides Entry 36. Without the rolls its Sharpe ratio is
+   1.4134, which needs 13.54 of 14.13 years. It does not decide Entry 28, whose
+   file names no contract, so its rolls follow an assumed calendar. Without
+   them it still needs 14.60 of 14.57 years.
+3. **A position held from open to close pays two sides that day.**
+
+Nothing here pays to borrow the shares sold short.
+
+**Table:** The fifteen rows at 5 bp a side, ranked by t after costs
+
+| Row | 1. Sharpe before costs, then after, with t | 2. Out of sample? | 3. Variants | 4. Span no search loaded | 5. Who pays, and why a fund cannot take it | 6. Capacity | 7. Holding and trades | Stands |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Entry 19, Example 4.4, open to close | 4.713284, then 2.5806, t 5.77 | no, the second book's 2007 to 2011 | in Entry 19's 6 | as Entry 10 | as Entry 10 | no estimate | open to close, twice a day | needs 4.06 of 4.00 years |
+| Entry 18, buy on gap and its mirror | 1.5371, then 1.3359, t 3.26. The mirror 1.7853, then 1.6175, t 3.95 | no, the book's 2006 to 2012 | 4 | S&P 500 members before 1999-11-24 | not stated | no estimate | open to close | need 15.15 and 10.34 of 32.89 years, or of 7.44 where opening prices are known to exist |
+| Entry 32, Kalman filter hedge on EWA and EWC | 2.36116164, then 1.4971, t 3.65 | no, the book's 2006 to 2012 | 3 | EWA and EWC from their 1996 launch to 2006-04-25, and from 2012-04-10 | not stated | no estimate | units change 875 times in 1,499 days | needs 12.06 of 14.85 years, so it qualifies |
+| Entry 23, Johansen portfolio of EWA, EWC and IGE | 1.3913100883, then 0.9766, t 2.38 | no, the book's 2006 to 2012 | 1 | IGE's 2001-10-22 launch to 2006-04-25, and from 2012-04-10 | not stated | no estimate | re-set daily | needs 28.35 of 18.98 years |
+| Entry 40, the opening gap on FSTX | 1.441620, then 0.7868, t 2.22 | no, the book's 2004 to 2012 | 10 | FSTX from its 1998-06-22 launch to 2004-07-06, and from 2012-05-18 | the book names stops triggered by the gap. The return that reproduces fades the gap | no estimate | open to close, long on 278 and short on 191 of 2,000 days | needs 43.68 of 20.41 years |
+| Entry 35, VX calendar spread B3 | 1.457009, then 1.1366, t 2.13 | no, the book's 2008 to 2012 | 10 | as Entry 41 | not stated | no estimate | about monthly, reversing on 109 days | needs 20.93 of 14.57 years |
+| Entry 36, TU on the lagged roll return | 1.803348, then 1.0647, t 2.03 | no, the book's file, declared after about 90 scratch runs | 100 | TU from 2012-08-14 | not stated | no estimate | 21 position changes in 913 days | needs 23.85 of 14.13 years |
+| Entry 34, CL 12-month calendar spread | 1.278216, then 0.8684, t 1.87 | no, the book's 2008 to 2012 | 220,111 | CL from its 1983-03-30 launch to 1986-11-02, and from 2012-08-14 | not stated | no estimate | pairs held at least 63 days | needs 35.86 of 17.72 years |
+| Entry 28, VX against ES | 1.393201, then 1.2972, t 1.73 | no, the book's 2010 to 2012 | 7 | as Entry 41 | not stated | no estimate | four positions in 449 days | needs 16.07 of 14.57 years |
+| Entry 25, AUD.USD against CAD.USD | 1.6108902337, then 1.0457, t 1.63 | no, the book's 2009 to 2012 | 2 | both rates from the Australian dollar's float on 1983-12-12 to 2007-07-20 | not stated | no estimate | rebalanced daily | needs 24.73 of 23.60 years |
+| Entry 47, buy on gap under a VIX filter | 1.417425, then 1.3777, t 1.20 | no | 11 | S&P 500 members from January 1990, when the VIX starts, to 1999-11-23 | not stated | no estimate | open to close | needs 14.25 of 9.89 years |
+| Entry 46 and Entry 12, post-earnings drift | 1.2815 to 1.7045 across ten runs, and 1.4909. Then 0.5759, 0.9237 and 0.8905, t 0.66, 1.06 and 1.02 | no, the book's 2011 to 2012 | 18 | S&P 500 members before 1999-11-24, with earnings dates bought | not stated | no estimate | open to close, 25 to 55 positions on the busiest day | the best needs 31.69 of 19.89 years |
+
 ### Rows with no after-cost figure
 
-The before-cost Sharpe ratio is an upper bound on the after-cost one. A row
-whose unloaded history is too short even for that bound fails whatever its
-costs. A row whose history is long enough goes to
-[issue 777](https://github.com/l3a0/quantitative-trading/issues/777) for an
-after-cost figure.
+The before-cost Sharpe ratio is an upper bound on the after-cost one. Each row
+here fails on that bound, on having no unloaded span, or on its sign, so none
+needs an after-cost figure.
 
 **Table:** Rows with no after-cost Sharpe ratio
 
 | Row | 1. Sharpe before costs | 2. Out of sample? | 3. Variants | 4. Span no search loaded | 5. Who pays, and why a fund cannot take it | 6. Capacity | 7. Holding and trades | Stands |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Entry 19, Example 4.4, open to close | 4.713284 | no, the second book's 2007 to 2011 | in Entry 19's 6 | as Entry 10 | as Entry 10 | no estimate | open to close, twice a day | measure |
-| Entry 32, Kalman filter hedge on EWA and EWC | 2.36116164 | no, the book's 2006 to 2012 | 3 | EWA and EWC from their 1996 launch to 2006-04-25, and from 2012-04-10 | not stated | no estimate | units change 875 times in 1,499 days | measure |
-| Entry 36, TU on the lagged roll return | 1.803348 | no, the book's file, declared after about 90 scratch runs | 100 | TU from 2012-08-14 | not stated | no estimate | 21 position changes in 913 days | measure |
-| Entry 18, buy on gap and its mirror | 1.5371 and 1.7853 | no, the book's 2006 to 2012 | 4 | S&P 500 members before 1999-11-24 | not stated | no estimate | open to close | measure |
-| Entry 46 and Entry 12, post-earnings drift | 1.2815 to 1.7045 across ten runs, and 1.4909 | no, the book's 2011 to 2012 | 18 | S&P 500 members before 1999-11-24, with earnings dates bought | not stated | no estimate | open to close, 25 to 55 positions on the busiest day | measure |
-| Entry 25, AUD.USD against CAD.USD | 1.6108902337 | no, the book's 2009 to 2012 | 2 | both rates from the Australian dollar's float on 1983-12-12 to 2007-07-20 | not stated | no estimate | rebalanced daily | measure |
-| Entry 35, VX calendar spread B3 | 1.457009 | no, the book's 2008 to 2012 | 10 | as Entry 41 | not stated | no estimate | about monthly, reversing on 109 days | measure |
-| Entry 40, the opening gap on FSTX | 1.441620 | no, the book's 2004 to 2012 | 10 | FSTX from its 1998-06-22 launch to 2004-07-06, and from 2012-05-18 | the book names stops triggered by the gap. The return that reproduces fades the gap | no estimate | open to close, long on 278 and short on 191 of 2,000 days | measure |
-| Entry 47, buy on gap under a VIX filter | 1.417425 | no | 11 | S&P 500 members before 1999-11-24 | not stated | no estimate | open to close | measure |
-| Entry 28, VX against ES | 1.393201 | no, the book's 2010 to 2012 | 7 | as Entry 41 | not stated | no estimate | four positions in 449 days | measure |
-| Entry 23, Johansen portfolio of EWA, EWC and IGE | 1.3913100883 | no, the book's 2006 to 2012 | 1 | IGE's 2001-10-22 launch to 2006-04-25, and from 2012-04-10 | not stated | no estimate | re-set daily | measure |
-| Entry 34, CL 12-month calendar spread | 1.278216 | no, the book's 2008 to 2012 | 220,111 | CL from its 1983-03-30 launch to 1986-11-02, and from 2012-08-14 | not stated | no estimate | pairs held at least 63 days | measure, if 12-month spreads traded before 1986 and the spans join |
-| Entry 19, Example 4.3, close to close | 1.259478 | no, 2007 to 2011 | in Entry 19's 6 | as Entry 10 | as Entry 10 | no estimate | one day | needs 17.05 of 7.00 years |
+| Entry 19, Example 4.3, close to close | 1.259478 | no, 2007 to 2011 | in Entry 19's 6 | as Entry 10 | as Entry 10 | no estimate | one day | needs 17.05 of 4.00 years |
 | Entry 31, CL reversal joined to momentum | 1.100368 | no | 11 | as Entry 34 | not stated | no estimate | in the market on 157 of 1,000 days | needs 22.33 of 17.72 years |
 | Entry 33 and Entry 37, TU momentum, 250-day lookback and 25-day hold | 1.041462, and an iid t of 2.933253 on holds that overlap | no, the book's 2004 to 2012 | 52 and 1 | as Entry 36 | not stated | no estimate | 25 days in daily tranches | needs 24.93 of 14.13 years |
 | Entry 11, commodity seasonals | one ratio per yearly trade: natural gas 1.0008 over 1994 to 2008, gasoline 0.7764 | no | 2 | natural gas from its 1990 launch to 1993-12-19, gasoline from 1985 to 1994-03-31, before the fill test's April 1994, and both from 2024-04-06 | not stated | no estimate | one trade a year | natural gas needs 27.00 of 6.20 years, gasoline 44.86 of 11.72 |
@@ -319,8 +348,8 @@ except six kinds.
    applicable": Entries 3, 4, 9, 21, 24, 26, 39 and 52, and the sibling's
    real-chain covered call.
 
-Entry 46's eight middle runs are not listed either. Each lies between its
-lowest and highest runs on the same span, and the lowest already reaches t\*.
+Entry 46's eight middle runs are not listed either. The highest run falls
+short, and each of the eight has a lower Sharpe ratio before costs.
 
 Each Sharpe ratio is after 5 bp a side where one is pinned, and before costs
 otherwise.
@@ -329,32 +358,32 @@ otherwise.
 
 | Row | Sharpe | After costs? | Years available | Years needed | Stands |
 | --- | --- | --- | --- | --- | --- |
-| Entry 10, rule A at the open | 1.3997 | yes | 7.00 | 13.80 | short |
-| Entry 10, rule A without the fill | 1.0335 | yes | 7.00 | 25.32 | short |
-| Entry 10, third step from rule B to rule A | 1.0314 | yes | 7.00 | 25.42 | short |
-| Entry 10, second step | 1.0307 | yes | 7.00 | 25.45 | short |
-| Entry 10, first step | 1.0149 | yes | 7.00 | 26.25 | short |
-| Entry 10, rule B at the open | 0.8293 | yes | 7.00 | 39.32 | short |
+| Entry 10, rule A at the open | 1.3997 | yes | 4.00 | 13.80 | short |
+| Entry 10, rule A without the fill | 1.0335 | yes | 4.00 | 25.32 | short |
+| Entry 10, third step from rule B to rule A | 1.0314 | yes | 4.00 | 25.42 | short |
+| Entry 10, second step | 1.0307 | yes | 4.00 | 25.45 | short |
+| Entry 10, first step | 1.0149 | yes | 4.00 | 26.25 | short |
+| Entry 10, rule B at the open | 0.8293 | yes | 4.00 | 39.32 | short |
 | Entry 50, S&P 400 at the open | 0.4884 | yes | 11.87 | 113.36 | short |
-| Entry 19, row 10 | 0.3797 | yes | 7.00 | 187.55 | short |
+| Entry 19, row 10 | 0.3797 | yes | 4.00 | 187.55 | short |
 | Entry 44, S&P 600 at the open | 2.0257 | yes | 0.18 | 6.59 | short |
 | Entry 50, rebuilt S&P 600 at the open | 1.6903 | yes | 0.18 | 9.46 | short |
-| Entry 19, Example 4.4 | 4.713284 | no | 7.00 | 1.22 | measure |
-| Entry 32, Kalman EWA and EWC | 2.36116164 | no | 24.57 | 4.85 | measure |
-| Entry 36, TU on the roll | 1.803348 | no | 14.13 | 8.31 | measure |
-| Entry 18, short on gap | 1.7853 | no | 32.89 | 8.48 | measure |
-| Entry 46, drift run B1 | 1.7045 | no | 32.89 | 9.31 | measure |
-| Entry 25, AUD.USD and CAD.USD | 1.6108902337 | no | 23.60 | 10.42 | measure |
-| Entry 18, buy on gap | 1.5371 | no | 32.89 | 11.44 | measure |
-| Entry 12, drift | 1.4909 | no | 32.89 | 12.16 | measure |
-| Entry 35, VX B3 | 1.457009 | no | 14.57 | 12.74 | measure |
-| Entry 40, FSTX | 1.441620 | no | 20.41 | 13.01 | measure |
-| Entry 47, buy on gap under VIX | 1.417425 | no | 32.89 | 13.46 | measure |
-| Entry 28, VX against ES | 1.393201 | no | 14.57 | 13.93 | measure |
-| Entry 23, EWA, EWC and IGE | 1.3913100883 | no | 18.98 | 13.97 | measure |
-| Entry 46, drift run A_U | 1.2815 | no | 32.89 | 16.47 | measure |
-| Entry 34, CL calendar spread | 1.278216 | no | 17.72 | 16.55 | measure |
-| Entry 19, Example 4.3 | 1.259478 | no | 7.00 | 17.05 | short |
+| Entry 19, Example 4.4 | 2.5806 | yes | 4.00 | 4.06 | short, on its published record |
+| Entry 32, Kalman EWA and EWC | 1.4971 | yes | 14.85 | 12.06 | reaches |
+| Entry 36, TU on the roll | 1.0647 | yes | 14.13 | 23.85 | short |
+| Entry 18, short on gap | 1.6175 | yes | 32.89 | 10.34 | reaches only with opening prices before 1992 |
+| Entry 46, drift run B1 | 0.9237 | yes | 19.89 | 31.69 | short, on its published record |
+| Entry 25, AUD.USD and CAD.USD | 1.0457 | yes | 23.60 | 24.73 | short |
+| Entry 18, buy on gap | 1.3359 | yes | 32.89 | 15.15 | reaches only with opening prices before 1992 |
+| Entry 12, drift | 0.8905 | yes | 19.89 | 34.10 | short |
+| Entry 35, VX B3 | 1.1366 | yes | 14.57 | 20.93 | short |
+| Entry 40, FSTX | 0.7868 | yes | 20.41 | 43.68 | short |
+| Entry 47, buy on gap under VIX | 1.3777 | yes | 9.89 | 14.25 | short |
+| Entry 28, VX against ES | 1.2972 | yes | 14.57 | 16.07 | short |
+| Entry 23, EWA, EWC and IGE | 0.9766 | yes | 18.98 | 28.35 | short |
+| Entry 46, drift run A_U | 0.5759 | yes | 19.89 | 81.53 | short |
+| Entry 34, CL calendar spread | 0.8684 | yes | 17.72 | 35.86 | short |
+| Entry 19, Example 4.3 | 1.259478 | no | 4.00 | 17.05 | short |
 | Entry 31, CL | 1.100368 | no | 17.72 | 22.33 | short |
 | Entry 33, TU momentum | 1.041462 | no | 14.13 | 24.93 | short |
 | Entry 41, VX on the roll | 1.030894 | no | 14.57 | 25.44 | short |
@@ -367,17 +396,16 @@ otherwise.
 
 The rows pinned as a t, each in `TestTheScreen::test_each_row_pinned_as_a_t`, are all short. The nearest is the registered January effect's high bound, which needs 35.55 of 9.21 years.
 
-The fifteen rows to measure are thirteen entries, since Entries 18 and 46
-each appear twice.
-
 Four things bound the "years available" column.
 
 1. **The S&P 500 spans are upper bounds.** Norgate sells point-in-time S&P 500
    membership with delisted stocks, reported to reach 1967
    ([a Wealth-Lab forum post](https://wl6.wealth-lab.com/Forum/Posts/Survivorship-bias-Delisted-symbols-Historical-index-components-33495)).
-   The reversal rows keep only 1988 to 1994, and the other S&P 500 rows keep
+   The reversal rows keep only 1991 to 1994, and Entry 18's gap rules keep
    1967 to 1999-11-23. Opening prices may not reach as far back as the
-   membership, and every S&P 500 row to measure trades at the open.
+   membership, and both gap rules trade at the open.
+   [What each record and vendor leaves](#what-each-record-and-vendor-leaves)
+   says what was found.
 2. **The S&P 600 span is partly held and partly to be bought.** The Alpha
    Vantage `sp600` cross-section holds 1999-11-01 onward, survivors only.
    Entry 50 reads it whole and cuts it to 2006, and no run has computed a
@@ -394,6 +422,56 @@ Four things bound the "years available" column.
    dollar rates. IWM's span starts at the fund's launch, so its options' years
    are an upper bound.
 
+### What each record and vendor leaves
+
+Ruling 1 below says years inside a rule's published record do not count. So
+each row that still had the years after costs had its record searched for.
+
+**Table:** The published records found, and what each one leaves
+
+| Row | The record | What it leaves |
+| --- | --- | --- |
+| Entry 19, Example 4.4 | Jegadeesh and Titman trade Lo and MacKinlay's weights weekly over 1963 to 1990 ([working paper](https://escholarship.org/uc/item/3qk5r820), section III) | 1991 to 1994, 4.00 of the 4.06 years needed. It had 7.00 |
+| Entry 46, drift run B1 | Bernard and Thomas's drift studies cover 1974 to 1986, as [Wikipedia's article](https://en.wikipedia.org/wiki/Post%E2%80%93earnings-announcement_drift) gives it. The papers themselves were not read | 19.89 of the 31.69 needed. It had 32.89, so any sample longer than 1.2 years would do the same |
+| Entry 32, the Kalman hedge | Three backtests on QuantConnect run 2006-04-26 to 2012-04-09, inside the span Entry 32 read. [One posted in 2018](https://letianzj.github.io/kalman-filter-pairs-trading.html) gives no dates. [Another](https://medium.com/analytics-vidhya/implementing-a-simple-mean-reverting-pairs-trading-algorithm-in-the-quantconnect-platform-part-1-6f39c99e1233), whose page could not be opened, is described by a search result as covering 2012 to 2021 | dropping every year from 2012-04-10 to 2021 leaves 14.85 of the 12.06 needed. It had 24.57 |
+| Entry 18, both gap rules | none found on S&P 500 stocks before 1999 | 32.89 years, if the opening prices exist |
+
+Two points about Entry 32's record are the owner's to weigh.
+
+1. **A study of a different rule covers its early years.** Schizas, Thomakos and
+   Wang trade pairs among 22 country funds over 1996 to 2009, as
+   [Quantpedia](https://quantpedia.com/strategies/pairs-trading-with-country-etfs)
+   gives the sample. Their rule picks pairs by price distance and uses no Kalman
+   filter, so this ranking does not count it. Counting it alone still leaves
+   14.47 years after 2012-04-10. Counting it along with the two write-ups leaves
+   4.74, and Entry 32 falls.
+2. **The search that found the write-ups showed their authors' descriptions of
+   how the pair did in part of 2012 to 2021.** No figure from there is used
+   here, and dropping those years keeps them out of the holdout.
+
+The data for the three rows that still have the years:
+
+1. **EWA and EWC** both began on 1996-03-12, by
+   [iShares' page for EWA](https://www.ishares.com/us/products/239607/ishares-msci-australia-etf)
+   and [for EWC](https://www.ishares.com/us/products/239615/ishares-msci-canada-etf).
+   Yahoo serves daily bars free, and
+   [its terms](https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html)
+   forbid distributing them. [Alpha Vantage](https://www.alphavantage.co/premium/)
+   sells access from 49.99 dollars a month, and
+   [its documentation](https://www.alphavantage.co/documentation/) offers
+   one-minute bars from January 2000. [Tiingo](https://www.tiingo.com/about/pricing)
+   charges individuals 30 dollars a month for internal use only.
+2. **Entry 18** needs every S&P 500 member's open, high, low and close.
+   [Norgate's Diamond package](https://norgatedata.com/stockmarketpackages.php)
+   reaches 1950 with index members from 1957, for 787.50 dollars a year or
+   433.13 for six months. Its pages do not say when true opening prices begin,
+   and [its terms](https://norgatedata.com/faq.php) require deleting the data
+   when the subscription ends. A university library's guide to CRSP, seen only
+   as a search result, says that vendor's NYSE opens stop in June 1962 and resume in
+   June 1992. From there to 1999-11-23 is 7.44 years.
+
+Prices and terms are as the vendors' pages gave them on 2026-12-28.
+
 ### The owner's rulings
 
 The owner ruled on three questions on 2026-10-28. Each decides rows, and the
@@ -404,9 +482,10 @@ method's text did not settle it.
    1962-07-06 to 1987-12-31 ([NBER working paper 2977](https://www.nber.org/system/files/working_papers/w2977/w2977.pdf), section 2). Khandani and Lo ran it on daily
    returns of US stocks from January 1995 to August 2007 ([the paper's page](https://web.mit.edu/%7Ealo/www/Papers/august07.html)), reporting it
    at its strongest early and decaying towards 2007, and the first book quotes
-   their 2006 figure of 4.47. So the reversal rows keep only the years outside
-   both samples.
-   - The S&P 500 keeps 1988 to 1994, 7.00 years.
+   their 2006 figure of 4.47. Jegadeesh and Titman's sample, 1963 to 1990, was
+   added on 2026-12-28. So the reversal rows keep only the years outside all
+   three samples.
+   - The S&P 500 keeps 1991 to 1994, 4.00 years.
    - The S&P 600 keeps 1994-10-28 to 1994-12-31, 0.18 years.
    - The S&P 400 keeps its 1991 launch to 1994, and 2007-09 to 2015, 11.87
      years.
@@ -417,26 +496,115 @@ method's text did not settle it.
    pins. This ranking reads the ruling as also covering Open Source Asset
    Pricing's published series, which leaves Entry 52 no span, because Open
    Source Asset Pricing publishes `MomSeasonShort`'s returns from 1927. The
-   ruling applies to every rule, and this ranking checked the published samples of these two only. A
-   row the screen fails anyway was not checked, and
-   [issue 777](https://github.com/l3a0/quantitative-trading/issues/777) checks
-   each row it measures before registering it.
+   ruling applies to every rule. A row the screen fails anyway was not checked.
 2. **A file read whole, with no statistic computed, does not spend its other
    years.** That was this ranking's reading, taken from Entry 51's registered
    holdout, and it stands. It had decided Entry 44, which ruling 1 removes.
 3. **Separate unloaded spans join into one holdout.** That was this ranking's
-   reading too. It decides Entry 34, whose 14.13 years after 2012 fall short of
-   the 16.55 it needs and whose 17.72 joined years do not.
-   `TestTheScreen::test_the_cl_row_turns_on_joining_spans` pins it. At the
-   narrow hurdle, the one row added to the rows to measure, Entry 31, also
-   reaches only on the joined CL span.
+   reading too. It decided that Entry 34 was worth charging. Before costs its 14.13
+   years after 2012 fell short of the 16.55 it needed and its 17.72 joined years
+   did not. After costs neither is enough, which
+   `TestTheScreen::test_the_cl_row_turned_on_joining_spans` pins. It decides
+   Entry 32 now, whose years lie on both sides of the span it read.
 
 The owner also approved, on 2026-10-28, how
 [issue 777](https://github.com/l3a0/quantitative-trading/issues/777) chooses
 among rows that qualify. It registers the one with the largest ratio of years
 available to years needed, which is the square of how far the row's expected t
 on its holdout clears t\*. This ranking proposed that rule after the rows were
-seen, and the owner's approval is what lets it stand.
+seen, and the owner's approval is what lets it stand. That was before a
+strategy also had to run on the trading platform, so no row is registered by it
+here.
+
+## Which rows the platform can trade
+
+On 2026-12-28 the owner retired `chan_bollinger`, the first strategy of [l3a0/ithildin-runtime](https://github.com/l3a0/ithildin-runtime), which failed its one test on prices
+from 2012 to 2026. Its replacement has to run on the same platform. Read at
+`7e03b20e`, that platform trades shares only, through Alpaca's paper account. It
+decides once a day, 20 minutes before the close, and sends an order for the
+closing auction or a market order for the day. It has no order for the open.
+
+**Table:** What each row would need to run on the platform
+
+| Row | Could the platform trade it? | What it would need |
+| --- | --- | --- |
+| Entry 32, EWA and EWC | yes | a second model file for the filter, enough past prices to warm it up, both funds' cost, limit and stress records, and both funds in [l3a0/marketlake](https://github.com/l3a0/marketlake)'s ticker list |
+| Entry 23, EWA, EWC and IGE | yes, but it falls on its years | the same, for three funds and a fixed set of weights |
+| Entry 18, both gap rules | no | orders at the open, hundreds of stocks a day and current index members |
+| Entry 47, buy on gap under VIX | no | the same, and the VIX's close |
+| Entry 19, Example 4.4 | no | the same as Entry 18, holding every member long or short each day |
+| Entries 12 and 46, drift | no | the same as Entry 18, and earnings announcement times |
+| Entries 28, 34, 35 and 36 | no | futures, with contract rolls and margin |
+| Entry 40, FSTX | no | futures on a European exchange, at its open |
+| Entry 25, AUD.USD and CAD.USD | no | currency trading |
+
+Two facts about Entry 32 decide how much work the platform needs.
+
+1. **The filter remembers its whole past, and the platform's models remember
+   nothing.** A model there reads a fixed number of past closes and starts
+   afresh each day. The number would have to be chosen and tested before a
+   holdout, because a different number is a different rule.
+2. **The next strategy inherits most of the machinery.** The one-time test with
+   its rules merged first, the held-out window that blocks early reads, the cost
+   records and the board's figures all came with `chan_bollinger` and carry over.
+
+## The recommendation
+
+**Take Entry 32 to a test before building anything for it, and expect that it
+may fail.** This is a proposal. The owner has not ruled on it.
+
+The number that decides it is 1.35. Over the 14.85 years left, a rule has to
+hold a Sharpe ratio of 1.35 after costs to reach t\* = 5.200. Entry 32 measured
+1.4971 on the years its book chose. If that held exactly, the holdout would pass
+about 72 times in 100. If half of it held, about 1 time in 100.
+
+Four findings argue that it will not hold. All are on years already read.
+
+1. **The rule earns from trading at the very price that triggers it.** Holding
+   the same shares from the next day's close instead cuts the Sharpe ratio from
+   2.3612 to 0.4372 before costs, and to −0.5120 after them. The platform
+   decides 20 minutes before the close, so it sits between those two, and
+   nothing here says where.
+2. **The later years lose.** After costs the Sharpe ratio is 2.85, 1.43, 3.16
+   and 1.01 in 2006 to 2009, then −0.30 in 2010, −0.63 in 2011 and −3.28 over the
+   67 days of 2012 the file holds.
+3. **It trades a lot.** The rule trades 73 percent of its gross on an average
+   day and breaks even at 12.89 bp a side. iShares gives a median spread of
+   0.04 percent for EWA and 0.02 percent for EWC today, which is 2 bp and 1 bp a
+   side. Before 2001 US shares moved in sixteenths of a dollar, and a sixteenth
+   is 62 bp of a 10 dollar share, so 5 bp understates the cost of the early
+   years.
+4. **`chan_bollinger` had the same shape.** It was a book rule that looked good
+   on 2006 to 2012 and did not hold after.
+
+So the cheapest test that could end it comes first.
+
+1. **Replay the rule at the platform's decision time on the years already
+   read.** One month of Alpha Vantage at 49.99 dollars covers one-minute bars of
+   both funds for 2006 to 2012. Decide on the price 20 minutes before the close
+   and fill at the close. Below 1.35 after costs, stop, because the holdout could
+   not pass. This spends no unread year.
+2. **If it holds, register it and run the holdout once.** Write the rule, its
+   warm-up, its costs and its span down and merge them first, as
+   [l3a0/ithildin-runtime](https://github.com/l3a0/ithildin-runtime) did for `chan_bollinger`. One-minute bars alone
+   start in 2000, leave 11.05 years and would need a Sharpe ratio of 1.56, so
+   the registration has to say how the years before 2000 are filled.
+3. **Only after a pass, build the model and add the two funds.**
+
+**If step 1 or 2 fails, no row here qualifies.** What would have to change is
+the list of candidates and not the pass mark. The nearest ways to widen it are a
+new rule on funds the platform can trade, or opening prices from before 1992
+along with an order for the open. Entry 18's short side has the better figure, at
+10.34 years needed, but it needs both of those and a source for the prices.
+
+**Table:** What each choice costs
+
+| Choice | Data | Platform work | What it can show |
+| --- | --- | --- | --- |
+| Test Entry 32 first | 49.99 dollars for a month of one-minute bars, then free daily closes | none until it passes | step 1 can end it without spending an unread year |
+| Build Entry 32 now | the same, and both funds on the live feed | a new model, two funds' records | paper trading would need 12.06 years to reach t\* |
+| Buy data for Entry 18 | 787.50 dollars for a year, with no page saying the opens exist | orders at the open, hundreds of stocks, short sales | nothing until the opens are confirmed |
+| Look for a new rule | none yet | none yet | adds variants, which raises t\* |
 
 ## What paper trading can show
 
@@ -448,8 +616,10 @@ reaches t\* after (t\* / Sharpe)² years of forward data:
 
 | Row | After-cost Sharpe | Years to reach t\* = 5.200 |
 | --- | --- | --- |
+| Entry 19, Example 4.4 | 2.5806 | 4.1 |
 | Entry 44, S&P 600 at the open | 2.0257 | 6.6 |
 | Entry 50, rebuilt S&P 600 at the open | 1.6903 | 9.5 |
+| Entry 32, Kalman EWA and EWC | 1.4971 | 12.1 |
 | Entry 19, row 10 | 0.3797 | 187.6 |
 
 So the paper ledger of [issue 775](https://github.com/l3a0/quantitative-trading/issues/775)
@@ -458,15 +628,16 @@ every row here.
 
 ## What this ranking cannot say
 
-1. **Whether any of the fifteen rows survives costs and its published record.**
-   That is
-   [issue 777](https://github.com/l3a0/quantitative-trading/issues/777).
+1. **Whether Entry 32 works at the platform's decision time.** Every figure for
+   it trades at the close it signals on, or a whole day later.
 2. **Whether the counting rules are right.** N moves by two orders of
    magnitude between the rules and the narrowest reading, and t\* moves from
-   5.200 to 4.268. No row passes at either hurdle, and no row with an
-   after-cost figure has the years at either. The lower one would add Entry 31
-   to the rows to measure, which
-   `TestTheScreen::test_the_narrow_hurdle_adds_one_row` pins.
+   5.200 to 4.268. No row passes at either hurdle. The lower one would give six
+   more rows the years, which `TestTheScreen::test_what_the_narrow_hurdle_adds`
+   pins: Entry 19's Example 4.4, and Entries 25, 28, 31, 35 and 47. Entry 31 has
+   no after-cost figure. The platform can trade none of the six. Holding Entry 32
+   a day late is one variant more than N counts, which does not move t\* at the
+   precision given.
 3. **Whether a row that passed would be worth trading.** The owner's economic
    test, capacity at the owner's size and costs above 5 bp a side all sit
    outside this pass mark.

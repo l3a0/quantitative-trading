@@ -61,8 +61,8 @@ import pandas as pd
 import pytest
 from ithildincore.timeseries import ou_half_life
 
+from chan import after_costs, paths
 from chan import calendar_spread_reversion as module
-from chan import paths
 from chan.calendar_spread_reversion import (
     BOOK_APR_PERCENT,
     BOOK_HALFLIFE,
@@ -136,6 +136,15 @@ def runs(strip, gamma) -> dict[str, CalendarSpreadRun]:
         "R1": run_spread(strip.contracts, gamma, start=COMMENT_START),
         "R2": run_spread(strip.contracts, gamma, start=START, holddays=BOOK_HOLDDAYS),
     }
+
+
+class TestAfterCosts:
+    """Entry 34's run S after 5 bp a side, exploratory, on the span the entry already read."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, runs) -> None:
+        row = after_costs.calendar_spread(runs["S"])
+        assert row.before == pytest.approx(1.278216, abs=5e-7)
+        assert row.after == pytest.approx(0.8684, abs=5e-5)
 
 
 class TestTheSpecification:

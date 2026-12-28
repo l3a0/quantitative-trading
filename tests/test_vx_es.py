@@ -60,7 +60,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from chan import paths
+from chan import after_costs, paths
 from chan import vx_es as module
 from chan.khandani_lo_book_two import gap, matches
 from chan.series import WindowCrossesScaleBreak, load_panel, scale_breaks
@@ -128,6 +128,21 @@ def no_arguments(monkeypatch):
 def _book(printed: str) -> str:
     """The book's figure as ``matches`` reads it, without its thousands comma."""
     return printed.replace(",", "")
+
+
+class TestAfterCosts:
+    """Entry 28 after 5 bp a side, exploratory, on the span the entry already read."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, legs) -> None:
+        row = after_costs.vx_against_es(legs)
+        assert row.before == pytest.approx(1.393201, abs=5e-7)
+        assert row.after == pytest.approx(1.2972, abs=5e-5)
+
+    def test_the_rolls_do_not_decide_it(self, legs) -> None:
+        """The save names no contract, so the rolls follow an assumed calendar. With
+        none charged the row reads 1.3611, which is also short of the years it has."""
+        without = after_costs.vx_against_es(legs, rolls=False)
+        assert without.after == pytest.approx(1.3611, abs=5e-5)
 
 
 class TestTheVintages:

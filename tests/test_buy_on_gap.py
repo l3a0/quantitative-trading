@@ -71,7 +71,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from chan import buy_on_gap, matlab_helpers
+from chan import after_costs, buy_on_gap, matlab_helpers
 from chan.buy_on_gap import (
     AVERAGE_LOOKBACK,
     BOOK_APR_PERCENT,
@@ -152,6 +152,20 @@ def first_edition(sources) -> tuple[Side, Side]:
 def _first_held(side: Side) -> str:
     held = np.count_nonzero(side.positions, axis=1) > 0
     return str(side.days[held][0].date())
+
+
+class TestAfterCosts:
+    """Entry 18's two sides after 5 bp a side, exploratory, on the span the entry already read."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, long) -> None:
+        row = after_costs.gap_side(long)
+        assert row.before == pytest.approx(1.537063, abs=5e-7), SPEC
+        assert row.after == pytest.approx(1.3359, abs=5e-5), SPEC
+
+    def test_the_short_side(self, short) -> None:
+        row = after_costs.gap_side(short)
+        assert row.before == pytest.approx(1.785302, abs=5e-7), SPEC
+        assert row.after == pytest.approx(1.6175, abs=5e-5), SPEC
 
 
 class TestTheSpecification:

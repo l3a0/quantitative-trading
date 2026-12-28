@@ -54,8 +54,8 @@ import pandas as pd
 import pytest
 from ithildincore.timeseries import ols
 
+from chan import after_costs, paths
 from chan import kalman_hedge as module
-from chan import paths
 from chan.kalman_hedge import (
     BOOK_APR_PERCENT,
     BOOK_SHARPE,
@@ -80,7 +80,7 @@ from chan.kalman_hedge import (
     slope_findings,
     trade,
 )
-from chan.khandani_lo import TRADING_DAYS, plain_sharpe
+from chan.khandani_lo import ONE_WAY_COST, TRADING_DAYS, plain_sharpe
 from chan.khandani_lo_book_two import compounded_apr, matches
 from chan.series import WindowCrossesScaleBreak, load_panel
 from chan.vintage import VintageUnavailable
@@ -116,6 +116,38 @@ def result(closes) -> KalmanHedge:
 def no_arguments(monkeypatch):
     """``main`` parses ``sys.argv``, which under pytest holds pytest's own arguments."""
     monkeypatch.setattr("sys.argv", ["chan.kalman_hedge"])
+
+
+class TestAfterCosts:
+    """Entry 32 after 5 bp a side, exploratory, on the span the entry already read."""
+
+    def test_the_sharpe_ratio_at_5_bp_a_side(self, closes) -> None:
+        row = after_costs.kalman_pair(closes)
+        assert row.before == pytest.approx(2.361162, abs=5e-7), SPEC
+        assert row.after == pytest.approx(1.4971, abs=5e-5), SPEC
+        assert row.break_even == pytest.approx(0.001289, abs=5e-7), SPEC
+
+    def test_trading_one_close_late_loses_the_edge(self, closes) -> None:
+        """The rule earns from the close it signals on. Holding the same shares from
+        the next close keeps 0.4372 of the 2.3612 before costs and loses after them."""
+        late = after_costs.kalman_pair(closes, closes_late=1)
+        assert late.before == pytest.approx(0.4372, abs=5e-5), SPEC
+        assert late.after == pytest.approx(-0.5120, abs=5e-5), SPEC
+
+    def test_the_years_after_2009_lose_after_costs(self, closes) -> None:
+        """The last three calendar years of the file, cut from the one run."""
+        row = after_costs.kalman_pair(closes)
+        net = pd.Series(row.daily - ONE_WAY_COST * row.traded, index=closes.index)
+        by_year = net.groupby(net.index.year).agg(plain_sharpe)
+        assert by_year.round(2).to_dict() == {
+            2006: 2.85,
+            2007: 1.43,
+            2008: 3.16,
+            2009: 1.01,
+            2010: -0.30,
+            2011: -0.63,
+            2012: -3.28,
+        }, SPEC
 
 
 class TestTheVintage:
