@@ -1074,7 +1074,7 @@ Kelly size and the runs at fractions of it, which
 band's one test on later years, copied from the sibling repository that ran it,
 so it checks the copy and cannot check the run. It does work out here that
 the day count and the costs alone separate that repository's 0.95 on Chan's
-file from the script's 0.96. The blog post about it is the
+file from the script's 0.96. The blog post about Example 3.2 is the
 exception, and what it says that nothing here asserts is listed below.
 
 [tests/test_kelly_allocation.py](tests/test_kelly_allocation.py) does it for
@@ -5442,10 +5442,9 @@ Six groups of what it says are not pinned here.
    saved run is private and the rules allowed one load of the prices. What the
    post says about how the test ran rests on the sibling's documents. That
    covers the day it ran, that its rules came before the test loaded any price,
-   the first day of its prices, the 60 days of prices each decision reads, the
-   month its fees are taken from, the 10,000 redraws behind each 90 percent
-   range, how the platform sizes and refuses an order, and what was decided
-   afterwards.
+   the month its fees are taken from, how the platform sizes and refuses an
+   order, what the earlier uses of those prices worked out, and what was
+   decided afterwards.
 
 Every other number in the post traces to an assertion in
 [tests/test_bollinger.py](tests/test_bollinger.py), to
@@ -5492,7 +5491,7 @@ seventh.
    opposite orders, so they still differ by less than 1e-13.
 6. That the hedge ratio changes on all 1,479 steps between the 1,480 days, so a
    held unit's GLD leg is resized every day.
-7. The own lines and labels of the two charts drawn from Chan's file.
+7. The lines and labels of the two charts drawn from Chan's file.
 
 `TestThePostQuotesThePins` in
 [tests/test_bollinger.py](tests/test_bollinger.py) reads one copy of each

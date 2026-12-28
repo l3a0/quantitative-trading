@@ -123,6 +123,12 @@ LATER = PlatformRun(
 #: ``a_year_interval``, the 90 percent range of ``a_year``.
 LATER_A_YEAR_RANGE = (-0.07814871296032457, 0.11243870155806915)
 
+#: ``first`` of the window in ``held_out.toml``, the day after Chan's file ends.
+FIRST_PRICE = "2012-04-10"
+#: ``data.lookback``: the sessions of prices each decision reads.
+DECISION_READS = 60
+#: ``saved.runs``: the redraws of whole positions behind each 90 percent range.
+REDRAWS = 10_000
 #: ``first``, ``last``, ``sessions``, ``decisions.made`` and ``decisions.needed``.
 FIRST_DECISION, LAST_DECISION = "2012-07-03", "2026-09-03"
 DECISIONS, DECISIONS_MADE, DECISIONS_NEEDED = 3563, 3535, 3385

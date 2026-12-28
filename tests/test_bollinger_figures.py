@@ -3,7 +3,8 @@
 ``tests/test_bollinger.py`` holds what the run computes. This file holds that
 the figure draws those numbers, so a generator that plotted the wrong series,
 swapped a panel, mislabelled a run or dropped a band line fails even when the
-arithmetic is right. Some numbers repeat here on purpose, because a figure's
+arithmetic is right. The post's chart of the later test is held by
+``tests/test_bollinger_later.py``. Some numbers repeat here on purpose, because a figure's
 labels are prose and the suite is the authority for every number prose quotes.
 No test compares bytes, for the reason ``tests/test_regime_figure.py`` gives.
 

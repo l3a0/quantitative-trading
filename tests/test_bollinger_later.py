@@ -37,6 +37,7 @@ from chan.bollinger import ENTRY_ZSCORE, EXIT_ZSCORE
 from chan.bollinger_kelly import kelly_size as kelly_of_returns
 from chan.bollinger_later import (
     BAR,
+    DECISION_READS,
     DECISIONS,
     DECISIONS_MADE,
     DECISIONS_NEEDED,
@@ -45,6 +46,7 @@ from chan.bollinger_later import (
     EARLIER_READS,
     EARLIER_SESSIONS,
     FIRST_DECISION,
+    FIRST_PRICE,
     GAP_TOO_LOW,
     LAST_DECISION,
     LATER,
@@ -53,6 +55,7 @@ from chan.bollinger_later import (
     LEVEL,
     PASSES_WITH_HALF,
     PASSES_WITH_THE_EDGE,
+    REDRAWS,
     RETIRING_LIMIT,
     ROWS,
     SETTINGS_FROM_READS,
@@ -140,6 +143,7 @@ class TestTheCopiedFigures:
         assert (FIRST_DECISION, LAST_DECISION) == ("2012-07-03", "2026-09-03"), SPEC
         assert (DECISIONS, DECISIONS_MADE, DECISIONS_NEEDED) == (3563, 3535, 3385), SPEC
         assert DECISIONS_SHRUNK == 2, SPEC
+        assert (FIRST_PRICE, DECISION_READS, REDRAWS) == ("2012-04-10", 60, 10_000), SPEC
         assert (EARLIER_READS, SETTINGS_FROM_READS) == (23, 8), SPEC
         assert GAP_TOO_LOW == {"GLD": 2931, "USO": 1939}, SPEC
         assert (PASSES_WITH_THE_EDGE, PASSES_WITH_HALF) == (0.9855, 0.6026), SPEC
@@ -215,7 +219,11 @@ class TestThePostQuotesTheTest:
             f"a {LOOKBACK}-day hedge ratio, a {LOOKBACK}-day z-score, entries at ±{ENTRY_ZSCORE} "
             f"and exits at {EXIT_ZSCORE}."
         ) in TEXT
-        assert f"the day after Chan’s file ends, to {LAST_DECISION}, and the test could" in TEXT
+        assert (
+            f"closes of GLD and USO from {FIRST_PRICE}, the day after Chan’s file ends, to "
+            f"{LAST_DECISION}, and the test could load them once."
+        ) in TEXT
+        assert f"at the close, and reads {DECISION_READS} days of prices each time." in TEXT
         assert f"So the first of the {DECISIONS:,} decisions falls on {FIRST_DECISION}." in TEXT
         assert (
             f"In simulations built from the 2006 to 2012 results, a rule with no edge reaches "
@@ -302,7 +310,7 @@ class TestThePostQuotesTheTest:
             f"the platform had {EARLIER_READS} earlier uses of prices from those years on record. "
             f"{words[SETTINGS_FROM_READS]} of the band’s settings on the platform came from them"
         ) in TEXT
-        assert f"One of the {EARLIER_READS} had worked out this pair’s z-scores" in TEXT
+        assert f"One of the {EARLIER_READS} had worked out this pair’s 20-day z-scores" in TEXT
         assert (
             f"on {GAP_TOO_LOW['GLD']:,} of the {DECISIONS:,} days for GLD and on "
             f"{GAP_TOO_LOW['USO']:,} for USO"
@@ -353,6 +361,9 @@ class TestThePostQuotesTheTest:
     def test_the_post_calls_the_test_exploratory_and_never_a_holdout(self) -> None:
         section = TEXT.split("## The band on later prices", 1)[1].split("\n## ", 1)[0]
         assert "the result counts as exploratory and in-sample." in section
+        assert (
+            "so a failure can count against the band and a pass could not have counted" in section
+        )
         assert not re.search(r"hold-?out|held[- ]out|out[- ]of[- ]sample", TEXT, re.IGNORECASE)
 
 
@@ -481,6 +492,8 @@ class TestTheChartsWords:
         assert self.paragraphs[index - 1].startswith("The band’s Sharpe ratio on the later prices")
         caption = self.paragraphs[index + 1]
         assert caption.startswith("*Each run’s Sharpe ratio") and caption.endswith("*")
+        assert "after trading costs, with its 90 percent range." in caption
+        assert f"rebuilding the run {REDRAWS:,} times out of its own positions" in caption
 
     def test_the_alt_text_says_what_the_chart_draws(self) -> None:
         (alt,) = [p for p in self.paragraphs if p.endswith(f"/{LATER_FIGURE})")]
