@@ -1,1 +1,4 @@
 data/** -text
+
+# A test pins the bytes of the CSV, and the other file lists hashes.
+tests/fixtures/closed_end_fund_spreads.* -text
