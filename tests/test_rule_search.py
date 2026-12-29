@@ -357,8 +357,8 @@ class TestWhatTheLookUpsFound:
         spread = 0.01 - (found - assumed) / (2 * turnover)
         at_line = after_cost(REGRESSION, (0.01, "one", assumed), 0.74)
         assert after_cost(REGRESSION, (spread, "one", found), 0.74) == pytest.approx(at_line)
-        assert f"come at a spread of {100 * spread:.2f} percent." in flat(DOCUMENT)
-        assert f"or {100 * spread:.2f} percent at 3.6." in flat(DOCUMENT)
+        assert f"come at a spread of {100 * spread:.2f} percent, which is" in flat(DOCUMENT)
+        assert statistics.mean(spreads()) / 5 / 100 == pytest.approx(spread, abs=1e-4)
 
 
 # He, Manela, Ross and von Wachter, arXiv 2212.06888 v7: the t of the average

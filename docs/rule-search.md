@@ -221,8 +221,7 @@ also under 1 percent.
 - [A public research project](https://github.com/8W9aG/open-familyoffice/tree/83fe98a7b40b0a8ff4ff184052016a4920acae1d/registry/tickers)
   lists a spread for each of the same 220 funds, averaging 0.24 percent. One of its pages calls
   that half the spread, which would make it 0.48. It does not say which months it used. Its other
-  pages print results of a discount rule on the unread years, so whoever writes a registration
-  should not open them.
+  pages print results of a discount rule on the unread years.
 - A later draft of the rule's own paper gives a median of 0.678 percent for its sample, which
   ends in 2011. The file is no longer online.
 
@@ -248,7 +247,7 @@ fee is assumed.
 **The spread alone does not stop the rule, but the two costs together could.** The search was to
 stop at a spread of 1 percent, where the regression version passes 38 times in 100 with a quarter
 off its edge. That line assumed the 1 percent fee. At a fee of 3.6 percent the same odds come at a
-spread of 0.56 percent.
+spread of 0.56 percent, which is about what the average fund pays at 5 dollars a share.
 
 Seven limits apply.
 
@@ -297,8 +296,8 @@ Seven limits apply.
    (second-hand),
    [a study of 1995 to 2023](https://jfi-aof.org/index.php/jfi/article/download/10610/11385)
    (read), and the public project above, which ran its own weekly rule through December 2026. If
-   "the same rule" were read that widely, nothing would be unread. These pages show results on the
-   unread years, so whoever chooses the version to test should not open them.
+   "the same rule" were read that widely, nothing would be unread. The pages linked in this
+   item and the one before show results on the unread years.
 10. **It holds little money.** The funds the regression version traded averaged about 307
     million dollars (table VI).
 
@@ -488,25 +487,25 @@ gap. The perpetual gap goes first instead in any of these cases.
    2.0 at 0.72. The one list of fees averages 3.6, so this case is open.
 
 [Issue 854](https://github.com/l3a0/quantitative-trading/issues/854) did the two free look-ups
-that came first, and neither stops the rule by itself. So the order of work is this.
+that came first, and neither stops the rule by itself, though
+[the two costs together could](#what-the-look-ups-found). So the order of work is this.
 
 1. Ask CEFData for its price guide and whether closed funds are kept. Stop if they are not. This
    is the owner's to ask.
-2. The owner rules on buying and storing the data. The search's stop on cost still holds: a spread
-   of 1 percent at a 1 percent fee, or 0.56 percent at 3.6.
+2. The owner rules on buying and storing the data.
 3. If the owner approves the test, register one version, chosen before any price is loaded, and
    run it once. The registration fixes the borrowing fee it charges, because no seller of past fees
    was found. Whoever chooses the version should not have seen the results
    [listed below](#what-this-search-cannot-say), and the registration says who saw them.
 
 Reading the 2010 to 2015 study would settle its case. It takes a library login or the price of
-one article, which was not checked. It shows results on the unread years, so its reader should not
-be the one who chooses the version.
+one article, which was not checked. It shows results on the unread years.
 
 **The new mark also gives more of the ranking's own rows enough unread years.** One or two of them
 rank ahead of the closed-end fund rule at the middle cost, and
 [the ranking lists them](candidate-ranking.md#what-the-new-mark-changes-here). At a spread of 0.48
-percent and a fee of 3.6, Entries 28 and 31 would too, though Entry 31's figure leaves out its costs.
+percent and a fee of 3.6, two more would: VX against ES, and CL reversal joined to momentum, whose
+figure leaves out its costs.
 [Issue 855](https://github.com/l3a0/quantitative-trading/issues/855) reads them, and could put one
 of them first.
 
@@ -535,7 +534,8 @@ search. If the closed-end fund rule were chosen and passed, this work would foll
    and none was used. The public project's spreads, fees and list of funds were. A registration
    should disclose what was seen.
    1. Search pages showed figures for a long-only closed-end fund strategy after 2011 and a
-      different closed-end fund rule over 2004 to 2026.
+      different closed-end fund rule over 2004 to 2026. The first search also read the study of
+      1995 to 2023, and did not record what it saw there.
    2. The later look-ups saw the public project's results for its own discount rule through
       December 2026, with remarks on which years drove them, and recent price moves in two funds.
       They also saw the five-day result of the 2010 to 2015 study and a finding on municipal funds
